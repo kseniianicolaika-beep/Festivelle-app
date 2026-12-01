@@ -13,8 +13,9 @@ export default async function Join({ params }: { params: Promise<{ token: string
   const [inv] = (await sql`SELECT i.workspace_id, i.email, i.role, i.accepted_at, (i.expires_at IS NOT NULL AND i.expires_at < now()) AS expired, w.name
     FROM invites i JOIN workspaces w ON w.id = i.workspace_id WHERE i.token = ${token}`) as { workspace_id: string; email: string; role: string; accepted_at: string | null; expired: boolean; name: string }[];
   const user = await currentUser();
-  // Invites last 14 days, and only a VERIFIED owner of the invited address can accept.
-  if (inv && user && !inv.accepted_at && !inv.expired && user.emailVerified && user.email.toLowerCase() === inv.email) {
+  // Invites last 14 days and only the invited address can accept. (Email verification isn't required yet because
+  // Neon Auth doesn't verify password sign-ups — see README → Security; once it does, add `user.emailVerified` here.)
+  if (inv && user && !inv.accepted_at && !inv.expired && user.email.toLowerCase() === inv.email) {
     await sql.transaction([
       sql`INSERT INTO members (workspace_id, user_id, email, role) VALUES (${inv.workspace_id}, ${user.id}, ${user.email.toLowerCase()}, ${inv.role}) ON CONFLICT (workspace_id, user_id) DO UPDATE SET role = EXCLUDED.role`,
       sql`UPDATE invites SET accepted_at = now() WHERE token = ${token}`,
@@ -22,8 +23,7 @@ export default async function Join({ params }: { params: Promise<{ token: string
     await setActiveWorkspace(inv.workspace_id);
     redirect("/studio");
   }
-  const state = !inv ? "This invitation link isn’t valid." : inv.accepted_at ? "This invitation has already been used." : inv.expired ? "This invitation has expired — please ask for a new link."
-    : user && user.email.toLowerCase() === inv.email && !user.emailVerified ? "Please verify your email address first (check your inbox), then open this link again." : user ? `This invitation is for ${inv.email}. You’re signed in as ${user.email}.` : null;
+  const state = !inv ? "This invitation link isn’t valid." : inv.accepted_at ? "This invitation has already been used." : inv.expired ? "This invitation has expired — please ask for a new link." : user ? `This invitation is for ${inv.email}. You’re signed in as ${user.email}.` : null;
   return (
     <main className="grain relative flex min-h-dvh items-center justify-center overflow-hidden px-5">
       <Aurora />

@@ -111,7 +111,8 @@ A review of the app and the website turned up no critical issues. Everything bel
 | Custom domains | A domain already used by another celebration is refused (plus a unique index). Vercel's error text is never shown to users. | `api/weddings/[id]/domain` |
 | Promo codes | Limited codes reserve a use **atomically at checkout** (`orders.promo_claimed`). Uses are released if the payment fails, and by the daily cron if the order is never paid (after 1 day). | `api/checkout`, `commerce.ts fulfil` |
 | Payments | Razorpay/YooKassa/NOWPayments are re-checked with the provider. NOWPayments now also checks the amount and currency. | `lib/payments.ts` |
-| Team | Invites expire after **14 days** and need a **verified** email. Only the owner can invite, promote, demote or remove admins. | `join/[token]`, `workspaces/[wsId]/members` |
+| Team | Invites expire after **14 days** and only the invited address can accept. Only the owner can invite, promote, demote or remove admins. | `join/[token]`, `workspaces/[wsId]/members` |
+| Neon Auth | The unclaimed `wedding-builder-two.vercel.app` and unused `festivelle-app-git-main-festivelle.vercel.app` were removed from trusted origins. Email/password sign-ups are **not** verified yet (`verify_email_on_sign_up: false`). Admin by owner email still needs a verified email (Google sign-in or OTP). | Neon console |
 | `/start`, `/save` | Links from festivelle.love (same site) run straight away. From any other site, a signed-in visitor first sees a one-click confirm page that POSTs back (Origin checked). | `lib/cross-site.ts` |
 | Cron | Bearer `CRON_SECRET` only, compared in constant time. | `api/cron/daily` |
 | Headers | HSTS (includeSubDomains), `X-Frame-Options: SAMEORIGIN`, CSP `frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https:`, `nosniff`, Referrer-Policy, Permissions-Policy, COOP; `X-Powered-By` off. | `next.config.ts` |
