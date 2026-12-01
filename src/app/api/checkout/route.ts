@@ -6,6 +6,7 @@ import { quote } from "@/lib/commerce";
 import { CURRENCIES, type Currency } from "@/lib/pricing";
 import { cleanPhone, createPayment, needsPhone, providersFor, PROVIDERS, type ProviderId } from "@/lib/payments";
 import { appUrl } from "@/lib/guard";
+import { allow, tooMany } from "@/lib/ratelimit";
 
 async function context(req: Request, b: Record<string, unknown>) {
   const user = await currentUser();
@@ -24,6 +25,8 @@ export async function GET(req: Request) {
   const b = Object.fromEntries(new URL(req.url).searchParams);
   const c = await context(req, b);
   if ("error" in c) return c.error;
+  // Price/promo previews: generous for people, useless for guessing promo codes.
+  if (!(await allow(`checkout:get:${c.user.id}`, 60, 600))) return tooMany();
   if ("error" in c.q) return Response.json({ error: c.q.error }, { status: 400 });
   const providers = (await providersFor(c.currency, c.admin)).map((id) => ({ id, ...PROVIDERS[id], enabled: undefined, currencies: undefined }));
   return Response.json({ quote: c.q, providers });
@@ -33,6 +36,7 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const c = await context(req, b);
   if ("error" in c) return c.error;
+  if (!(await allow(`checkout:post:${c.user.id}`, 15, 600))) return tooMany();
   if ("error" in c.q) return Response.json({ error: c.q.error }, { status: 400 });
   const provider = b.provider as ProviderId;
   if (!(await providersFor(c.currency, c.admin)).includes(provider)) return Response.json({ error: "That payment method isn’t available for this currency." }, { status: 400 });
@@ -41,9 +45,18 @@ export async function POST(req: Request) {
   const q = c.q;
   const amountMinor = Math.round(q.amount * 100);
   const commission = Math.round((amountMinor * q.commissionPct) / 100);
+  // Limited codes: reserve one use atomically now, so simultaneous checkouts can't exceed max_uses.
+  // (Released again if the payment fails, or by the daily cron if the order is never paid.)
+  let claimed = false;
+  if (q.promo) {
+    const r = (await sql`UPDATE promos SET uses = uses + 1 WHERE code = ${q.promo} AND max_uses IS NOT NULL AND uses < max_uses RETURNING code`) as unknown[];
+    const [limited] = (await sql`SELECT max_uses FROM promos WHERE code = ${q.promo}`) as { max_uses: number | null }[];
+    if (limited?.max_uses != null && !r.length) return Response.json({ error: "That code has just been used up." }, { status: 400 });
+    claimed = r.length > 0;
+  }
   const [order] = (await sql`
-    INSERT INTO orders (user_id, email, wedding_id, product, description, currency, amount_minor, list_minor, promo_code, partner_id, commission_minor, provider)
-    VALUES (${c.user.id}, ${c.user.email}, ${c.wedding?.id ?? null}, ${q.product}, ${q.description}, ${q.currency}, ${amountMinor}, ${Math.round(q.list * 100)}, ${q.promo ?? null}, ${q.partnerId ?? null}, ${commission}, ${provider})
+    INSERT INTO orders (user_id, email, wedding_id, product, description, currency, amount_minor, list_minor, promo_code, partner_id, commission_minor, provider, promo_claimed)
+    VALUES (${c.user.id}, ${c.user.email}, ${c.wedding?.id ?? null}, ${q.product}, ${q.description}, ${q.currency}, ${amountMinor}, ${Math.round(q.list * 100)}, ${q.promo ?? null}, ${q.partnerId ?? null}, ${commission}, ${provider}, ${claimed})
     RETURNING id`) as { id: string }[];
 
   // 100% promo codes: nothing to charge.
@@ -53,7 +66,9 @@ export async function POST(req: Request) {
     await sql`UPDATE orders SET provider_ref = ${p.ref} WHERE id = ${order.id}`;
     return Response.json({ url: p.url });
   } catch (e) {
-    await sql`UPDATE orders SET status = 'failed' WHERE id = ${order.id}`;
+    const [f] = (await sql`UPDATE orders SET status = 'failed', promo_claimed = false WHERE id = ${order.id} AND promo_claimed RETURNING promo_code`) as { promo_code: string }[];
+    if (f) await sql`UPDATE promos SET uses = GREATEST(uses - 1, 0) WHERE code = ${f.promo_code}`;
+    else await sql`UPDATE orders SET status = 'failed' WHERE id = ${order.id}`;
     console.error("checkout", e);
     return Response.json({ error: "The payment provider didn’t respond. Please try again or choose another method." }, { status: 502 });
   }

@@ -3,7 +3,8 @@ import { getWeddingBySlug, sql } from "@/lib/db";
 import { isExpired } from "@/lib/commerce";
 import { getPricing } from "@/lib/pricing";
 import { priceGroup } from "@/lib/occasions";
-import { presignUpload } from "@/lib/storage";
+import { presignUpload, uploadSize } from "@/lib/storage";
+import { allowAll, clientIp, tooMany } from "@/lib/ratelimit";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 const guestUploadsAllowed = (tier: string | null) => tier === "premium" || tier === "luxury";
@@ -24,12 +25,15 @@ export async function POST(req: Request) {
   if (!guestUploadsAllowed(w.tier)) return Response.json({ error: "Guest photo sharing isn’t switched on for this celebration." }, { status: 403 });
   const ext = TYPES[String(b.contentType)];
   if (!ext) return Response.json({ error: "Please share a JPG, PNG, WebP or HEIC photo." }, { status: 400 });
-  if (Number(b.size) > 15 * 1024 * 1024) return Response.json({ error: "Photos must be under 15 MB." }, { status: 400 });
+  const size = uploadSize(b.size);
+  if (!size) return Response.json({ error: "Photos must be under 15 MB." }, { status: 400 });
+  // Anonymous uploads: 30 photos per visitor per hour, 300 per celebration per day.
+  if (!(await allowAll([[`gphoto:ip:${clientIp(req)}`, 30, 3600], [`gphoto:w:${w.id}`, 300, 86400]]))) return tooMany();
   const P = await getPricing();
   const cap = P.packages[priceGroup(w.profile)][w.tier as "premium" | "luxury"].galleryPhotos;
   const [{ n }] = (await sql`SELECT count(*)::int AS n FROM guest_photos WHERE wedding_id = ${w.id}`) as { n: number }[];
   if (n >= cap) return Response.json({ error: "The gallery is full — thank you for wanting to share!" }, { status: 409 });
   const key = `weddings/${w.id}/guest-${nanoid(16)}.${ext}`;
   await sql`INSERT INTO guest_photos (wedding_id, key, uploader, caption) VALUES (${w.id}, ${key}, ${String(b.uploader ?? "").trim().slice(0, 80) || null}, ${String(b.caption ?? "").trim().slice(0, 200) || null})`;
-  return Response.json({ url: await presignUpload(key, String(b.contentType)) });
+  return Response.json({ url: await presignUpload(key, String(b.contentType), size) });
 }

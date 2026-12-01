@@ -1,12 +1,14 @@
 import { sql } from "@/lib/db";
 import { addSubscriber, sequenzyEnabled } from "@/lib/sequenzy";
-import { EMAIL_RE, clean, preflight, readJson, reply } from "@/lib/public-api";
+import { EMAIL_RE, clean, preflight, readJson, reply, screen, screened } from "@/lib/public-api";
 
 // Newsletter ("Stay Updated") — subscriber goes to Sequenzy, a copy is kept in Neon.
 export const OPTIONS = preflight;
 
 export async function POST(req: Request) {
   const b = await readJson(req);
+  const s = await screen(req, b, "subscribe");
+  if (s !== "ok") return screened(req, s);
   const email = clean(b?.email, 254).toLowerCase();
   if (!EMAIL_RE.test(email)) return reply(req, { error: "Please enter a valid email address." }, 400);
   const lang = clean(b?.lang, 5) === "ru" ? "ru" : "en";

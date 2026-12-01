@@ -3,13 +3,18 @@ import { activeWorkspace, canEdit } from "@/lib/workspace";
 import { templateById } from "@/lib/catalog";
 import { isOccasion } from "@/lib/occasions";
 import { createCelebration, editorUrl, isProduct } from "@/lib/create";
+import { confirmPage, isCrossSite, sameOrigin } from "@/lib/cross-site";
 
 // Entry point for every "Customize / Create" link on festivelle.love.
 //   /start?template=<id>&product=invite|website|video&tier=…&lang=…   → celebration created with that template, right editor opens
 //   /start?idea=<text>&o=<occasion>&product=…                          → AI Creator: studio chat starts with the idea
 //   /start?o=<occasion>&tag=<tag>&product=…  |  /start?product=…        → template picker (filtered)
 // Signed-out visitors go through sign-up and come straight back here (next=).
-export async function GET(req: Request) {
+export const GET = (req: Request) => handle(req, false);
+// The confirm page (see lib/cross-site) posts back here.
+export const POST = (req: Request) => (sameOrigin(req) ? handle(req, true) : new Response("Forbidden", { status: 403 }));
+
+async function handle(req: Request, confirmed: boolean) {
   const url = new URL(req.url);
   const q = url.searchParams;
   const to = (path: string) => Response.redirect(new URL(path, url.origin), 303);
@@ -19,6 +24,7 @@ export async function GET(req: Request) {
     const lang = q.get("lang") === "ru" ? "&lang=ru" : "";
     return to(`/auth/sign-up?next=${encodeURIComponent(next)}${lang}`);
   }
+  if (!confirmed && isCrossSite(req)) return confirmPage(req, "Start a new design?", "Yes, open the studio");
   const { current } = await activeWorkspace(user);
   if (!canEdit(current.role)) return to("/studio");
   const product = isProduct(q.get("product")) ? q.get("product")! : null;

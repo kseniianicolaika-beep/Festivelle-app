@@ -133,7 +133,7 @@ export async function activate(weddingId: string) {
   return true;
 }
 
-type Order = { id: string; user_id: string; wedding_id: string | null; product: string; status: string; promo_code: string | null; amount_minor: number };
+type Order = { id: string; user_id: string; wedding_id: string | null; product: string; status: string; promo_code: string | null; promo_claimed: boolean; amount_minor: number };
 
 // Idempotent: only the first caller that flips pending→paid applies the purchase.
 export async function fulfil(orderId: string) {
@@ -142,7 +142,10 @@ export async function fulfil(orderId: string) {
   const [kind, arg] = [o.product.split("_")[0], o.product.slice(o.product.indexOf("_") + 1)];
   if (o.promo_code) {
     // Friend codes: the sharer gets AI credits for every paid order that used their code (never their own).
-    const [p] = (await sql`UPDATE promos SET uses = uses + 1 WHERE code = ${o.promo_code} RETURNING owner_user_id`) as { owner_user_id: string | null }[];
+    // A use reserved at checkout (limited codes) is already counted.
+    const [p] = (await (o.promo_claimed
+      ? sql`SELECT owner_user_id FROM promos WHERE code = ${o.promo_code}`
+      : sql`UPDATE promos SET uses = uses + 1 WHERE code = ${o.promo_code} RETURNING owner_user_id`)) as { owner_user_id: string | null }[];
     if (p?.owner_user_id && p.owner_user_id !== o.user_id && o.amount_minor > 0) await addCredits(p.owner_user_id, (await getPricing()).referral.credits).catch(() => {});
   }
   if (kind === "site" && o.wedding_id) {
@@ -189,6 +192,14 @@ export async function meter(userId: string, kind: "text" | "visual") {
   }
   await sql`INSERT INTO ai_usage (user_id, kind, n) VALUES (${userId}, ${kind}, 1) ON CONFLICT (user_id, day, kind) DO UPDATE SET n = ai_usage.n + 1`;
   return true;
+}
+
+// Guest concierge questions: a free daily allowance per celebration that never spends anyone's credits.
+export const GUEST_ASKS_PER_DAY = 150;
+export async function guestAllowance(weddingId: string) {
+  const r = (await sql`INSERT INTO ai_usage (user_id, kind, n) VALUES (${`wedding:${weddingId}`}, 'guest', 1)
+    ON CONFLICT (user_id, day, kind) DO UPDATE SET n = ai_usage.n + 1 RETURNING n`) as { n: number }[];
+  return r[0].n <= GUEST_ASKS_PER_DAY;
 }
 
 /** The user's personal friend code (created on first use). Friends get `referral.percentOff` off; the sharer earns credits. */

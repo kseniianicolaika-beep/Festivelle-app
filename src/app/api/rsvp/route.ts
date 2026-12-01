@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db";
+import { allowAll, clientIp, tooMany } from "@/lib/ratelimit";
 
 // RSVP 2.0: optional personal guest token, per-event answers, meal / dietary, plus-one name.
 export async function POST(req: Request) {
@@ -7,6 +8,8 @@ export async function POST(req: Request) {
   if (!name || typeof b.attending !== "boolean" || typeof b.slug !== "string") return Response.json({ error: "Please add your name." }, { status: 400 });
   const [w] = (await sql`SELECT id FROM weddings WHERE slug = ${b.slug} AND published AND (expires_at IS NULL OR expires_at > now())`) as { id: string }[];
   if (!w) return Response.json({ error: "This celebration isn't accepting replies." }, { status: 404 });
+  // A household replies a handful of times at most; this stops scripted floods of fake replies.
+  if (!(await allowAll([[`rsvp:ip:${clientIp(req)}:${w.id}`, 15, 3600], [`rsvp:w:${w.id}`, 600, 86400]]))) return tooMany();
 
   const guest = typeof b.g === "string" && b.g
     ? ((await sql`SELECT id, plus_ones, events FROM guests WHERE wedding_id = ${w.id} AND token = ${b.g}`) as { id: string; plus_ones: number; events: string[] | null }[])[0]

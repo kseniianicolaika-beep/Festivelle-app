@@ -17,7 +17,23 @@ const SEO: Record<string, string> = {
   "digital-greeting-cards": "/celebrate/holidays-seasonal",
 };
 
+// Security headers on every response (security review 2026-12-01). No page is meant to be framed by another
+// site (clickjacking), the browser must not guess content types, and powerful browser features stay off.
+const SECURITY_HEADERS = [
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), browsing-topics=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  { key: "Content-Security-Policy", value: `base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:${process.env.VERCEL ? "; upgrade-insecure-requests" : ""}` },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
   async redirects() {
     return [
       { source: "/templates", destination: `${SITE}/templates`, permanent: false },

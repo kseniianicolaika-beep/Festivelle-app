@@ -284,6 +284,18 @@ const statements = [
   `CREATE TRIGGER collab_messages AFTER INSERT ON messages FOR EACH ROW EXECUTE FUNCTION collab_bump()`,
   `DROP TRIGGER IF EXISTS collab_weddings ON weddings`,
   `CREATE TRIGGER collab_weddings AFTER UPDATE ON weddings FOR EACH ROW WHEN (OLD.profile IS DISTINCT FROM NEW.profile OR OLD.theme IS DISTINCT FROM NEW.theme OR OLD.published IS DISTINCT FROM NEW.published) EXECUTE FUNCTION collab_bump()`,
+
+  // ── Security hardening (2026-12-01) ──
+  `CREATE TABLE IF NOT EXISTS rate_limits (
+    bucket text NOT NULL,
+    window_start timestamptz NOT NULL,
+    n int NOT NULL DEFAULT 0,
+    PRIMARY KEY (bucket, window_start)
+  )`,
+  `ALTER TABLE invites ADD COLUMN IF NOT EXISTS expires_at timestamptz`,
+  `ALTER TABLE invites ALTER COLUMN expires_at SET DEFAULT now() + interval '14 days'`,
+  `UPDATE invites SET expires_at = created_at + interval '14 days' WHERE expires_at IS NULL`,
+  `ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_claimed boolean NOT NULL DEFAULT false`,
 ];
 
 for (const s of statements) await sql.query(s);

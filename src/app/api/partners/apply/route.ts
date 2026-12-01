@@ -1,7 +1,7 @@
 import { customAlphabet } from "nanoid";
 import { sql } from "@/lib/db";
 import { brandedEmail, esc, OWNER_INBOX, sendTransactional, sequenzyEnabled } from "@/lib/sequenzy";
-import { EMAIL_RE, clean, preflight, readJson, reply } from "@/lib/public-api";
+import { EMAIL_RE, clean, preflight, readJson, reply, screen, screened } from "@/lib/public-api";
 
 // Partner programme application from festivelle.love/partners. Lands as an INACTIVE partner
 // (approve it in /admin/partners) and notifies the owner; the applicant gets a confirmation.
@@ -10,6 +10,8 @@ export const OPTIONS = preflight;
 
 export async function POST(req: Request) {
   const b = await readJson(req);
+  const s = await screen(req, b, "partners");
+  if (s !== "ok") return screened(req, s);
   const name = clean(b?.name, 120), email = clean(b?.email, 254).toLowerCase(), company = clean(b?.company, 160);
   const website = clean(b?.website, 300), type = clean(b?.type, 60) || "other", city = clean(b?.city, 120), message = clean(b?.message, 3000);
   const lang = clean(b?.lang, 5) === "ru" ? "ru" : "en";

@@ -10,8 +10,20 @@ const s3 = new S3Client({
 });
 export const BUCKET = "assets";
 
-export const presignUpload = (key: string, contentType: string) =>
-  getSignedUrl(s3, new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: contentType }), { expiresIn: 600 });
+// The exact byte size is part of the signature: storage rejects (403) any upload whose Content-Length differs,
+// so the size limits checked in the API routes are actually enforced.
+export const presignUpload = (key: string, contentType: string, size: number) =>
+  getSignedUrl(s3, new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: contentType, ContentLength: size }), {
+    expiresIn: 600,
+    signableHeaders: new Set(["content-length"]),
+  });
+
+export const MAX_UPLOAD = 15 * 1024 * 1024;
+/** A whole number of bytes between 1 and MAX_UPLOAD, or null. */
+export const uploadSize = (v: unknown) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 && n <= MAX_UPLOAD ? n : null;
+};
 
 export const presignRead = (key: string) => getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: 3600 });
 

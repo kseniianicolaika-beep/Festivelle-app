@@ -1,12 +1,14 @@
 import { sql } from "@/lib/db";
 import { brandedEmail, esc, OWNER_INBOX, sendTransactional, sequenzyEnabled } from "@/lib/sequenzy";
-import { EMAIL_RE, clean, preflight, readJson, reply } from "@/lib/public-api";
+import { EMAIL_RE, clean, preflight, readJson, reply, screen, screened } from "@/lib/public-api";
 
 // Contact form (festivelle.love/contact, "Request this design"). Stored in Neon, emailed to the owner.
 export const OPTIONS = preflight;
 
 export async function POST(req: Request) {
   const b = await readJson(req);
+  const s = await screen(req, b, "contact");
+  if (s !== "ok") return screened(req, s);
   const name = clean(b?.name, 120), email = clean(b?.email, 254).toLowerCase(), topic = clean(b?.topic, 120) || "General", message = clean(b?.message, 5000);
   const lang = clean(b?.lang, 5) === "ru" ? "ru" : "en";
   if (!name || !EMAIL_RE.test(email) || message.length < 2) return reply(req, { error: "Please add your name, a valid email and a message." }, 400);

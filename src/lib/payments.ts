@@ -121,7 +121,8 @@ export async function isPaid(provider: ProviderId, o: OrderForPayment, hint?: st
       if (!hint || !/^\d+$/.test(hint)) return false;
       const r = await fetch(`https://api.nowpayments.io/v1/payment/${hint}`, { headers: { "x-api-key": process.env.NOWPAYMENTS_API_KEY! } });
       const j = await r.json();
-      return ["finished", "confirmed"].includes(j.payment_status) && String(j.order_id) === o.id;
+      return ["finished", "confirmed"].includes(j.payment_status) && String(j.order_id) === o.id
+        && String(j.price_currency).toLowerCase() === "usd" && Math.round(Number(j.price_amount) * 100) >= o.amount_minor;
     }
     case "test":
       return PROVIDERS.test.enabled() || process.env.NODE_ENV !== "production";

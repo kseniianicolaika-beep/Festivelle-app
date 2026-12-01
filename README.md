@@ -86,15 +86,45 @@ The aim is to make it obvious what's free, what you get and when you pay, withou
   - **One-click unsubscribe** link in every email (`/api/email/unsubscribe`, HMAC-signed with
     `settings.integrations.email_link_secret`, created on first use; `EMAIL_LINK_SECRET` env overrides). Hosts can also
     switch reminders and the anniversary note on/off in **Studio → Settings** (`email_prefs`).
-  - **Cron auth.** If `CRON_SECRET` is set in Vercel, only that bearer token is accepted (Vercel sends it automatically).
-    Without it, only Vercel's scheduler (`vercel-cron/` user agent) can trigger a real run. That's harmless if repeated,
-    because each email is claimed once. `?dry=1` (lists recipients) always needs `CRON_SECRET`. Setting `CRON_SECRET`
-    in the Festivelle Vercel project is recommended.
+  - **Cron auth.** Only `Authorization: Bearer $CRON_SECRET` is accepted (Vercel Cron sends it automatically).
+    `CRON_SECRET` is a *sensitive* env var in the Festivelle Vercel project (set 2026-12-01). Without it the job
+    doesn't run at all. See [Security](#security-hardening-2026-12-01).
 - **Funnel analytics** (PostHog EU, only after the visitor accepts cookies; never on guest sites): `share_opened`,
   `checkout_opened`, `checkout_started` (provider, currency), `purchase_completed` (on return from payment), plus
   page views. The website sends cookie-free `pricing_group_selected` and `plan_clicked`. Suggested PostHog funnel:
   pricing page → sign-up → `share_opened` → `checkout_opened` → `checkout_started` → `purchase_completed`. There's no
   baseline from before these events existed, so compare week over week from 2026-11-26.
+
+## Security hardening (2026-12-01)
+
+A review of the app and the website turned up no critical issues. Everything below was fixed and deployed:
+
+| Area | What's in place | Where |
+| --- | --- | --- |
+| Uploads | Raster images only (JPG, PNG, WebP, AVIF, plus HEIC for guest photos). **SVG is refused** because it can carry scripts. The exact byte size is **signed into the upload URL**, so storage rejects any file that isn't the size the API approved (max 15 MB). | `api/assets`, `api/guests/photos`, `lib/storage.ts` |
+| Media | `/api/media?raw=1` only streams raster files, sets the content type from the extension and adds `nosniff` plus a sandbox CSP. | `api/media` |
+| Guest AI concierge | No longer spends the hosts' purchased credits. Each celebration gets a free allowance of **150 questions a day** (`GUEST_ASKS_PER_DAY`), plus limits per visitor. | `api/guests/ask`, `commerce.ts guestAllowance` |
+| Rate limits | Postgres fixed-window limiter (`rate_limits` table, hashed keys, no raw IPs stored; fails open if the DB is down; old windows cleaned by the daily cron). | `lib/ratelimit.ts` |
+| Public forms | Honeypot field `hp`, 5 per 10 min and 30 per day per IP, optional Cloudflare Turnstile. CORS allows only festivelle.love, `web-times*.vercel.app` previews and localhost. | `lib/public-api.ts` |
+| Invitations by email | 500 addresses per send, 5 sends per celebration per hour, 20 per account per day, 1,500 emails per account per day. | `api/weddings/[id]/send` |
+| Other limits | RSVP 15/h per visitor per celebration; guest photos 30/h per visitor and 300/day per celebration; checkout 60 previews and 15 orders per 10 min; team invites 30/h; asset uploads 200/h; domain connects 10/h. | each route |
+| Custom domains | A domain already used by another celebration is refused (plus a unique index). Vercel's error text is never shown to users. | `api/weddings/[id]/domain` |
+| Promo codes | Limited codes reserve a use **atomically at checkout** (`orders.promo_claimed`). Uses are released if the payment fails, and by the daily cron if the order is never paid (after 1 day). | `api/checkout`, `commerce.ts fulfil` |
+| Payments | Razorpay/YooKassa/NOWPayments are re-checked with the provider. NOWPayments now also checks the amount and currency. | `lib/payments.ts` |
+| Team | Invites expire after **14 days** and need a **verified** email. Only the owner can invite, promote, demote or remove admins. | `join/[token]`, `workspaces/[wsId]/members` |
+| `/start`, `/save` | Links from festivelle.love (same site) run straight away. From any other site, a signed-in visitor first sees a one-click confirm page that POSTs back (Origin checked). | `lib/cross-site.ts` |
+| Cron | Bearer `CRON_SECRET` only, compared in constant time. | `api/cron/daily` |
+| Headers | HSTS (includeSubDomains), `X-Frame-Options: SAMEORIGIN`, CSP `frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https:`, `nosniff`, Referrer-Policy, Permissions-Policy, COOP; `X-Powered-By` off. | `next.config.ts` |
+| Dependencies | Next 16.4.6 (fixes the 16.4.4 advisory); `npm audit --omit=dev` = 0. | `package.json` |
+
+**Turnstile (optional, both sides at once).** Create a widget in Cloudflare for `festivelle.love` and
+`www.festivelle.love`. Put the **secret** in Neon `settings.integrations.turnstile_secret_key` (or the
+`TURNSTILE_SECRET_KEY` env var) and the **site key** in the website's `PUBLIC_TURNSTILE_SITE_KEY`, then redeploy
+the site. Once the secret exists, every form without a valid token is refused, so never set only one of them.
+
+**Ongoing rules:** never accept SVG/HTML uploads; every new public endpoint gets `allow()`/`screen()`; never
+return provider or DB error text to users; run `node --env-file=.env.local scripts/migrate.mjs` before deploying
+schema changes.
 
 ## Payments (Russia supported)
 

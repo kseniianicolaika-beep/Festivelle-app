@@ -10,9 +10,11 @@ import { SupportHeart } from "@/components/SupportHeart";
 // Accept a workspace invitation. The signed-in email must match the invited email.
 export default async function Join({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const [inv] = (await sql`SELECT i.workspace_id, i.email, i.role, i.accepted_at, w.name FROM invites i JOIN workspaces w ON w.id = i.workspace_id WHERE i.token = ${token}`) as { workspace_id: string; email: string; role: string; accepted_at: string | null; name: string }[];
+  const [inv] = (await sql`SELECT i.workspace_id, i.email, i.role, i.accepted_at, (i.expires_at IS NOT NULL AND i.expires_at < now()) AS expired, w.name
+    FROM invites i JOIN workspaces w ON w.id = i.workspace_id WHERE i.token = ${token}`) as { workspace_id: string; email: string; role: string; accepted_at: string | null; expired: boolean; name: string }[];
   const user = await currentUser();
-  if (inv && user && !inv.accepted_at && user.email.toLowerCase() === inv.email) {
+  // Invites last 14 days, and only a VERIFIED owner of the invited address can accept.
+  if (inv && user && !inv.accepted_at && !inv.expired && user.emailVerified && user.email.toLowerCase() === inv.email) {
     await sql.transaction([
       sql`INSERT INTO members (workspace_id, user_id, email, role) VALUES (${inv.workspace_id}, ${user.id}, ${user.email.toLowerCase()}, ${inv.role}) ON CONFLICT (workspace_id, user_id) DO UPDATE SET role = EXCLUDED.role`,
       sql`UPDATE invites SET accepted_at = now() WHERE token = ${token}`,
@@ -20,7 +22,8 @@ export default async function Join({ params }: { params: Promise<{ token: string
     await setActiveWorkspace(inv.workspace_id);
     redirect("/studio");
   }
-  const state = !inv ? "This invitation link isn’t valid." : inv.accepted_at ? "This invitation has already been used." : user ? `This invitation is for ${inv.email}. You’re signed in as ${user.email}.` : null;
+  const state = !inv ? "This invitation link isn’t valid." : inv.accepted_at ? "This invitation has already been used." : inv.expired ? "This invitation has expired — please ask for a new link."
+    : user && user.email.toLowerCase() === inv.email && !user.emailVerified ? "Please verify your email address first (check your inbox), then open this link again." : user ? `This invitation is for ${inv.email}. You’re signed in as ${user.email}.` : null;
   return (
     <main className="grain relative flex min-h-dvh items-center justify-center overflow-hidden px-5">
       <Aurora />
@@ -29,7 +32,7 @@ export default async function Join({ params }: { params: Promise<{ token: string
         <p className="eyebrow text-rose">You’re invited</p>
         <h1 className="display mt-3 text-4xl">{inv ? <>Join <em className="text-rose">{inv.name}</em></> : "Oh dear"}</h1>
         <p className="mt-4 text-muted">{state ?? `Sign in or create an account with ${inv!.email} to accept.`}</p>
-        {inv && !inv.accepted_at && !user && (
+        {inv && !inv.accepted_at && !inv.expired && !user && (
           <div className="mt-8 grid gap-2">
             <Link href={`/auth/sign-up?next=/join/${token}`} className="btn btn-dark">Create my account</Link>
             <Link href={`/auth/sign-in?next=/join/${token}`} className="btn btn-ghost">I already have one</Link>
