@@ -5,9 +5,9 @@ import { t, type Lang } from "@/lib/i18n";
 import { HeartBurst } from "@/components/fx/HeartBurst";
 
 const X = {
-  en: { dear: "Dear", which: "Which celebrations will you attend?", meal: "Meal preference", meals: ["No preference", "Vegetarian", "Non-vegetarian", "Vegan", "Jain", "Child's meal"], dietary: "Allergies or dietary needs", plusOne: "Your guest's name" },
-  ru: { dear: "Дорогая(ой)", which: "На каких событиях вы будете?", meal: "Предпочтения в еде", meals: ["Без предпочтений", "Вегетарианское", "Мясо / рыба", "Веганское", "Джайн", "Детское меню"], dietary: "Аллергии или ограничения", plusOne: "Имя вашего спутника" },
-  hi: { dear: "प्रिय", which: "आप किन समारोहों में आएँगे?", meal: "भोजन पसंद", meals: ["कोई पसंद नहीं", "शाकाहारी", "मांसाहारी", "वीगन", "जैन", "बच्चों का भोजन"], dietary: "एलर्जी या आहार संबंधी ज़रूरतें", plusOne: "आपके अतिथि का नाम" },
+  en: { dear: "Dear", which: "Which celebrations will you attend?", meal: "Meal preference", meals: ["No preference", "Vegetarian", "Non-vegetarian", "Vegan", "Jain", "Child's meal"], dietary: "Allergies or dietary needs", plusOne: "Your guest's name", consent: "I agree that my reply (including any dietary needs) is stored by Festivelle and shared with the hosts.", policy: "Privacy" },
+  ru: { dear: "Дорогая(ой)", which: "На каких событиях вы будете?", meal: "Предпочтения в еде", meals: ["Без предпочтений", "Вегетарианское", "Мясо / рыба", "Веганское", "Джайн", "Детское меню"], dietary: "Аллергии или ограничения", plusOne: "Имя вашего спутника", consent: "Я согласен(на) на обработку моих персональных данных (в т.ч. ограничений в питании) Festivelle и на передачу ответа хозяевам праздника.", policy: "Политика" },
+  hi: { dear: "प्रिय", which: "आप किन समारोहों में आएँगे?", meal: "भोजन पसंद", meals: ["कोई पसंद नहीं", "शाकाहारी", "मांसाहारी", "वीगन", "जैन", "बच्चों का भोजन"], dietary: "एलर्जी या आहार संबंधी ज़रूरतें", plusOne: "आपके अतिथि का नाम", consent: "मैं सहमत हूँ कि मेरा जवाब (आहार संबंधी जानकारी सहित) Festivelle सहेजे और मेज़बानों को दे।", policy: "Privacy" },
 } as const;
 
 // Who receives replies: a couple (weddings…), hosts (parties) or organisers (business events = registration).
@@ -34,11 +34,12 @@ export function RsvpForm({ slug, lang, guest, events = [], askMeal = true, audie
   const [picked, setPicked] = useState<Record<string, boolean>>(() => Object.fromEntries(events.map((e) => [e, true])));
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [agree, setAgree] = useState(false);
 
   async function submit(form: FormData) {
     setState("sending");
     setError(null);
-    const res = await fetch("/api/rsvp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, g: guest?.token, attending, name: form.get("name"), email: form.get("email"), party: form.get("party") ?? 1, message: form.get("message"), meal: form.get("meal"), dietary: form.get("dietary"), plusOne: form.get("plusOne"), events: events.length > 1 && attending ? picked : events.length ? Object.fromEntries(events.map((e) => [e, !!attending])) : undefined }) });
+    const res = await fetch("/api/rsvp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, g: guest?.token, attending, consent: agree, name: form.get("name"), email: form.get("email"), party: form.get("party") ?? 1, message: form.get("message"), meal: form.get("meal"), dietary: form.get("dietary"), plusOne: form.get("plusOne"), events: events.length > 1 && attending ? picked : events.length ? Object.fromEntries(events.map((e) => [e, !!attending])) : undefined }) });
     if (res.ok) return setState("done");
     setError((await res.json()).error);
     setState("idle");
@@ -92,8 +93,12 @@ export function RsvpForm({ slug, lang, guest, events = [], askMeal = true, audie
                 </>
               )}
               <textarea name="message" rows={2} placeholder={L.message} className={input} />
+              <label className="flex items-start gap-2 pt-4 text-xs text-[var(--t-muted)]">
+                <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 accent-[var(--t-accent)]" />
+                <span>{x.consent} <a href={`https://www.festivelle.love${lang === "ru" ? "/ru" : ""}/personal-data/`} target="_blank" rel="noopener noreferrer" className="underline">{x.policy}</a></span>
+              </label>
               {error && <p className="pt-2 text-sm text-red-700">{error}</p>}
-              <button disabled={state === "sending"} className="mt-8 w-full rounded-full bg-[var(--t-ink)] py-4 text-[12px] uppercase tracking-[0.3em] text-[var(--t-bg)] transition hover:opacity-90 disabled:opacity-60">{state === "sending" ? "…" : L.send}</button>
+              <button disabled={state === "sending" || !agree} className="mt-8 w-full rounded-full bg-[var(--t-ink)] py-4 text-[12px] uppercase tracking-[0.3em] text-[var(--t-bg)] transition hover:opacity-90 disabled:opacity-60">{state === "sending" ? "…" : L.send}</button>
             </div>
           </motion.div>
         )}

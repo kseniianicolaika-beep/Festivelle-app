@@ -1,6 +1,7 @@
 import { getWeddingBySlug, sql } from "@/lib/db";
 import { guestAllowance, isExpired } from "@/lib/commerce";
 import { allowAll, clientIp, tooMany } from "@/lib/ratelimit";
+import { stripNul } from "@/lib/public-api";
 import { answerGuest } from "@/lib/guest-ai";
 import type { Design } from "@/lib/templates";
 
@@ -9,7 +10,7 @@ export const maxDuration = 45;
 // Guest concierge: answers from the hosts' details only. Guests are anonymous, so this never touches the
 // hosts' purchased AI credits: each celebration has its own daily guest allowance, plus per-visitor limits.
 export async function POST(req: Request) {
-  const b = await req.json().catch(() => ({}));
+  const b = stripNul(await req.json().catch(() => ({})));
   const question = String(b.question ?? "").trim().slice(0, 500);
   if (!question) return Response.json({ error: "Ask anything about the celebration." }, { status: 400 });
   const w = await getWeddingBySlug(String(b.slug ?? ""));

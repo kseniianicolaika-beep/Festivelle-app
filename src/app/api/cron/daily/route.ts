@@ -1,6 +1,11 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { sql } from "@/lib/db";
 import { runLifecycle } from "@/lib/lifecycle";
+import { deleteObject } from "@/lib/storage";
+
+// Guests' personal data (guest list, RSVP replies incl. dietary needs, guest photos) is deleted 12 months after a
+// celebration's site went offline. Hosts' own designs and accounts are kept until they delete them.
+const GUEST_DATA_MONTHS = 12;
 
 export const maxDuration = 60;
 
@@ -28,4 +33,21 @@ async function housekeeping() {
       RETURNING promo_code)
     UPDATE promos p SET uses = GREATEST(p.uses - s.n, 0)
     FROM (SELECT promo_code, count(*)::int AS n FROM stale GROUP BY promo_code) s WHERE p.code = s.promo_code`;
+  await purgeGuestData();
+}
+
+async function purgeGuestData() {
+  const old = (await sql`SELECT id FROM weddings WHERE expires_at IS NOT NULL
+    AND expires_at < now() - make_interval(months => ${GUEST_DATA_MONTHS}) LIMIT 50`) as { id: string }[];
+  for (const { id } of old) {
+    const photos = (await sql`SELECT key FROM guest_photos WHERE wedding_id = ${id}`) as { key: string }[];
+    for (const p of photos) await deleteObject(p.key).catch(() => {});
+    await sql.transaction([
+      sql`DELETE FROM guest_photos WHERE wedding_id = ${id}`,
+      sql`DELETE FROM rsvps WHERE wedding_id = ${id}`,
+      sql`DELETE FROM guests WHERE wedding_id = ${id}`,
+      sql`DELETE FROM consents WHERE wedding_id = ${id} AND kind = 'rsvp'`,
+    ]);
+  }
+  if (old.length) console.log("guest data purged for", old.length, "celebrations");
 }

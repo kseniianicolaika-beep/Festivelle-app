@@ -2,6 +2,7 @@ import { customAlphabet } from "nanoid";
 import { sql } from "@/lib/db";
 import { brandedEmail, esc, OWNER_INBOX, sendTransactional, sequenzyEnabled } from "@/lib/sequenzy";
 import { EMAIL_RE, clean, preflight, readJson, reply, screen, screened } from "@/lib/public-api";
+import { consented, recordConsent } from "@/lib/consent";
 
 // Partner programme application from festivelle.love/partners. Lands as an INACTIVE partner
 // (approve it in /admin/partners) and notifies the owner; the applicant gets a confirmation.
@@ -16,11 +17,13 @@ export async function POST(req: Request) {
   const website = clean(b?.website, 300), type = clean(b?.type, 60) || "other", city = clean(b?.city, 120), message = clean(b?.message, 3000);
   const lang = clean(b?.lang, 5) === "ru" ? "ru" : "en";
   if (!name || !EMAIL_RE.test(email)) return reply(req, { error: "Please add your name and a valid email." }, 400);
+  if (!consented(b?.consent)) return reply(req, { error: "Please agree to the processing of your personal data." }, 400);
   const url = /^https?:\/\//i.test(website) ? website : website ? `https://${website}` : null;
   try {
     await sql`INSERT INTO partners (name, category, city, url, blurb, ref_code, contact_email, active, agreement)
       VALUES (${company || name}, ${type}, ${city || null}, ${url}, ${message || null}, ${refCode()}, ${email}, false, ${`Applied via festivelle.love by ${name}`})`;
     await sql`INSERT INTO inquiries (kind, email, name, payload) VALUES ('partner', ${email}, ${name}, ${JSON.stringify({ company, website, type, city, message, lang })}::jsonb)`;
+    await recordConsent({ kind: "partners", email, source: "festivelle.love/partners" });
     if (await sequenzyEnabled()) {
       const rows = [["Name", name], ["Email", email], ["Company", company], ["Website", website], ["Type", type], ["City", city], ["Message", message]].filter(([, v]) => v);
       await Promise.allSettled([

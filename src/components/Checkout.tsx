@@ -2,6 +2,9 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { track } from "@/components/Analytics";
+import { sellerFor, sellerLine } from "@/lib/entities";
+
+const SITE = "https://www.festivelle.love";
 
 type Currency = "USD" | "INR" | "RUB";
 type Quote = { description: string; list: number; amount: number; currency: Currency; promo?: string; upgradeFrom?: string | null; includes?: string[] };
@@ -10,8 +13,19 @@ type Provider = { id: string; label: string; note: string };
 const SYM = { USD: "$", INR: "₹", RUB: "₽" } as const;
 export const money = (n: number, c: Currency) => (c === "RUB" ? `${n.toLocaleString("ru-RU")} ₽` : `${SYM[c]}${n.toLocaleString(c === "INR" ? "en-IN" : "en-US")}`);
 
+const cookie = (k: string) => (typeof document === "undefined" ? "" : decodeURIComponent(document.cookie.split("; ").find((c) => c.startsWith(`${k}=`))?.split("=")[1] ?? ""));
+
+// Which currency (and so which payment method) to open with:
+//  1. the region the visitor picked on festivelle.love (fv-region cookie, shared across *.festivelle.love)
+//  2. the country of their connection (fv-country, set by proxy.ts from Vercel's IP lookup)
+//  3. the browser language.
+// Russia → RUB (YooKassa), India → INR (Razorpay), elsewhere → USD. They can always switch.
 export function guessCurrency(): Currency {
   if (typeof navigator === "undefined") return "USD";
+  const pick = cookie("fv-region") || cookie("fv-country");
+  if (pick === "RU") return "RUB";
+  if (pick === "IN") return "INR";
+  if (pick) return "USD";
   const l = navigator.language.toLowerCase();
   return l.startsWith("ru") ? "RUB" : l.endsWith("-in") || l.startsWith("hi") ? "INR" : "USD";
 }
@@ -26,6 +40,10 @@ export function Checkout({ product, weddingId, currency: initial, onClose }: { p
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [phone, setPhone] = useState("");
+  // Paying is acceptance of the offer / terms of the seller for this currency — asked explicitly, never pre-ticked.
+  const [accept, setAccept] = useState(false);
+  const ru = currency === "RUB";
+  const seller = sellerFor(currency);
   // Razorpay needs a phone number for international (USD) card payments.
   const askPhone = currency === "USD" && providers.some((p) => p.id === "razorpay");
 
@@ -45,8 +63,9 @@ export function Checkout({ product, weddingId, currency: initial, onClose }: { p
 
   async function pay(provider: string) {
     setBusy(provider);
+    if (!accept) { setError(ru ? "Пожалуйста, примите условия оферты." : "Please accept the terms first."); setBusy(null); return; }
     track("checkout_started", { product, provider, currency });
-    const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, currency, weddingId, promo: applied, provider, phone }) });
+    const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, currency, weddingId, promo: applied, provider, phone, accept: true }) });
     const j = await r.json();
     if (!r.ok) { setError(j.error); setBusy(null); return; }
     window.location.assign(j.url);
@@ -101,9 +120,27 @@ export function Checkout({ product, weddingId, currency: initial, onClose }: { p
           </label>
         )}
 
+        {quote && providers.length > 0 && (
+          <div className="mt-5 rounded-2xl bg-white/60 px-4 py-3 text-xs leading-relaxed text-muted">
+            <p>
+              {ru ? "Получение: онлайн, сразу после подтверждения оплаты — в вашей студии на hugs.festivelle.love; письмо-подтверждение придёт на email. Физической доставки нет. "
+                : "Delivery: online, the moment payment is confirmed — your package unlocks in your studio at hugs.festivelle.love and we email a confirmation. Nothing is shipped. "}
+              <a href={`${SITE}${ru ? "/ru" : ""}/delivery/`} target="_blank" rel="noopener noreferrer" className="underline">{ru ? "Подробнее" : "How delivery works"}</a>
+            </p>
+            <p className="mt-1.5">{ru ? "Продавец: " : "Seller: "}{sellerLine(seller, ru ? "ru" : "en")}</p>
+            <label className="mt-2.5 flex items-start gap-2 text-ink">
+              <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} className="mt-0.5" />
+              <span>
+                {ru ? <>Я принимаю <a href={`${SITE}/ru/offer/`} target="_blank" rel="noopener noreferrer" className="underline">публичную оферту</a>, <a href={`${SITE}/ru/refunds/`} target="_blank" rel="noopener noreferrer" className="underline">условия возврата</a> и <a href={`${SITE}/ru/personal-data/`} target="_blank" rel="noopener noreferrer" className="underline">политику обработки персональных данных</a></>
+                  : <>I accept the <a href={`${SITE}/terms/`} target="_blank" rel="noopener noreferrer" className="underline">Terms of Service</a>, the <a href={`${SITE}/refunds/`} target="_blank" rel="noopener noreferrer" className="underline">Refund Policy</a> and the <a href={`${SITE}/privacy/`} target="_blank" rel="noopener noreferrer" className="underline">Privacy Policy</a></>}
+              </span>
+            </label>
+          </div>
+        )}
+
         <div className="mt-5 space-y-2">
           {quote && providers.map((p) => (
-            <button key={p.id} onClick={() => pay(p.id)} disabled={!!busy} className="flex w-full items-center justify-between rounded-2xl border border-line bg-white/70 px-5 py-3.5 text-left transition hover:-translate-y-0.5 hover:border-rose hover:shadow-md disabled:opacity-50">
+            <button key={p.id} onClick={() => pay(p.id)} disabled={!!busy || !accept} className="flex w-full items-center justify-between rounded-2xl border border-line bg-white/70 px-5 py-3.5 text-left transition hover:-translate-y-0.5 hover:border-rose hover:shadow-md disabled:opacity-50">
               <span><span className="block font-medium">{p.label}</span><span className="text-xs text-muted">{p.note}</span></span>
               <span className="text-rose">{busy === p.id ? "…" : "→"}</span>
             </button>

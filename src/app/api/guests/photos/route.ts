@@ -5,6 +5,7 @@ import { getPricing } from "@/lib/pricing";
 import { priceGroup } from "@/lib/occasions";
 import { presignUpload, uploadSize } from "@/lib/storage";
 import { allowAll, clientIp, tooMany } from "@/lib/ratelimit";
+import { stripNul } from "@/lib/public-api";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 const guestUploadsAllowed = (tier: string | null) => tier === "premium" || tier === "luxury";
@@ -19,7 +20,7 @@ export async function GET(req: Request) {
 
 // A guest uploads a photo: presigned PUT; it waits for the hosts' approval before appearing.
 export async function POST(req: Request) {
-  const b = await req.json().catch(() => ({}));
+  const b = stripNul(await req.json().catch(() => ({})));
   const w = await getWeddingBySlug(String(b.slug ?? ""));
   if (!w?.published || isExpired(w)) return Response.json({ error: "This page isn’t accepting photos." }, { status: 404 });
   if (!guestUploadsAllowed(w.tier)) return Response.json({ error: "Guest photo sharing isn’t switched on for this celebration." }, { status: 403 });

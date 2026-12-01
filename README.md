@@ -127,6 +127,23 @@ the site. Once the secret exists, every form without a valid token is refused, s
 return provider or DB error text to users; run `node --env-file=.env.local scripts/migrate.mjs` before deploying
 schema changes.
 
+## Compliance: sellers, location, consent (2026-12-01)
+
+**Two sellers** (`src/lib/entities.ts`, mirrored in the website's `src/lib/entities.ts`; empty fields are hidden until filled):
+
+| Currency | Provider | Seller (contract) |
+| --- | --- | --- |
+| RUB | YooKassa | Russian seller, ИНН 663005605560, under the public offer (festivelle.love/ru/offer). Fill in `RU_SELLER` (status ИП/самозанятый, full name, ОГРНИП, address). |
+| INR, USD | Razorpay, NOWPayments | SENORIA PRIVATE LIMITED, under the Terms of Service. Fill in `INTL_SELLER` (CIN, GSTIN, address) and `GRIEVANCE` (name). |
+
+- **Location.** `proxy.ts` sets an `fv-country` cookie from Vercel's IP country on `/studio/*`, and `GET /api/geo` returns `{country, region, currency}` for the website. Checkout (`guessCurrency`) opens with the region the visitor picked on festivelle.love (`fv-region` cookie, shared on `.festivelle.love`), then the IP country, then the browser language: **Russia → RUB/YooKassa, India → INR/Razorpay, elsewhere → USD**. Visitors can always switch.
+- **Checkout** shows how delivery works, the seller for the chosen currency, and an unticked "I accept the offer/terms" box. Pay buttons stay disabled until it's ticked, and the API refuses orders without `accept: true`. Each order stores `seller`, `terms_version` and `terms_accepted_at`.
+- **Consent log** (`consents` table, `lib/consent.ts`): sign-up (recorded on the first studio visit; the sign-up form, including Google, requires an unticked consent box), newsletter, contact, partner application, RSVP (required checkbox on guest sites) and checkout. Each record keeps the kind, version (`TERMS_VERSION`), email/user, celebration and time. Guest photo uploads show a notice.
+- **Data retention.** The daily cron deletes guests' data (guest list, RSVPs, guest photos and their files, RSVP consents) 12 months after a celebration's site expired (`GUEST_DATA_MONTHS`).
+- **Admin.** Every admin action that changes money, prices, promos, partners, templates or orders is written to `admin_audit` (`lib/audit.ts`). Neon Auth now signs a user out everywhere when their password is reset.
+- **SQL injection (tested 2026-12-01):** all 194 queries are parameterized `sql\`…\`` tagged templates, with no `sql.query`/`unsafe` and no string-built SQL. A payload probe (quotes, OR 1=1, UNION, stacked queries, `pg_sleep` time-based, JSON type confusion) was run against every public endpoint on a schema-only test branch (~1,000 requests). **Result: no SQL injection.** No database error, time delay or changed result came back. The only issue it found, NUL characters (`\u0000`) causing HTTP 500 because Postgres refuses them, is fixed: `stripNul()` in `lib/public-api.ts`, plus a guard in `getWeddingBySlug`.
+- **Testing rule:** when running the app locally for tests, blank out every outside service: `SEQUENZY_API_KEY= EXPLABS_API_KEY= OPENROUTER_API_KEY= RAZORPAY_KEY_ID= RAZORPAY_KEY_SECRET= YOOKASSA_SHOP_ID= NOWPAYMENTS_API_KEY=`, and point `DATABASE_URL` at a schema-only branch (whose `settings` table is empty). On 2026-12-01 a probe run without this sent ~300 real notification emails to the owner inbox.
+
 ## Payments (Russia supported)
 
 Stripe and PayPal don't serve Russian cards, so checkout offers the right acquirer per currency

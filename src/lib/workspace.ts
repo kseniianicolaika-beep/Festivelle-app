@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { sql } from "./db";
 import { isAdmin } from "./admin";
+import { recordConsent } from "./consent";
 
 export type Role = "owner" | "admin" | "designer" | "client" | "family";
 export const ROLES: Record<Role, string> = {
@@ -36,6 +37,8 @@ export async function createWorkspace(user: U, name: string, kind: "personal" | 
 export async function ensureWorkspaces(user: U) {
   let list = await listWorkspaces(user);
   if (!list.length) {
+    // First visit after sign-up: the account was created behind the consent checkbox — keep the record.
+    await recordConsent({ kind: "signup", userId: user.id, email: user.email, source: "sign-up" });
     await createWorkspace(user, `${user.name || user.email.split("@")[0]}'s weddings`, "personal");
     list = await listWorkspaces(user);
   }

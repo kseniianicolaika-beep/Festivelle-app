@@ -296,6 +296,33 @@ const statements = [
   `ALTER TABLE invites ALTER COLUMN expires_at SET DEFAULT now() + interval '14 days'`,
   `UPDATE invites SET expires_at = created_at + interval '14 days' WHERE expires_at IS NULL`,
   `ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_claimed boolean NOT NULL DEFAULT false`,
+
+  // ── Compliance (2026-12-01): seller per order, accepted terms, consent log, admin audit log ──
+  `ALTER TABLE orders ADD COLUMN IF NOT EXISTS seller text`,
+  `ALTER TABLE orders ADD COLUMN IF NOT EXISTS terms_version text`,
+  `ALTER TABLE orders ADD COLUMN IF NOT EXISTS terms_accepted_at timestamptz`,
+  `CREATE TABLE IF NOT EXISTS consents (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    kind text NOT NULL,
+    user_id text,
+    email text,
+    wedding_id uuid REFERENCES weddings(id) ON DELETE CASCADE,
+    version text NOT NULL,
+    source text,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS consents_email_idx ON consents(email)`,
+  `CREATE INDEX IF NOT EXISTS consents_user_idx ON consents(user_id)`,
+  `CREATE TABLE IF NOT EXISTS admin_audit (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    admin_id text NOT NULL,
+    admin_email text,
+    action text NOT NULL,
+    target text,
+    details jsonb NOT NULL DEFAULT '{}'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS admin_audit_at_idx ON admin_audit(created_at DESC)`,
 ];
 
 for (const s of statements) await sql.query(s);

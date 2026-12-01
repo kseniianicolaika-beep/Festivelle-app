@@ -7,6 +7,8 @@ import { CURRENCIES, type Currency } from "@/lib/pricing";
 import { cleanPhone, createPayment, needsPhone, providersFor, PROVIDERS, type ProviderId } from "@/lib/payments";
 import { appUrl } from "@/lib/guard";
 import { allow, tooMany } from "@/lib/ratelimit";
+import { sellerFor, TERMS_VERSION } from "@/lib/entities";
+import { recordConsent } from "@/lib/consent";
 
 async function context(req: Request, b: Record<string, unknown>) {
   const user = await currentUser();
@@ -38,6 +40,8 @@ export async function POST(req: Request) {
   if ("error" in c) return c.error;
   if (!(await allow(`checkout:post:${c.user.id}`, 15, 600))) return tooMany();
   if ("error" in c.q) return Response.json({ error: c.q.error }, { status: 400 });
+  // Paying = accepting the seller's offer / terms (recorded on the order with the version shown).
+  if (b.accept !== true) return Response.json({ error: "Please accept the terms first." }, { status: 400 });
   const provider = b.provider as ProviderId;
   if (!(await providersFor(c.currency, c.admin)).includes(provider)) return Response.json({ error: "That payment method isn’t available for this currency." }, { status: 400 });
   const phone = cleanPhone(b.phone);
@@ -55,10 +59,11 @@ export async function POST(req: Request) {
     claimed = r.length > 0;
   }
   const [order] = (await sql`
-    INSERT INTO orders (user_id, email, wedding_id, product, description, currency, amount_minor, list_minor, promo_code, partner_id, commission_minor, provider, promo_claimed)
-    VALUES (${c.user.id}, ${c.user.email}, ${c.wedding?.id ?? null}, ${q.product}, ${q.description}, ${q.currency}, ${amountMinor}, ${Math.round(q.list * 100)}, ${q.promo ?? null}, ${q.partnerId ?? null}, ${commission}, ${provider}, ${claimed})
+    INSERT INTO orders (user_id, email, wedding_id, product, description, currency, amount_minor, list_minor, promo_code, partner_id, commission_minor, provider, promo_claimed, seller, terms_version, terms_accepted_at)
+    VALUES (${c.user.id}, ${c.user.email}, ${c.wedding?.id ?? null}, ${q.product}, ${q.description}, ${q.currency}, ${amountMinor}, ${Math.round(q.list * 100)}, ${q.promo ?? null}, ${q.partnerId ?? null}, ${commission}, ${provider}, ${claimed}, ${sellerFor(q.currency)}, ${TERMS_VERSION}, now())
     RETURNING id`) as { id: string }[];
 
+  await recordConsent({ kind: "checkout", userId: c.user.id, email: c.user.email, weddingId: c.wedding?.id ?? null, source: `order:${order.id}` });
   // 100% promo codes: nothing to charge.
   if (amountMinor === 0) return Response.json({ url: `/api/payments/return?order=${order.id}&free=1` });
   try {

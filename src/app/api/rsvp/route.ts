@@ -1,11 +1,14 @@
 import { sql } from "@/lib/db";
 import { allowAll, clientIp, tooMany } from "@/lib/ratelimit";
+import { consented, recordConsent } from "@/lib/consent";
+import { stripNul } from "@/lib/public-api";
 
 // RSVP 2.0: optional personal guest token, per-event answers, meal / dietary, plus-one name.
 export async function POST(req: Request) {
-  const b = await req.json().catch(() => ({}));
+  const b = stripNul(await req.json().catch(() => ({})));
   const name = String(b.name ?? "").trim().slice(0, 120);
   if (!name || typeof b.attending !== "boolean" || typeof b.slug !== "string") return Response.json({ error: "Please add your name." }, { status: 400 });
+  if (!consented(b.consent)) return Response.json({ error: "Please tick the box to share your reply with the hosts." }, { status: 400 });
   const [w] = (await sql`SELECT id FROM weddings WHERE slug = ${b.slug} AND published AND (expires_at IS NULL OR expires_at > now())`) as { id: string }[];
   if (!w) return Response.json({ error: "This celebration isn't accepting replies." }, { status: 404 });
   // A household replies a handful of times at most; this stops scripted floods of fake replies.
@@ -28,6 +31,7 @@ export async function POST(req: Request) {
     INSERT INTO rsvps (wedding_id, guest_id, guest_name, email, attending, party_size, message, events, meal, dietary, plus_one_name)
     VALUES (${w.id}, ${guest?.id ?? null}, ${name}, ${s(b.email, 200)}, ${b.attending}, ${Math.max(party, 1)}, ${s(b.message, 1000)},
       ${events ? JSON.stringify(events) : null}::jsonb, ${s(b.meal, 60)}, ${s(b.dietary, 200)}, ${b.attending ? s(b.plusOne, 120) : null})`;
+  await recordConsent({ kind: "rsvp", email: s(b.email, 200), weddingId: w.id, source: guest ? `guest:${guest.id}` : "rsvp" });
   if (guest) await sql`UPDATE guests SET status = ${b.attending ? "attending" : "declined"} WHERE id = ${guest.id}`;
   return Response.json({ ok: true });
 }

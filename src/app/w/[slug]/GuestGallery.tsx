@@ -4,9 +4,9 @@ import { motion } from "motion/react";
 
 type Photo = { id: string; key: string; uploader: string | null; caption: string | null };
 const T = {
-  en: { title: "Moments from our guests", share: "Share your photos", name: "Your name", sending: "Uploading…", thanks: "Thank you! Your photos will appear once the hosts approve them." },
-  ru: { title: "Мгновения от гостей", share: "Поделитесь фото", name: "Ваше имя", sending: "Загружаем…", thanks: "Спасибо! Фото появятся после одобрения хозяев." },
-  hi: { title: "मेहमानों के पल", share: "अपनी तस्वीरें साझा करें", name: "आपका नाम", sending: "अपलोड हो रहा है…", thanks: "धन्यवाद! मेज़बानों की स्वीकृति के बाद तस्वीरें दिखेंगी।" },
+  en: { title: "Moments from our guests", share: "Share your photos", name: "Your name", sending: "Uploading…", thanks: "Thank you! Your photos will appear once the hosts approve them.", note: "By sharing, you agree that Festivelle stores your photos and name and shows them on this page once the hosts approve.", policy: "Privacy" },
+  ru: { title: "Мгновения от гостей", share: "Поделитесь фото", name: "Ваше имя", sending: "Загружаем…", thanks: "Спасибо! Фото появятся после одобрения хозяев.", note: "Отправляя фото, вы соглашаетесь, что Festivelle хранит ваши фото и имя и показывает их на этой странице после одобрения хозяев.", policy: "Политика" },
+  hi: { title: "मेहमानों के पल", share: "अपनी तस्वीरें साझा करें", name: "आपका नाम", sending: "अपलोड हो रहा है…", thanks: "धन्यवाद! मेज़बानों की स्वीकृति के बाद तस्वीरें दिखेंगी।", note: "साझा करके आप सहमत हैं कि Festivelle आपकी तस्वीरें और नाम सहेजे और मेज़बानों की स्वीकृति के बाद इस पेज पर दिखाए।", policy: "Privacy" },
 };
 
 // Guest gallery: approved photos + (premium packages) a gentle upload that waits for the hosts' approval.
@@ -51,6 +51,7 @@ export function GuestGallery({ slug, canUpload, lang = "en", guestName }: { slug
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder={L.name} className="w-full border-b border-[var(--t-gold)]/50 bg-transparent py-3 text-center outline-none" />
           <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => upload(e.target.files)} />
           <button onClick={() => input.current?.click()} className="rounded-full bg-[var(--t-ink)] px-8 py-3.5 text-[12px] uppercase tracking-[0.3em] text-[var(--t-bg)]">{L.share}</button>
+          <p className="text-[11px] text-[var(--t-muted)]">{L.note} <a className="underline" href={`https://www.festivelle.love${lang === "ru" ? "/ru" : ""}/personal-data/`} target="_blank" rel="noopener noreferrer">{L.policy}</a></p>
           {status && <p className="text-sm text-[var(--t-muted)]">{status}</p>}
         </div>
       )}

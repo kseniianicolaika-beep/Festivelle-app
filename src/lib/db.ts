@@ -39,6 +39,7 @@ export async function getWeddingForUser(id: string, user: U): Promise<(Wedding &
 }
 
 export async function getWeddingBySlug(slug: string) {
+  if (!slug || slug.length > 200 || slug.includes("\u0000")) return null;
   const rows = (await sql`SELECT * FROM weddings WHERE slug = ${slug}`) as Wedding[];
   return rows[0] ?? null;
 }

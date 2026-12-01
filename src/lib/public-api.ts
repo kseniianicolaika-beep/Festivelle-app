@@ -59,7 +59,15 @@ export const screened = (req: Request, s: "trap" | "slow" | "bot") =>
   : s === "slow" ? reply(req, { error: "Too many requests — please wait a few minutes and try again." }, 429)
   : reply(req, { error: "Please complete the security check and try again." }, 400);
 
+/** Postgres refuses NUL characters (it answers with an error → HTTP 500). Strip them from any JSON body. */
+export function stripNul<T>(v: T): T {
+  if (typeof v === "string") return v.replace(/\u0000/g, "") as T;
+  if (Array.isArray(v)) return v.map(stripNul) as T;
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [stripNul(k), stripNul(x)])) as T;
+  return v;
+}
+
 export async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   if (Number(req.headers.get("content-length") ?? 0) > 20_000) return null;
-  try { const j = await req.json(); return j && typeof j === "object" ? (j as Record<string, unknown>) : null; } catch { return null; }
+  try { const j = await req.json(); return j && typeof j === "object" ? stripNul(j as Record<string, unknown>) : null; } catch { return null; }
 }
