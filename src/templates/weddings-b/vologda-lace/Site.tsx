@@ -292,7 +292,7 @@ export default function VologdaSite({ profile, design, heroUrl, calendarUrl, chi
             <E as="h2" path={profile.venue ? "profile.venue" : "profile.city"} className="mt-3 block text-[2.6rem] leading-tight md:text-[3.6rem]" style={{ ...disp, color: VL.ink }}>{where}</E>
             {profile.venue && profile.city && <p className="mt-1 text-[1.3rem] italic" style={{ ...disp, color: VL.muted }}>{profile.city}</p>}
             <div className="mt-8"><ThreadButton href={mapUrl(profile)} external>{L.directions}</ThreadButton></div>
-            {/goa/i.test(`${profile.city} ${profile.venue}`) && (
+            {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
               <div className="mx-auto mt-12 max-w-xl">
                 <Caps className="mb-3">{L.travel}</Caps>
                 <p className="text-[1.2rem] italic leading-relaxed" style={{ ...disp, color: VL.muted }}>{L.travelText}</p>

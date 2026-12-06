@@ -228,9 +228,9 @@ export function SunMark({ className = "", color = "currentColor" }: { className?
 }
 
 /** North Goa coastline, hand-drawn: Arambol → Mandrem → Ashwem → Morjim → Chapora → Vagator. */
-export function CoastMap({ className = "", pin = "Ashwem" }: { className?: string; pin?: string }) {
+export function CoastMap({ className = "", pin = "Ashwem", ru = false }: { className?: string; pin?: string; ru?: boolean }) {
   const coast = "M210 20 C 205 60, 190 90, 196 130 C 200 160, 214 180, 210 214 C 206 246, 224 270, 232 300 C 240 330, 236 356, 250 384 C 262 410, 292 418, 300 440 C 306 458, 290 470, 296 492 C 302 520, 330 540, 338 580";
-  const places: [string, number, number][] = [["Arambol", 196, 60], ["Mandrem", 208, 190], ["Ashwem", 228, 290], ["Morjim", 250, 380], ["Chapora", 300, 455], ["Vagator", 318, 540]];
+  const places: [string, number, number, string][] = [["Arambol", 196, 60, "Арамболь"], ["Mandrem", 208, 190, "Мандрем"], ["Ashwem", 228, 290, "Ашвем"], ["Morjim", 250, 380, "Морджим"], ["Chapora", 300, 455, "Чапора"], ["Vagator", 318, 540, "Вагатор"]];
   return (
     <svg viewBox="0 0 480 600" className={className} aria-hidden>
       <defs>
@@ -239,15 +239,15 @@ export function CoastMap({ className = "", pin = "Ashwem" }: { className?: strin
       <path d={`${coast} L0 600 L0 0 L210 0Z`} fill="url(#wa-hatch)" />
       <path d={coast} fill="none" stroke="currentColor" strokeWidth="1.6" className="wa-coast" />
       <path d="M296 470 C 340 462, 380 470, 430 452 C 452 444, 470 446, 480 440" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 5" opacity=".7" />
-      <text x="400" y="438" fontSize="11" fill="currentColor" opacity=".6" fontStyle="italic">Chapora river</text>
-      <text x="60" y="330" fontSize="13" fill="currentColor" opacity=".55" letterSpacing="4" transform="rotate(-80 60 330)">ARABIAN SEA</text>
-      {places.map(([n, x, y]) => {
-        const on = pin.toLowerCase().includes(n.toLowerCase());
+      <text x="400" y="438" fontSize="11" fill="currentColor" opacity=".6" fontStyle="italic">{ru ? "река Чапора" : "Chapora river"}</text>
+      <text x="60" y="330" fontSize="13" fill="currentColor" opacity=".55" letterSpacing="4" transform="rotate(-80 60 330)">{ru ? "АРАВИЙСКОЕ МОРЕ" : "ARABIAN SEA"}</text>
+      {places.map(([n, x, y, r]) => {
+        const on = pin.toLowerCase().includes(n.toLowerCase()) || pin.toLowerCase().includes(r.toLowerCase());
         return (
           <g key={n}>
             <circle cx={x} cy={y} r={on ? 5 : 2.5} fill="currentColor" />
             {on && <circle cx={x} cy={y} r="14" fill="none" stroke="var(--t-accent)" strokeWidth="1.5" className="wa-ping" />}
-            <text x={x + 16} y={y + 4} fontSize={on ? 17 : 12} fill={on ? "var(--t-accent)" : "currentColor"} opacity={on ? 1 : 0.7} letterSpacing="2">{n.toUpperCase()}</text>
+            <text x={x + 16} y={y + 4} fontSize={on ? 17 : 12} fill={on ? "var(--t-accent)" : "currentColor"} opacity={on ? 1 : 0.7} letterSpacing="2">{(ru ? r : n).toUpperCase()}</text>
           </g>
         );
       })}

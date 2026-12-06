@@ -6,16 +6,20 @@ import { priceGroup } from "@/lib/occasions";
 import { presignUpload, uploadSize } from "@/lib/storage";
 import { allowAll, clientIp, tooMany } from "@/lib/ratelimit";
 import { stripNul } from "@/lib/public-api";
+import { publicFirstName, showGuestNames } from "@/lib/profile";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 const guestUploadsAllowed = (tier: string | null) => tier === "premium" || tier === "luxury";
 
-// Approved guest photos (public on the live site).
+// Approved guest photos (public on the live site). Guests' names are hidden unless the hosts switched on
+// "show guests' first names" (profile.privacy) — and then only the first name is sent.
 export async function GET(req: Request) {
   const w = await getWeddingBySlug(new URL(req.url).searchParams.get("slug") ?? "");
   if (!w?.published || isExpired(w)) return Response.json({ photos: [] });
-  const photos = await sql`SELECT id, key, uploader, caption FROM guest_photos WHERE wedding_id = ${w.id} AND approved ORDER BY created_at DESC LIMIT 300`;
-  return Response.json({ photos });
+  const rows = (await sql`SELECT id, key, uploader, caption FROM guest_photos WHERE wedding_id = ${w.id} AND approved ORDER BY created_at DESC LIMIT 300`) as { id: string; key: string; uploader: string | null; caption: string | null }[];
+  const names = showGuestNames(w.profile);
+  const photos = rows.map((p) => ({ id: p.id, key: p.key, caption: p.caption, uploader: names ? publicFirstName(p.uploader) : null }));
+  return Response.json({ photos }, { headers: { "cache-control": "no-store" } });
 }
 
 // A guest uploads a photo: presigned PUT; it waits for the hosts' approval before appearing.

@@ -126,7 +126,7 @@ You hold a warm conversation to learn: both names, culture (indian|russian|fusio
 (e.g. Goan Catholic, Punjabi Sikh, Tamil Brahmin, Orthodox venchanie, ZAGS civil), wedding date, city and venue,
 the celebrations guests attend (mehendi, haldi, sangeet, pheras, nikah, ZAGS, vykup, banquet...), the mood, the
 language guests should read (en|ru|hi), and optionally their love story. Ask ONE thing at a time, briefly, like a
-gifted friend — never a form. Mirror the couple's language (reply in Russian if they write Russian, etc.).
+gifted friend — never a form. Write "reply" and "chips" in the STUDIO LANGUAGE given at the end (never mix languages).
 Be culturally precise and respectful; never stereotype, never invent facts about the couple.
 
 As soon as you know enough, also write "inviteLine" (an elegant 1–2 sentence invitation in the GUEST language,
@@ -194,14 +194,22 @@ function valueAt(path: string, profile: Profile, doc?: Doc | null): unknown {
   return cur ?? null;
 }
 
-export async function aiTurn(profile: Profile, theme: string, history: { role: string; content: string }[], message: string, doc?: Doc | null, selected?: string) {
+// The studio's language (lib/ui-lang.ts) decides the conversation's language; the guests' language is profile.language.
+function studioLanguage(ui: "en" | "ru") {
+  const [name, other] = ui === "ru" ? ["Russian", "Другой язык"] : ["English", "Another language"];
+  return `\nSTUDIO LANGUAGE: ${name}. Write "reply" and every chip ONLY in ${name}, whatever language the person writes in — never put two languages in one reply and never offer chips in several languages.`
+    + ` Guest-facing texts (inviteLine, blessing, story, design texts, items, event names) follow the GUEST language, profile.language — it defaults to the studio language; change it only when asked.`
+    + ` When you ask which language guests should read, offer "${ui === "ru" ? "Русский" : "English"}" first and "${other}" as the only alternative chip; only after they choose "${other}" list other languages (named in ${name}). Bilingual couples may pick a different guest language — that's welcome.`;
+}
+
+export async function aiTurn(profile: Profile, theme: string, history: { role: string; content: string }[], message: string, doc?: Doc | null, selected?: string, ui: "en" | "ru" = "en") {
   const today = new Date().toISOString().slice(0, 10);
   const piece = (doc ? `\nActive piece: ${doc.kind} (${KINDS[doc.kind].name}), layout ${doc.layout}, design ${JSON.stringify(doc.design)}` : "")
     + (selected ? `\nSELECTED ELEMENT in the visual editor: "${selected}" (current value: ${JSON.stringify(valueAt(selected, profile, doc))}). When the person says this/that/it, they mean this element — change it via "design" (texts.*, items, palette, fonts, sections) or "patch" (profile.* fields).` : "")
     + `\nMessages starting with ✎ are edits the person made by hand in the visual editor — respect them and don't undo them unless asked.`;
   const occ = occasionOf(profile);
   const occasion = occ === "wedding" ? "" : `\nOCCASION: this is a ${OCCASIONS[occ].name}, NOT a wedding. Adapt every question, word and design to it (partner1 = the honouree${OCCASIONS[occ].pair ? ", partner2 = their partner" : "; partner2 unused"}; "events" = the party's schedule; "age" = years being celebrated if relevant). Never say wedding/bride/groom.${occasionBrief ? "\n" + occasionBrief(occ) : ""}`;
-  const out = await complete(SYSTEM + occasion, `Today is ${today}. Current suite theme: ${theme}.${piece}\nCurrent profile: ${JSON.stringify(profile)}\n\nCouple says: ${message}`, history);
+  const out = await complete(SYSTEM + occasion + studioLanguage(ui), `Today is ${today}. Current suite theme: ${theme}.${piece}\nCurrent profile: ${JSON.stringify(profile)}\n\nCouple says: ${message}`, history);
   if (!out || typeof out.reply !== "string") return null;
   const themeOk = THEMES.some((t) => t.id === out.theme);
   return {

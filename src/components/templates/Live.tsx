@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { TemplateDef } from "@/lib/catalog";
+import type { SampleLang, TemplateDef } from "@/lib/catalog";
 import type { Profile } from "@/lib/profile";
 import type { Kind } from "@/lib/templates";
 import { themeById } from "@/lib/themes";
 import { Paper } from "@/components/designs/Paper";
 import { WeddingSite } from "@/components/WeddingSite";
+import { useUiLang } from "@/components/UiLang";
 import { posterKind, sampleDesign, sampleProfile } from "./TemplatePreview";
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -88,12 +89,16 @@ type LiveProps = {
   device?: "phone" | "browser" | "bare";
   scroll?: boolean;
   replayOnHover?: boolean;
+  /** Sample language; defaults to the studio language (every design is shown in the viewer's language). */
+  lang?: SampleLang;
 };
 
 /** Any catalog template, live: bespoke Site/Card modules render because design.template = catalog id. */
-export function LiveTemplate({ t, kind = "invite", profile, play = "inview", className = "", device = "phone", scroll = false, replayOnHover = true }: LiveProps) {
+export function LiveTemplate({ t, kind = "invite", profile, play = "inview", className = "", device = "phone", scroll = false, replayOnHover = true, lang }: LiveProps) {
+  const ui = useUiLang().lang;
   const k = posterKind(t, kind);
-  const p = profile ?? sampleProfile(t);
+  const sl: SampleLang = lang ?? ui;
+  const p = profile ?? sampleProfile(t, sl);
   const theme = themeById(t.theme);
   const design = sampleDesign(t, k, p);
   const { ref, seen } = useInView<HTMLDivElement>(k === "website" ? "300px" : "-8% 0px", true);
@@ -111,12 +116,12 @@ export function LiveTemplate({ t, kind = "invite", profile, play = "inview", cla
   if (k === "website") {
     const site = (live || play === "static") ? (
       <WeddingSite key={run} profile={p} theme={theme} design={design} layout={t.siteLayout} motif={t.motif} compact>
-        <div className="py-6 text-center"><p className="display text-3xl">Kindly reply</p><p className="mt-2 text-sm opacity-60">Guests RSVP right here.</p></div>
+        <div className="py-6 text-center"><p className="display text-3xl">{sl === "ru" ? "Ждём ваш ответ" : "Kindly reply"}</p><p className="mt-2 text-sm opacity-60">{sl === "ru" ? "Гости отвечают прямо здесь." : "Guests RSVP right here."}</p></div>
       </WeddingSite>
     ) : <div className="h-full w-full" style={{ background: theme.bg }} />;
     return (
       <div ref={ref} onPointerEnter={replay} className={className}>
-        {device === "phone" ? <Phone scroll={scroll}>{site}</Phone> : device === "browser" ? <Browser scroll={scroll} url={`hugs.festivelle.love/w/${(p.partner1 ?? "you").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>{site}</Browser> : <ScaledFrame width={420} scroll={scroll} className="h-full w-full">{site}</ScaledFrame>}
+        {device === "phone" ? <Phone scroll={scroll}>{site}</Phone> : device === "browser" ? <Browser scroll={scroll} url={`hugs.festivelle.love/w/${(p.partner1 ?? "you").toLowerCase().replace(/[^a-z0-9а-яё]+/g, "-")}`}>{site}</Browser> : <ScaledFrame width={420} scroll={scroll} className="h-full w-full">{site}</ScaledFrame>}
       </div>
     );
   }

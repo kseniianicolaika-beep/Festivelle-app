@@ -117,7 +117,7 @@ export default function SageSite({ profile, design, heroUrl, calendarUrl, childr
           )}
         </figure>
         <div data-rise className="pb-2">
-          <Label>Fig. I</Label>
+          <Label>{lang === "ru" ? "Рис." : "Fig."} I</Label>
           <p className="mt-4 text-[1.9rem] italic leading-[1.2] md:text-[2.3rem]" style={serif}>{L.forever}</p>
           <div className={`mt-6 ${s.rule}`} />
           <p className={`${s.label} mt-4 text-[10px] text-[var(--t-muted)]`}>{a}{b ? ` & ${b}` : ""}</p>
@@ -207,7 +207,7 @@ export default function SageSite({ profile, design, heroUrl, calendarUrl, childr
           <E as="h2" path={profile.venue ? "profile.venue" : "profile.city"} className={`${s.press} mt-6 block text-[3.2rem] font-light italic leading-[0.98] md:text-[6.4rem]`} style={serif}>{where}</E>
           {profile.venue && profile.city && <p className={`${s.label} mt-6 text-[11px] text-[var(--t-muted)]`}>{profile.city}</p>}
           <a href={mapUrl(profile)} target="_blank" rel="noreferrer" className={`${s.label} ${s.link} mt-10 inline-block text-[10.5px]`}>{L.directions} →</a>
-          {/goa/i.test(`${profile.city} ${profile.venue}`) && (
+          {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
             <div data-rise className="mx-auto mt-14 max-w-xl"><Label className="mb-3">{L.travel}</Label><p className="text-[1.3rem] italic leading-relaxed text-[var(--t-muted)]" style={serif}>{L.travelText}</p></div>
           )}
         </div>
@@ -224,7 +224,7 @@ export default function SageSite({ profile, design, heroUrl, calendarUrl, childr
                 <figure data-rise key={k} className={compact ? "" : span}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img data-edit-photo="gallery" data-gallery-key={k} src={media(k)} alt="" loading="lazy" className={`w-full object-cover ${i % 4 === 0 || i % 4 === 3 ? "aspect-[4/3]" : "aspect-[3/4]"}`} />
-                  <figcaption className={`${s.label} mt-3 text-[9.5px] text-[var(--t-muted)]`}>Fig. {i + 2}</figcaption>
+                  <figcaption className={`${s.label} mt-3 text-[9.5px] text-[var(--t-muted)]`}>{lang === "ru" ? "Рис." : "Fig."} {i + 2}</figcaption>
                 </figure>
               );
             })}

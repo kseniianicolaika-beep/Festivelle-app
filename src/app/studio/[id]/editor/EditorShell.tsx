@@ -3,9 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Presence } from "@/lib/realtime";
 import { AnimatePresence, motion } from "motion/react";
 import { EditContext, type EditCtx } from "@/components/designs/Editable";
-import { sectionLayout, SECTIONS, type Doc, type SectionId } from "@/lib/templates";
+import { sectionLayout, type Doc, type SectionId } from "@/lib/templates";
 import type { Profile } from "@/lib/profile";
-import { CURATED_ACCENTS, FONT_PAIRS, pathLabel, type FontPairId } from "@/lib/editor-options";
+import { CURATED_ACCENTS, FONT_PAIRS, type FontPairId } from "@/lib/editor-options";
+import { pathLabel, sectionName } from "@/lib/ui-labels";
+import { useUiLang } from "@/components/UiLang";
 
 export type EditMsg = { id: string; role: "user" | "assistant"; content: string; chips: string[]; kind?: string };
 type Undo = { kind: "doc"; docId: string; versionId: string; label: string } | { kind: "profile"; field: string; value: string; label: string };
@@ -38,30 +40,31 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
   const [redo, setRedo] = useState<Undo[]>([]);
   const [history, setHistory] = useState<null | { id: string; label: string | null; created_at: string }[]>(null);
   const [err, setErr] = useState<string | null>(null);
+  const { lang, t } = useUiLang();
 
   const patchDoc = useCallback(async (body: Record<string, unknown>, label: string, log = true) => {
     const r = await fetch(`/api/weddings/${weddingId}/documents/${doc.id}`, j("PATCH", { ...body, log: log ? `✎ ${label}` : undefined }));
     const d = await r.json();
-    if (!r.ok) { setErr(d.error ?? "Couldn’t save that change."); return false; }
+    if (!r.ok) { setErr(d.error ?? t("Couldn’t save that change.", "Не удалось сохранить изменение.")); return false; }
     onDoc(d.doc);
     if (d.message) onMessage(d.message);
     setUndo((u) => [...u.slice(-49), { kind: "doc", docId: doc.id, versionId: d.versionId, label }]);
     setRedo([]);
     return true;
-  }, [weddingId, doc.id, onDoc, onMessage]);
+  }, [weddingId, doc.id, onDoc, onMessage, t]);
 
   const patchProfile = useCallback(async (field: string, value: string, label: string, track = true) => {
     const prev = String(profile[field as keyof Profile] ?? "");
     const r = await fetch(`/api/weddings/${weddingId}`, j("PATCH", { profile: { [field]: value }, log: `✎ ${label}` }));
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { setErr(d.error ?? "Couldn’t save that change."); return; }
+    if (!r.ok) { setErr(d.error ?? t("Couldn’t save that change.", "Не удалось сохранить изменение.")); return; }
     onProfile({ [field]: value || undefined } as Partial<Profile>);
     if (d.message) onMessage(d.message);
     if (track) { setUndo((u) => [...u.slice(-49), { kind: "profile", field, value: prev, label }]); setRedo([]); }
-  }, [weddingId, profile, onProfile, onMessage]);
+  }, [weddingId, profile, onProfile, onMessage, t]);
 
   const commit = useCallback((path: string, value: string) => {
-    const label = `Edited ${pathLabel(path)} → ${quote(value)}`;
+    const label = `${t("Edited", "Изменено:")} ${pathLabel(path, lang)} → ${quote(value)}`;
     if (path.startsWith("profile.")) return void patchProfile(path.slice(8), value, label);
     if (path.startsWith("texts.")) return void patchDoc({ texts: { [path.slice(6)]: value } }, label);
     const it = path.match(/^items\.(\d+)\.(title|detail)$/);
@@ -72,7 +75,7 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
       return void patchDoc({ items: items.filter((x) => x.title.trim()) }, label);
     }
     if (path === "number" && /^\d+$/.test(value)) return void patchDoc({ number: Number(value) }, label);
-  }, [doc.design.items, patchDoc, patchProfile]);
+  }, [doc.design.items, patchDoc, patchProfile, t, lang]);
 
   async function step(dir: "undo" | "redo") {
     const [from, setFrom, setTo] = dir === "undo" ? [undo, setUndo, setRedo] : [redo, setRedo, setUndo];
@@ -81,11 +84,11 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
     setFrom((s) => s.slice(0, -1));
     if (e.kind === "profile") {
       const now = String(profile[e.field as keyof Profile] ?? "");
-      await patchProfile(e.field, e.value, `${dir === "undo" ? "Undid" : "Redid"}: ${e.label}`, false);
+      await patchProfile(e.field, e.value, `${dir === "undo" ? t("Undid", "Отменено") : t("Redid", "Повторено")}: ${e.label}`, false);
       setTo((s) => [...s, { ...e, value: now }]);
       return;
     }
-    const r = await fetch(`/api/weddings/${weddingId}/documents/${e.docId}/history`, j("POST", { versionId: e.versionId, log: `✎ ${dir === "undo" ? "Undid" : "Redid"}: ${e.label}` }));
+    const r = await fetch(`/api/weddings/${weddingId}/documents/${e.docId}/history`, j("POST", { versionId: e.versionId, log: `✎ ${dir === "undo" ? t("Undid", "Отменено") : t("Redid", "Повторено")}: ${e.label}` }));
     const d = await r.json();
     if (!r.ok) return setErr(d.error);
     if (d.doc.id === doc.id) onDoc(d.doc);
@@ -131,8 +134,10 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
     const i = order.indexOf(secId);
     if (d === 0) { if (hidden.has(secId)) hidden.delete(secId); else hidden.add(secId); }
     else if (i >= 0 && order[i + d]) [order[i], order[i + d]] = [order[i + d], order[i]];
-    const name = SECTIONS[secId] ?? secId;
-    void patchDoc({ sections: { order, hidden: [...hidden] } }, d === 0 ? `${hidden.has(secId) ? "Hid" : "Showed"} the ${name} section` : `Moved the ${name} section ${d < 0 ? "up" : "down"}`);
+    const name = sectionName(secId, lang) ?? secId;
+    void patchDoc({ sections: { order, hidden: [...hidden] } }, d === 0
+      ? t(`${hidden.has(secId) ? "Hid" : "Showed"} the ${name} section`, `Раздел «${name}» ${hidden.has(secId) ? "скрыт" : "снова виден"}`)
+      : t(`Moved the ${name} section ${d < 0 ? "up" : "down"}`, `Раздел «${name}» перемещён ${d < 0 ? "выше" : "ниже"}`));
   };
   // ── Drag-to-reorder sections directly on the preview (desktop; touch uses the Sections list) ──
   const wrap = useRef<HTMLDivElement>(null);
@@ -178,9 +183,9 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
       const order = sec.order.filter((x) => x !== drag.from);
       const i = order.indexOf(drag.over) + (drag.after ? 1 : 0);
       order.splice(i, 0, drag.from);
-      const name = SECTIONS[drag.from] ?? drag.from;
+      const name = sectionName(drag.from, lang) ?? drag.from;
       setDrag(null);
-      void patchDoc({ sections: { order, hidden: [...sec.hidden] } }, `Moved the ${name} section`);
+      void patchDoc({ sections: { order, hidden: [...sec.hidden] } }, t(`Moved the ${name} section`, `Раздел «${name}» перемещён`));
     },
     onDragEnd: () => setDrag(null),
   } : {};
@@ -207,12 +212,12 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
     if (r.ok) setHistory((await r.json()).versions);
   }
   async function restore(id: string) {
-    const r = await fetch(`/api/weddings/${weddingId}/documents/${doc.id}/history`, j("POST", { versionId: id, log: "✎ Restored an earlier version" }));
+    const r = await fetch(`/api/weddings/${weddingId}/documents/${doc.id}/history`, j("POST", { versionId: id, log: `✎ ${t("Restored an earlier version", "Восстановлена прежняя версия")}` }));
     const d = await r.json();
     if (!r.ok) return setErr(d.error);
     onDoc(d.doc);
     if (d.message) onMessage(d.message);
-    setUndo((u) => [...u, { kind: "doc", docId: doc.id, versionId: d.versionId, label: "Restored an earlier version" }]);
+    setUndo((u) => [...u, { kind: "doc", docId: doc.id, versionId: d.versionId, label: t("Restored an earlier version", "Восстановлена прежняя версия") }]);
     setHistory(null);
   }
 
@@ -221,54 +226,54 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
       {enabled && (
         <div className="relative z-30 mx-4 mt-2 md:mx-5">
           <div className="glass scroll-soft flex items-center gap-1.5 overflow-x-auto rounded-full p-1.5 text-[12.5px]">
-            <button onClick={() => step("undo")} disabled={!undo.length} className="rounded-full px-2.5 py-1 disabled:opacity-30" title="Undo (⌘Z)">↶</button>
-            <button onClick={() => step("redo")} disabled={!redo.length} className="rounded-full px-2.5 py-1 disabled:opacity-30" title="Redo (⌘⇧Z)">↷</button>
-            <button onClick={openHistory} className={`rounded-full px-2.5 py-1 ${history ? "bg-wine text-white" : ""}`} title="Version history">History</button>
+            <button onClick={() => step("undo")} disabled={!undo.length} className="rounded-full px-2.5 py-1 disabled:opacity-30" title={t("Undo (⌘Z)", "Отменить (⌘Z)")}>↶</button>
+            <button onClick={() => step("redo")} disabled={!redo.length} className="rounded-full px-2.5 py-1 disabled:opacity-30" title={t("Redo (⌘⇧Z)", "Повторить (⌘⇧Z)")}>↷</button>
+            <button onClick={openHistory} className={`rounded-full px-2.5 py-1 ${history ? "bg-wine text-white" : ""}`} title={t("Version history", "История версий")}>{t("History", "История")}</button>
             <span className="mx-1 h-4 w-px shrink-0 bg-line" />
             {selected ? (
               <>
-                <span className="shrink-0 rounded-full bg-blush/70 px-2.5 py-1 text-wine">✎ {pathLabel(selected)}</span>
-                <button onClick={() => onAsk(selected)} className="shrink-0 rounded-full bg-gradient-to-r from-rose to-[#c5a06a] px-3 py-1 text-white" title="Ask the designer about this element">Ask about this ✦</button>
+                <span className="shrink-0 rounded-full bg-blush/70 px-2.5 py-1 text-wine">✎ {pathLabel(selected, lang)}</span>
+                <button onClick={() => onAsk(selected)} className="shrink-0 rounded-full bg-gradient-to-r from-rose to-[#c5a06a] px-3 py-1 text-white" title={t("Ask the designer about this element", "Спросить дизайнера об этом элементе")}>{t("Ask about this ✦", "Спросить об этом ✦")}</button>
                 {secId && sec && (
                   <>
                     <button onClick={() => moveSection(-1)} disabled={sec.order.indexOf(secId) <= 0} className="rounded-full px-2 py-1 disabled:opacity-30">↑</button>
                     <button onClick={() => moveSection(1)} disabled={sec.order.indexOf(secId) >= sec.order.length - 1} className="rounded-full px-2 py-1 disabled:opacity-30">↓</button>
-                    <button onClick={() => moveSection(0)} className="rounded-full px-2.5 py-1 text-rose">{sec.hidden.has(secId) ? "Show" : "Hide"}</button>
+                    <button onClick={() => moveSection(0)} className="rounded-full px-2.5 py-1 text-rose">{sec.hidden.has(secId) ? t("Show", "Показать") : t("Hide", "Скрыть")}</button>
                   </>
                 )}
               </>
             ) : (
-              <span className="shrink-0 px-1.5 italic text-muted">Click any text to edit · click a photo to swap it</span>
+              <span className="shrink-0 px-1.5 italic text-muted">{t("Click any text to edit · click a photo to swap it", "Нажмите на любой текст, чтобы изменить его · на фото — чтобы заменить")}</span>
             )}
             <span className="mx-1 h-4 w-px shrink-0 bg-line" />
-            <select value={doc.design.fonts ?? ""} onChange={(e) => patchDoc({ fonts: e.target.value || null }, `Changed fonts to ${e.target.value ? FONT_PAIRS[e.target.value as FontPairId].name : "the template default"}`)} className="shrink-0 rounded-full bg-white/70 px-2 py-1 outline-none" title="Font pairing">
-              <option value="">Template fonts</option>
+            <select value={doc.design.fonts ?? ""} onChange={(e) => patchDoc({ fonts: e.target.value || null }, `${t("Changed fonts to", "Шрифты:")} ${e.target.value ? FONT_PAIRS[e.target.value as FontPairId].name : t("the template default", "как в шаблоне")}`)} className="shrink-0 rounded-full bg-white/70 px-2 py-1 outline-none" title={t("Font pairing", "Пара шрифтов")}>
+              <option value="">{t("Template fonts", "Шрифты шаблона")}</option>
               {Object.entries(FONT_PAIRS).map(([k, f]) => <option key={k} value={k}>{f.name}</option>)}
             </select>
-            <button onClick={() => patchDoc({ scale: Math.max(scale - 0.1, 0.7) }, "Made the names smaller")} className="shrink-0 rounded-full px-2 py-1" title="Smaller names">A−</button>
-            <button onClick={() => patchDoc({ scale: Math.min(scale + 0.1, 1.4) }, "Made the names bigger")} className="shrink-0 rounded-full px-2 py-1 text-[14px]" title="Bigger names">A+</button>
-            <button onClick={() => patchDoc({ align: doc.design.align === "left" ? "center" : "left" }, `Aligned text ${doc.design.align === "left" ? "centre" : "left"}`)} className="shrink-0 rounded-full px-2 py-1" title="Alignment">{doc.design.align === "left" ? "≡ left" : "≡ centre"}</button>
+            <button onClick={() => patchDoc({ scale: Math.max(scale - 0.1, 0.7) }, t("Made the names smaller", "Имена стали меньше"))} className="shrink-0 rounded-full px-2 py-1" title={t("Smaller names", "Имена меньше")}>A−</button>
+            <button onClick={() => patchDoc({ scale: Math.min(scale + 0.1, 1.4) }, t("Made the names bigger", "Имена стали крупнее"))} className="shrink-0 rounded-full px-2 py-1 text-[14px]" title={t("Bigger names", "Имена крупнее")}>A+</button>
+            <button onClick={() => patchDoc({ align: doc.design.align === "left" ? "center" : "left" }, doc.design.align === "left" ? t("Aligned text centre", "Текст по центру") : t("Aligned text left", "Текст по левому краю"))} className="shrink-0 rounded-full px-2 py-1" title={t("Alignment", "Выравнивание")}>{doc.design.align === "left" ? t("≡ left", "≡ слева") : t("≡ centre", "≡ по центру")}</button>
             <span className="flex shrink-0 items-center gap-1 pl-1">
               {CURATED_ACCENTS.map((c) => (
-                <button key={c} onClick={() => patchDoc({ palette: { accent: c } }, `Changed the accent colour`)} className={`h-5 w-5 rounded-full ring-2 ring-offset-1 ring-offset-white ${accent === c ? "ring-wine" : "ring-transparent"}`} style={{ background: c }} aria-label={`Accent ${c}`} />
+                <button key={c} onClick={() => patchDoc({ palette: { accent: c } }, t("Changed the accent colour", "Изменён акцентный цвет"))} className={`h-5 w-5 rounded-full ring-2 ring-offset-1 ring-offset-white ${accent === c ? "ring-wine" : "ring-transparent"}`} style={{ background: c }} aria-label={`${t("Accent", "Акцент")} ${c}`} />
               ))}
               {luxury ? (
-                <label className="relative h-5 w-5 cursor-pointer overflow-hidden rounded-full ring-1 ring-line" title="Any colour (Luxury)" style={{ background: "conic-gradient(red,yellow,lime,cyan,blue,magenta,red)" }}>
-                  <input type="color" value={accent ?? "#c06c78"} onChange={(e) => patchDoc({ palette: { accent: e.target.value } }, "Changed the accent colour")} className="absolute inset-0 opacity-0" />
+                <label className="relative h-5 w-5 cursor-pointer overflow-hidden rounded-full ring-1 ring-line" title={t("Any colour (Luxury)", "Любой цвет (Luxury)")} style={{ background: "conic-gradient(red,yellow,lime,cyan,blue,magenta,red)" }}>
+                  <input type="color" value={accent ?? "#c06c78"} onChange={(e) => patchDoc({ palette: { accent: e.target.value } }, t("Changed the accent colour", "Изменён акцентный цвет"))} className="absolute inset-0 opacity-0" />
                 </label>
               ) : (
-                <span className="pl-1 text-[10.5px] text-muted" title="Any colour comes with the Luxury package">+ more with Luxury</span>
+                <span className="pl-1 text-[10.5px] text-muted" title={t("Any colour comes with the Luxury package", "Любой цвет — в пакете Luxury")}>{t("+ more with Luxury", "+ больше в Luxury")}</span>
               )}
-              {(accent || doc.design.fonts) && <button onClick={() => patchDoc({ palette: null, fonts: null }, "Reset fonts and colours to the template")} className="rounded-full px-2 py-1 text-muted">Reset</button>}
+              {(accent || doc.design.fonts) && <button onClick={() => patchDoc({ palette: null, fonts: null }, t("Reset fonts and colours to the template", "Шрифты и цвета возвращены к шаблону"))} className="rounded-full px-2 py-1 text-muted">{t("Reset", "Сбросить")}</button>}
             </span>
           </div>
           <AnimatePresence>
             {history && (
               <motion.ul initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="glass scroll-soft absolute left-0 top-full z-40 mt-2 max-h-72 w-72 overflow-y-auto rounded-2xl p-2 text-[13px]">
                 {history.map((v) => (
-                  <li key={v.id}><button onClick={() => restore(v.id)} className="w-full rounded-xl px-3 py-2 text-left hover:bg-white"><span className="block truncate">{v.label?.replace(/^✎\s*/, "") || "Change"}</span><span className="text-[11px] text-muted">before · {new Date(v.created_at).toLocaleString()}</span></button></li>
+                  <li key={v.id}><button onClick={() => restore(v.id)} className="w-full rounded-xl px-3 py-2 text-left hover:bg-white"><span className="block truncate">{v.label?.replace(/^✎\s*/, "") || t("Change", "Изменение")}</span><span className="text-[11px] text-muted">{t("before", "до")} · {new Date(v.created_at).toLocaleString(lang === "ru" ? "ru-RU" : undefined)}</span></button></li>
                 ))}
-                {!history.length && <li className="px-3 py-2 text-muted">No earlier versions yet.</li>}
+                {!history.length && <li className="px-3 py-2 text-muted">{t("No earlier versions yet.", "Прежних версий пока нет.")}</li>}
               </motion.ul>
             )}
           </AnimatePresence>

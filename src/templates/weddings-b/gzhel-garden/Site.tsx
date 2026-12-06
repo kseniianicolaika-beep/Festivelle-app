@@ -243,7 +243,7 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
             <div data-rise>
               {profile.city && <p className="text-[1.8rem] text-[#0f1f4d]" style={disp}>{profile.city}</p>}
               <div className="mt-6"><Btn href={mapUrl(profile)} external>{L.directions}</Btn></div>
-              {/goa/i.test(`${profile.city} ${profile.venue}`) && (
+              {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
                 <div className="mt-10 border-t border-[#1c3f94]/20 pt-6">
                   <Kicker className="mb-3">{L.travel}</Kicker>
                   <p className="font-light leading-relaxed text-[#24325a]">{L.travelText}</p>

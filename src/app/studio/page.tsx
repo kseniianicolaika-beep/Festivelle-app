@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth/server";
 import { sql } from "@/lib/db";
 import { formatDate, type Profile } from "@/lib/profile";
-import { nameParts, OCCASIONS, occasionLine, occasionOf } from "@/lib/occasions";
+import { nameParts, occasionLine, occasionOf } from "@/lib/occasions";
 import { petalColors, themeById, themeVars } from "@/lib/themes";
 import { isAdmin } from "@/lib/admin";
 import { activeWorkspace, canEdit } from "@/lib/workspace";
@@ -12,22 +12,26 @@ import { Reveal } from "@/components/fx/Reveal";
 import { Petals } from "@/components/fx/Petals";
 import { Motif } from "@/components/Motif";
 import { StudioNav } from "./StudioNav";
+import { tr, uiLang } from "@/lib/ui-lang";
+import { occasionName, themeName } from "@/lib/ui-labels";
 
 type Row = { id: string; profile: Profile; theme: string; published: boolean; client_name: string | null; pieces: number; rsvps: number; video_tier: string | null };
 
 // "My Invitations / My Event Websites / My Video Invitations": one celebration holds all three, so the
 // views filter and open the matching editor.
 const VIEWS = [
-  { id: "all", label: "All celebrations" },
-  { id: "invitations", label: "My invitations" },
-  { id: "websites", label: "My event websites" },
-  { id: "videos", label: "My video invitations" },
+  { id: "all", label: "All celebrations", ru: "Все праздники" },
+  { id: "invitations", label: "My invitations", ru: "Мои приглашения" },
+  { id: "websites", label: "My event websites", ru: "Мои сайты событий" },
+  { id: "videos", label: "My video invitations", ru: "Мои видеоприглашения" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
 export default async function Studio({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const vq = (await searchParams).view;
   const view: View = VIEWS.some((v) => v.id === vq) ? (vq as View) : "all";
+  const lang = await uiLang();
+  const t = tr(lang);
   const user = await currentUser();
   if (!user) redirect("/auth/sign-in?next=/studio");
   const { current, list } = await activeWorkspace(user);
@@ -42,7 +46,7 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
   if (weddings.length === 0 && !agency && canEdit(current.role) && list.length === 1 && !isAdmin(user)) redirect("/studio/new");
 
   const groups = agency
-    ? Object.entries(visible.reduce<Record<string, Row[]>>((g, w) => ((g[w.client_name || "Unassigned"] ??= []).push(w), g), {}))
+    ? Object.entries(visible.reduce<Record<string, Row[]>>((g, w) => ((g[w.client_name || t("Unassigned", "Без клиента")] ??= []).push(w), g), {}))
     : [["", visible] as [string, Row[]]];
 
   return (
@@ -51,22 +55,22 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
       <StudioNav current={current} list={list} email={user.email} admin={isAdmin(user)} active="weddings" />
       <div className="relative z-10 mx-auto max-w-[1320px] px-5 pb-28 pt-10 md:px-10">
         <Reveal>
-          <p className="kicker text-rose">{agency ? "Agency studio" : "Your studio"}</p>
-          <h1 className="t-h1 mt-5">{agency ? <>Every client&apos;s <em className="text-rose">love story</em></> : <>Celebrations, <em className="text-rose">in progress</em></>}</h1>
+          <p className="kicker text-rose">{agency ? t("Agency studio", "Студия агентства") : t("Your studio", "Ваша студия")}</p>
+          <h1 className="t-h1 mt-5">{agency ? <>{t("Every client’s ", "История любви ")}<em className="text-rose">{t("love story", "каждого клиента")}</em></> : <>{t("Celebrations, ", "Праздники ")}<em className="text-rose">{t("in progress", "в работе")}</em></>}</h1>
         </Reveal>
 
         {canEdit(current.role) && (
           <Reveal delay={0.1}>
             <div className="mt-10 flex flex-col gap-2 rounded-[30px] border border-white/70 bg-white/55 p-2 shadow-[0_24px_60px_-40px_rgba(74,20,36,.6)] backdrop-blur-xl sm:flex-row sm:items-center">
-              <p className="flex-1 px-5 py-3 font-display text-lg italic text-muted">Weddings, birthdays, baby showers, anniversaries, greetings — each begins with a conversation.</p>
-              <Link href="/studio/new" className="btn btn-dark !px-6 !py-3.5 text-center">Begin a new celebration<span className="btn-arrow">→</span></Link>
+              <p className="flex-1 px-5 py-3 font-display text-lg italic text-muted">{t("Weddings, birthdays, baby showers, anniversaries, greetings — each begins with a conversation.", "Свадьбы, дни рождения, бэби-шауэры, годовщины, открытки — всё начинается с разговора.")}</p>
+              <Link href="/studio/new" className="btn btn-dark !px-6 !py-3.5 text-center">{t("Begin a new celebration", "Начать новый праздник")}<span className="btn-arrow">→</span></Link>
             </div>
           </Reveal>
         )}
 
-        <nav aria-label="Filter" className="scroll-hide mt-10 flex gap-1.5 overflow-x-auto">
-          {VIEWS.map((v) => <Link key={v.id} href={v.id === "all" ? "/studio" : `/studio?view=${v.id}`} className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] transition ${view === v.id ? "bg-wine text-[#fbeee6] shadow" : "text-ink-soft hover:bg-white/70"}`}>{v.label}</Link>)}
-          <Link href="/studio/saved" className="whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] text-ink-soft transition hover:bg-white/70">My saved templates</Link>
+        <nav aria-label={t("Filter", "Фильтр")} className="scroll-hide mt-10 flex gap-1.5 overflow-x-auto">
+          {VIEWS.map((v) => <Link key={v.id} href={v.id === "all" ? "/studio" : `/studio?view=${v.id}`} className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] transition ${view === v.id ? "bg-wine text-[#fbeee6] shadow" : "text-ink-soft hover:bg-white/70"}`}>{lang === "ru" ? v.ru : v.label}</Link>)}
+          <Link href="/studio/saved" className="whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] text-ink-soft transition hover:bg-white/70">{t("My saved templates", "Мои сохранённые шаблоны")}</Link>
         </nav>
 
         {groups.map(([client, rows]) => (
@@ -82,19 +86,19 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
                       <Petals count={6} colors={petalColors(th)} className="absolute opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
                       <div className="relative flex h-full flex-col justify-between">
                         <div className="flex items-center justify-between">
-                          <span className="eyebrow opacity-60">{th.name}</span>
-                          <span className={`rounded-full px-2.5 py-1 text-[10px] tracking-widest ${w.published ? "bg-emerald-600/90 text-white" : "bg-black/5"}`}>{w.published ? "LIVE" : "DRAFT"}</span>
+                          <span className="eyebrow opacity-60">{themeName(th.id, lang)}</span>
+                          <span className={`rounded-full px-2.5 py-1 text-[10px] tracking-widest ${w.published ? "bg-emerald-600/90 text-white" : "bg-black/5"}`}>{w.published ? t("LIVE", "ОПУБЛИКОВАН") : t("DRAFT", "ЧЕРНОВИК")}</span>
                         </div>
                         <div className="text-center">
                           <Motif theme={th} className="mx-auto mb-6 w-28 transition duration-700 group-hover:scale-110" />
-                          <p className="display foil text-4xl leading-tight">{w.profile.partner1 ? a : "A new"}</p>
+                          <p className="display foil text-4xl leading-tight">{w.profile.partner1 ? a : t("A new", "Черновик")}</p>
                           {(b || !w.profile.partner1) && <p className="script text-2xl text-[var(--t-accent)]">{w.profile.partner1 ? "&" : ""}</p>}
-                          {w.profile.partner1 ? !!b && <p className="display foil text-4xl leading-tight">{b}</p> : <p className="display foil text-4xl leading-tight">{OCCASIONS[occasionOf(w.profile)].name.toLowerCase()}</p>}
+                          {w.profile.partner1 ? !!b && <p className="display foil text-4xl leading-tight">{b}</p> : <p className="display foil text-4xl leading-tight">{occasionName(occasionOf(w.profile), lang).toLowerCase()}</p>}
                           {w.profile.partner1 && !b && <p className="script mt-1 text-2xl text-[var(--t-accent)]">{occasionLine(w.profile)}</p>}
                         </div>
                         <div className="flex items-center justify-between text-xs opacity-70">
-                          <span>{formatDate(w.profile.date) || "A date to dream about"}</span>
-                          <span>{w.pieces} pieces · {w.rsvps} RSVPs</span>
+                          <span>{formatDate(w.profile.date, lang) || t("A date to dream about", "Дата, о которой мечтаем")}</span>
+                          <span>{t(`${w.pieces} pieces · ${w.rsvps} RSVPs`, `элементов: ${w.pieces} · ответов: ${w.rsvps}`)}</span>
                         </div>
                       </div>
                     </Link>
@@ -104,8 +108,8 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
             </div>
           </section>
         ))}
-        {!!weddings.length && !visible.length && <Reveal><p className="mt-16 text-center font-display text-2xl italic text-muted">{view === "videos" ? "No video invitations yet — open any celebration and choose “Video”." : "Nothing here yet."}</p></Reveal>}
-        {!weddings.length && <Reveal><p className="mt-16 text-center font-display text-2xl italic text-muted">Nothing here yet — begin the first celebration above.</p></Reveal>}
+        {!!weddings.length && !visible.length && <Reveal><p className="mt-16 text-center font-display text-2xl italic text-muted">{view === "videos" ? t("No video invitations yet — open any celebration and choose “Video”.", "Видеоприглашений пока нет — откройте любой праздник и выберите «Видео».") : t("Nothing here yet.", "Здесь пока пусто.")}</p></Reveal>}
+        {!weddings.length && <Reveal><p className="mt-16 text-center font-display text-2xl italic text-muted">{t("Nothing here yet — begin the first celebration above.", "Здесь пока пусто — начните первый праздник выше.")}</p></Reveal>}
       </div>
     </main>
   );

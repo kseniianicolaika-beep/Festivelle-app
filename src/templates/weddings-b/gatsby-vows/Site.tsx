@@ -322,7 +322,7 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
             <E as="h2" path={profile.venue ? "profile.venue" : "profile.city"} className={`${s.foil} mt-5 inline-block text-[2.6rem] uppercase leading-[1.05] tracking-[0.1em] md:text-[3.6rem]`} style={disp}>{where}</E>
             {profile.venue && profile.city && <p className="mt-3 text-sm uppercase tracking-[0.4em] text-[#a89a7c]">{profile.city}</p>}
             <div className="mt-9"><DecoButton href={mapUrl(profile)} external>{L.directions}</DecoButton></div>
-            {/goa/i.test(`${profile.city} ${profile.venue}`) && (
+            {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
               <div className="mt-12 border-t border-[#d6b36a]/25 pt-8">
                 <Eyebrow className="mb-3">{L.travel}</Eyebrow>
                 <p className="text-[1.05rem] font-light leading-relaxed text-[#cfc2a4]">{L.travelText}</p>

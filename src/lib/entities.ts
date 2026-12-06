@@ -1,38 +1,28 @@
-// Who sells what. Payments in roubles (YooKassa) are made to the Russian seller; payments in rupees or dollars
-// (Razorpay, NOWPayments) to SENORIA PRIVATE LIMITED (India). Keep in sync with the website (src/lib/entities.ts there).
-// Empty fields are simply not shown — fill them in as the owners provide them.
-export const TERMS_VERSION = "2026-12-01";
+// Who sells — keep in sync with the website (Festivelle/src/lib/entities.ts).
+// SENORIA PRIVATE LIMITED (India) is the only seller and service provider for Festivelle, worldwide (Russia included),
+// in every currency.
+export const TERMS_VERSION = "2026-12-06";
 
-export const RU_SELLER = {
-  status: "" as "" | "ip" | "self", // "ip" = ИП (sole proprietor), "self" = самозанятый (self-employed)
-  name: "", // full name, e.g. "Иванова Анна Сергеевна"
-  inn: "663005605560",
-  ogrnip: "",
-  address: "",
-};
-
-export const INTL_SELLER = {
+export const SELLER = {
   name: "SENORIA PRIVATE LIMITED",
-  cin: "",
-  gstin: "",
-  address: "",
+  country: "India",
+  countryRu: "Индия",
+  cin: "U55101GA2026PTC018395",
+  gstin: "", // fill in when issued
+  address: "Plot No N-66, PH-IV, Verna Industrial Estate, Verna, Goa, 403722, India",
+  email: "kseniia@festivelle.love",
 };
 
-export const CONTACT = { email: "kseniia@festivelle.love", phone: "+91 72186 78536" };
-export const GRIEVANCE = { name: "", email: "kseniia@festivelle.love", phone: "+91 72186 78536" };
+export const CONTACT = { email: SELLER.email, phone: "+91 72186 78536" };
+export const GRIEVANCE = { name: "", email: SELLER.email, phone: "+91 72186 78536" };
 
-export type SellerKey = "ru" | "intl";
-export const sellerFor = (currency: string): SellerKey => (currency === "RUB" ? "ru" : "intl");
+/** Kept as a type for orders.seller (old orders may say "ru"); every new order is "senoria". */
+export type SellerKey = "senoria";
+export const sellerFor = (_currency?: string): SellerKey => "senoria";
 
 /** One line naming the seller, e.g. for checkout and receipts. */
-export function sellerLine(key: SellerKey, lang: "en" | "ru" = "en") {
-  if (key === "ru") {
-    const kind = RU_SELLER.status === "ip" ? (lang === "ru" ? "ИП " : "Sole proprietor ") : "";
-    const self = RU_SELLER.status === "self" ? (lang === "ru" ? " (самозанятый)" : " (self-employed)") : "";
-    const name = RU_SELLER.name ? `${kind}${RU_SELLER.name}${self}, ` : "";
-    return `${name}${lang === "ru" ? "ИНН" : "INN"} ${RU_SELLER.inn}${RU_SELLER.ogrnip ? `, ${lang === "ru" ? "ОГРНИП" : "OGRNIP"} ${RU_SELLER.ogrnip}` : ""}`;
-  }
-  return `${INTL_SELLER.name}${INTL_SELLER.cin ? `, CIN ${INTL_SELLER.cin}` : ""}${INTL_SELLER.gstin ? `, GSTIN ${INTL_SELLER.gstin}` : ""}`;
+export function sellerLine(lang: "en" | "ru" = "en") {
+  return `${SELLER.name} (${lang === "ru" ? SELLER.countryRu : SELLER.country}), CIN ${SELLER.cin}${SELLER.gstin ? `, GSTIN ${SELLER.gstin}` : ""}`;
 }
 
 /** Visitor country → region used for currency, payment method and which seller is shown first. */

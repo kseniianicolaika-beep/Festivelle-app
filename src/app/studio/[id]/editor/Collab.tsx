@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { createRealtimeClient, type SealedLiveQuery } from "@neon/realtime/client";
 import { RealtimeProvider, useLiveQuery } from "@neon/realtime-react";
 import type { CollabSignal, Presence } from "@/lib/realtime";
-import { pathLabel } from "@/lib/editor-options";
+import { pathLabel } from "@/lib/ui-labels";
+import { useUiLang } from "@/components/UiLang";
 
 type Sealed = { signal: SealedLiveQuery<CollabSignal>; presence: SealedLiveQuery<Presence>; me: { id: string; color: string } };
 type Props = { weddingId: string; realtimeUrl: string; docId?: string; path?: string | null; onRemoteChange: () => void; onPeers?: (p: Presence[]) => void };
@@ -49,6 +50,7 @@ function Live({ sealed, reseal, onRemoteChange, onPeers, docId }: Props & { seal
   const sig = useLiveQuery(sealed.signal, { refreshQuery: async () => (await reseal()).signal });
   const pres = useLiveQuery(sealed.presence, { refreshQuery: async () => (await reseal()).presence });
   const last = useRef<string | null>(null);
+  const { lang, t } = useUiLang();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const version = sig.data?.[0]?.version ?? null;
@@ -71,11 +73,11 @@ function Live({ sealed, reseal, onRemoteChange, onPeers, docId }: Props & { seal
   useEffect(() => { onPeers?.(peers); }, [peers, onPeers]);
 
   return (
-    <div className="flex items-center -space-x-1.5" aria-label="People editing now">
+    <div className="flex items-center -space-x-1.5" aria-label={t("People editing now", "Сейчас редактируют")}>
       <AnimatePresence>
         {peers.map((p) => (
           <motion.span key={p.user_id} initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }}
-            title={`${p.name}${p.path && p.doc_id === docId ? ` · editing ${pathLabel(p.path)}` : " is here"}`}
+            title={`${p.name}${p.path && p.doc_id === docId ? ` · ${t("editing", "редактирует")} ${pathLabel(p.path, lang)}` : t(" is here", " здесь")}`}
             className="relative grid h-7 w-7 place-items-center rounded-full text-[11px] font-medium uppercase text-white ring-2 ring-white" style={{ background: p.color }}>
             {p.name[0]}
             <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500 ring-2 ring-white" />

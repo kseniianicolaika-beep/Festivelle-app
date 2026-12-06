@@ -159,6 +159,8 @@ export function defaultDesign(kind: Kind, p: Profile): Design {
         items:
           p.culture === "russian"
             ? [{ title: "Выкуп невесты", detail: "Игры и смех у дверей" }, { title: "Регистрация", detail: "Обмен кольцами" }, { title: "Каравай", detail: "Хлеб и соль от родителей" }, { title: "Банкет", detail: "Тосты, танцы и «Горько!»" }]
+            : ru
+              ? [{ title: "Выход жениха и невесты" }, { title: "Клятвы и кольца" }, { title: "Первый поцелуй" }, { title: "Поздравления" }]
             : p.culture === "indian" || p.culture === "fusion"
               ? [{ title: "Baraat", detail: "The groom arrives with music and dancing" }, { title: "Jaimala", detail: "Exchange of flower garlands" }, { title: "Pheras", detail: "Seven vows around the sacred fire" }, { title: "Vidaai", detail: "A tender farewell to the bride's family" }]
               : [{ title: "Processional" }, { title: "Vows & rings" }, { title: "First kiss" }, { title: "Recessional" }],
@@ -166,7 +168,7 @@ export function defaultDesign(kind: Kind, p: Profile): Design {
     case "table":
       return { number: 1 };
     case "hashtag":
-      return { texts: { hashtag: `#${(p.partner1 ?? "Love").split(" ")[0]}Weds${(p.partner2 ?? "Forever").split(" ")[0]}`, body: ru ? "Делитесь снимками с нашим хэштегом" : "Share your moments with us" } };
+      return { texts: { hashtag: `#${(p.partner1 ?? "Love").split(" ")[0]}${ru ? "И" : "Weds"}${(p.partner2 ?? "Forever").split(" ")[0]}`, body: ru ? "Делитесь снимками с нашим хэштегом" : "Share your moments with us" } };
     case "thankyou":
       return { texts: { headline: ru ? "Спасибо" : hi ? "धन्यवाद" : "Thank you", body: ru ? "за то, что были с нами в самый счастливый день" : "for celebrating the beginning of our forever with us" } };
     case "event":

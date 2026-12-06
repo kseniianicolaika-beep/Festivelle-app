@@ -111,7 +111,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
               <div className="grid gap-10 md:grid-cols-[5fr_6fr] md:gap-16">
                 <figure data-r className="relative">
                   <div className="aspect-[4/5] overflow-hidden bg-[#dfe5dc]"><HeroPhoto url={heroUrl} className="h-full w-full object-cover" /></div>
-                  <figcaption className="mt-3 text-[11px] italic text-[var(--t-muted)]" style={{ fontFamily: F.fraun }}>Fig. 1 — {name}</figcaption>
+                  <figcaption className="mt-3 text-[11px] italic text-[var(--t-muted)]" style={{ fontFamily: F.fraun }}>{profile.language === "ru" ? "Рис." : "Fig."} 1 — {name}</figcaption>
                   <Eucalyptus seed={5} leaves={8} className="pointer-events-none absolute -right-10 -top-12 w-40 rotate-12" />
                 </figure>
                 {profile.story && <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.45rem] font-light leading-[1.6] first-letter:float-left first-letter:mr-2 first-letter:text-[5.2rem] first-letter:italic first-letter:leading-[0.85] first-letter:text-[var(--t-accent)] md:text-[1.7rem]" style={{ fontFamily: F.corm }}>{profile.story}</E>}

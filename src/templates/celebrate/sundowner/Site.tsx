@@ -95,7 +95,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
           <Wave live={!compact} className="h-10 w-[min(80vw,420px)] text-[#ffc47a]/80" bars={compact ? 36 : 56} />
           <p data-hero-in className="mt-4 text-lg font-bold uppercase tracking-[0.08em] md:text-2xl">{dp ? `${dp.weekday} · ${dp.day} ${dp.month}` : fmt(profile)}</p>
           {venue && <E as="p" path={profile.venue ? "profile.venue" : "profile.city"} className="mt-1 block text-[11px] uppercase tracking-[0.4em] text-[var(--t-muted)]">{[profile.venue, profile.city].filter(Boolean).join(" · ")}</E>}
-          {!compact && <p data-hero-in className="sd-hand mt-3 text-xl text-[var(--t-accent)]">{party ? "♫ ♪ ♫" : "tap the sun ↑"}</p>}
+          {!compact && <p data-hero-in className="sd-hand mt-3 text-xl text-[var(--t-accent)]">{party ? "♫ ♪ ♫" : profile.language === "ru" ? "коснитесь солнца ↑" : "tap the sun ↑"}</p>}
         </div>
       </header>
 
@@ -123,7 +123,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
           ) : null,
           details: (profile.date || venue) ? () => (
             <section className="relative py-20 md:py-28">
-              <Head title={L.details} kicker="golden hour" />
+              <Head title={L.details} kicker={profile.language === "ru" ? "золотой час" : "golden hour"} />
               <div className="grid gap-4 md:grid-cols-3">
                 {[
                   { k: L.when, v: dp ? `${dp.day} ${dp.monthShort}` : fmt(profile), s: dp ? `${dp.weekday} ${dp.year}` : "" },
@@ -180,7 +180,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
           ) : null,
           rsvp: children ? () => (
             <section className="relative py-20">
-              <Head title={L.reply} kicker="see you at sunset" />
+              <Head title={L.reply} kicker={profile.language === "ru" ? "до встречи на закате" : "see you at sunset"} />
               <div data-r className="rounded-[32px] border border-white/15 bg-white/[.06] p-6 backdrop-blur-xl md:p-12">{children}</div>
             </section>
           ) : null,

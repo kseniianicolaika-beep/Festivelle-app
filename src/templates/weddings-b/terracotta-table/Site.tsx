@@ -10,10 +10,10 @@ import { s, TerraStyles } from "./styles";
 
 const disp: CSSProperties = { fontFamily: "var(--wd)" };
 const Label = ({ children, className = "" }: { children: ReactNode; className?: string }) => <p className={`${s.label} text-[10px] ${className}`}>{children}</p>;
-const Scn = ({ n, title, light }: { n: string; title: string; light?: boolean }) => (
+const Scn = ({ n, title, light, ru }: { n: string; title: string; light?: boolean; ru?: boolean }) => (
   <div data-rise className={`mb-10 flex items-center justify-center gap-4 ${light ? "text-[#f6dcc4]" : "text-[var(--t-accent)]"}`}>
     <span className="h-px w-10 bg-current opacity-50" />
-    <Label>{`Scene ${n} — ${title}`}</Label>
+    <Label>{`${ru ? "Сцена" : "Scene"} ${n} — ${title}`}</Label>
     <span className="h-px w-10 bg-current opacity-50" />
   </div>
 );
@@ -79,7 +79,7 @@ export default function TerracottaSite({ profile, design, heroUrl, calendarUrl, 
       {/* letterbox bars — cinema framing with the credits inside */}
       <div data-bar className={`absolute inset-x-0 top-0 flex h-[8%] items-center justify-between bg-[#140b07] text-[#e9cdb0]/70 ${px}`}>
         <Label>{L.invited}</Label>
-        <Label className="hidden sm:block">Assagão · {dp?.year ?? ""}</Label>
+        <Label className="hidden sm:block">{lang === "ru" ? "Ассагао" : "Assagão"} · {dp?.year ?? ""}</Label>
       </div>
       <div data-bar className={`absolute inset-x-0 bottom-0 flex h-[11%] items-center justify-between gap-4 bg-[#140b07] text-[#e9cdb0] ${px}`}>
         <Label className="truncate">{[dp?.full, where].filter(Boolean).join("  ·  ")}</Label>
@@ -92,7 +92,7 @@ export default function TerracottaSite({ profile, design, heroUrl, calendarUrl, 
     <section data-portrait className={`relative overflow-hidden py-20 md:py-28 ${px}`}>
       <div className={`mx-auto grid max-w-5xl items-center gap-10 ${compact ? "" : "md:grid-cols-[1fr_auto_1fr]"}`}>
         <div data-rise className={`hidden text-right ${compact ? "" : "md:block"}`}>
-          <Label className="text-[var(--t-accent)]">Scene II</Label>
+          <Label className="text-[var(--t-accent)]">{lang === "ru" ? "Сцена" : "Scene"} II</Label>
           <p className="mt-4 text-[2.2rem] font-light italic leading-tight" style={disp}>{L.forever}</p>
         </div>
         <div className="relative mx-auto" style={{ width: compact ? "min(76%, 340px)" : "min(78vw, 380px)" }}>
@@ -120,13 +120,13 @@ export default function TerracottaSite({ profile, design, heroUrl, calendarUrl, 
       <section className={`${s.clay} relative overflow-hidden py-24 text-center text-[#fbeee0] md:py-32 ${px}`}>
         <div aria-hidden className="pointer-events-none absolute bottom-0 left-[2%] hidden w-40 opacity-80 md:block"><Pampas seed={9} /></div>
         <div aria-hidden className="pointer-events-none absolute bottom-0 right-[2%] hidden w-40 -scale-x-100 opacity-80 md:block"><Pampas seed={13} /></div>
-        <Scn n="III" title={L.invited} light />
+        <Scn ru={lang === "ru"} n="III" title={L.invited} light />
         <E as="p" multiline path="profile.inviteLine" className="mx-auto block max-w-4xl text-[2.1rem] font-extralight italic leading-[1.25] md:text-[3.5rem]" style={disp}>{profile.inviteLine || occasionInvite(profile)}</E>
       </section>
     ),
     story: profile.story && (
       <section className={`relative py-20 md:py-28 ${px}`}>
-        <Scn n="IV" title={L.story} />
+        <Scn ru={lang === "ru"} n="IV" title={L.story} />
         <div className={`mx-auto grid max-w-5xl items-center gap-12 ${compact ? "" : "md:grid-cols-[1.2fr_0.8fr] md:gap-16"}`}>
           <div data-rise>
             <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.45rem] font-light leading-[1.6] md:text-[1.75rem]" style={disp}>{profile.story}</E>
@@ -139,7 +139,7 @@ export default function TerracottaSite({ profile, design, heroUrl, calendarUrl, 
     ),
     details: (profile.date || where) && occ !== "greeting" && (
       <section className={`relative py-20 md:py-28 ${px}`}>
-        <Scn n="V" title={L.details} />
+        <Scn ru={lang === "ru"} n="V" title={L.details} />
         <div className={`mx-auto grid max-w-4xl gap-8 ${compact ? "" : "md:grid-cols-2"}`}>
           {dp && (
             <div data-rise className={`${s.arch} relative bg-[var(--t-surface)] px-8 pb-12 pt-20 text-center shadow-[0_30px_60px_-40px_rgba(90,40,20,.5)]`}>
@@ -164,7 +164,7 @@ export default function TerracottaSite({ profile, design, heroUrl, calendarUrl, 
     ),
     schedule: events.length > 0 && (
       <section className={`relative py-20 md:py-28 ${px}`}>
-        <Scn n="VI" title={L.events} />
+        <Scn ru={lang === "ru"} n="VI" title={L.events} />
         <div className="relative mx-auto max-w-5xl">
           <div aria-hidden className={`absolute inset-x-[8%] top-[52px] hidden h-px bg-[var(--t-accent)]/40 ${compact ? "" : "md:block"}`} />
           <div className={`grid gap-8 ${compact ? "" : events.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
@@ -185,14 +185,14 @@ export default function TerracottaSite({ profile, design, heroUrl, calendarUrl, 
     ),
     venue: where && occ !== "greeting" && (
       <section className={`relative overflow-hidden py-20 md:py-28 ${px}`}>
-        <Scn n="VII" title={L.venue} />
+        <Scn ru={lang === "ru"} n="VII" title={L.venue} />
         <div className={`mx-auto grid max-w-5xl items-center gap-12 ${compact ? "" : "md:grid-cols-[1.1fr_0.9fr]"}`}>
           <div data-villa className="mx-auto w-full max-w-[520px]"><Villa /></div>
           <div data-rise className={`text-center ${compact ? "" : "md:text-left"}`}>
             <E as="h2" path={profile.venue ? "profile.venue" : "profile.city"} className="block text-[3rem] font-extralight italic leading-[1] md:text-[4.4rem]" style={disp}>{where}</E>
             {profile.venue && profile.city && <Label className="mt-4 text-[var(--t-muted)]">{profile.city}</Label>}
             <a href={mapUrl(profile)} target="_blank" rel="noreferrer" className={`${s.pill} ${s.label} mt-8 text-[10px] text-[var(--t-accent)]`}>{L.directions} →</a>
-            {/goa/i.test(`${profile.city} ${profile.venue}`) && (
+            {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
               <div className="mt-10 border-t border-[var(--t-accent)]/25 pt-6">
                 <Label className="mb-3 text-[var(--t-accent)]">{L.travel}</Label>
                 <p className="text-[1.2rem] font-light italic leading-relaxed text-[var(--t-muted)]" style={disp}>{L.travelText}</p>
@@ -204,7 +204,7 @@ export default function TerracottaSite({ profile, design, heroUrl, calendarUrl, 
     ),
     gallery: gallery.length > 0 && (
       <section className={`relative py-20 md:py-28 ${px}`}>
-        <Scn n="VIII" title={L.gallery} />
+        <Scn ru={lang === "ru"} n="VIII" title={L.gallery} />
         <div className={`mx-auto max-w-6xl columns-2 gap-4 ${compact ? "" : "md:columns-3 md:gap-6"}`}>
           {gallery.map((k, i) => (
             <div data-rise key={k} className="mb-4 break-inside-avoid md:mb-6">

@@ -9,6 +9,7 @@ const TABS = [
   ["templates", "/admin/templates", "Templates"],
   ["promos", "/admin/promos", "Promo codes"],
   ["partners", "/admin/partners", "Partners"],
+  ["privacy", "/admin/privacy", "Privacy requests"],
 ] as const;
 
 export function AdminNav({ active, email }: { active: (typeof TABS)[number][0]; email: string }) {

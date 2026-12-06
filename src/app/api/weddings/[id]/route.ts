@@ -32,6 +32,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       if (typeof body.log === "string" && body.log.trim()) message = await logEdit(id, body.log);
     }
   }
+  // Guest privacy on the public page (stored in weddings.profile.privacy; everything off by default).
+  if (body.privacy && typeof body.privacy === "object" && typeof body.privacy.showGuestNames === "boolean")
+    await sql`UPDATE weddings SET profile = profile || jsonb_build_object('privacy', jsonb_build_object('showGuestNames', ${body.privacy.showGuestNames}::boolean)), updated_at = now() WHERE id = ${id}`;
   if (typeof body.clientName === "string") await sql`UPDATE weddings SET client_name = ${body.clientName.slice(0, 120) || null} WHERE id = ${id}`;
   // Hero photo must come from this wedding's workspace asset library (or the legacy per-wedding prefix).
   if (typeof body.heroKey === "string" && (body.heroKey.startsWith(`workspaces/${g.wedding.workspace_id}/`) || body.heroKey.startsWith(`weddings/${id}/`)))

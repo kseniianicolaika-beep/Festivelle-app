@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import type { Pricing } from "@/lib/pricing";
 import type { PriceGroup } from "@/lib/occasions";
 import { guessCurrency, money } from "@/components/Checkout";
+import { useUiLang } from "@/components/UiLang";
 
 // Quiet reminder in the studio header: designing costs nothing; you pay once, only when you share.
 export function FreeHint({ group }: { group: PriceGroup }) {
+  const { t } = useUiLang();
   const [from, setFrom] = useState<string | null>(null);
   useEffect(() => {
     const c = guessCurrency();
@@ -13,8 +15,8 @@ export function FreeHint({ group }: { group: PriceGroup }) {
   }, [group]);
   return (
     <span className="hidden text-right text-[11px] leading-tight text-muted lg:block">
-      Free while you design
-      {from && <span className="block">from {from} once, when you share</span>}
+      {t("Free while you design", "Создавать дизайн — бесплатно")}
+      {from && <span className="block">{t(`from ${from} once, when you share`, `от ${from} один раз — когда делитесь`)}</span>}
     </span>
   );
 }

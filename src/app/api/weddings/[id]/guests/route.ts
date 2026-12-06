@@ -67,6 +67,15 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if ("error" in g) return g.error;
   const gid = new URL(req.url).searchParams.get("guest") ?? "";
   if (!/^[0-9a-f-]{36}$/i.test(gid)) return Response.json({ error: "Unknown guest" }, { status: 400 });
-  await sql`DELETE FROM guests WHERE id = ${gid} AND wedding_id = ${id}`;
-  return Response.json({ ok: true });
+  // Deleting a guest erases their personal data for this celebration: the guest-list row (name, email, phone,
+  // notes), their RSVPs (linked by guest or by the same email) and the RSVP consent records for that email.
+  const [guest] = (await sql`SELECT email FROM guests WHERE id = ${gid} AND wedding_id = ${id}`) as { email: string | null }[];
+  if (!guest) return Response.json({ error: "Unknown guest" }, { status: 404 });
+  const email = guest.email?.toLowerCase() ?? null;
+  await sql.transaction([
+    sql`DELETE FROM rsvps WHERE wedding_id = ${id} AND (guest_id = ${gid} OR (${email}::text IS NOT NULL AND lower(email) = ${email}))`,
+    sql`DELETE FROM consents WHERE wedding_id = ${id} AND kind = 'rsvp' AND (source = ${`guest:${gid}`} OR (${email}::text IS NOT NULL AND email = ${email}))`,
+    sql`DELETE FROM guests WHERE id = ${gid} AND wedding_id = ${id}`,
+  ]);
+  return Response.json({ ok: true, deleted: true });
 }

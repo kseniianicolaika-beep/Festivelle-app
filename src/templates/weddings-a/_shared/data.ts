@@ -68,7 +68,7 @@ export function siteData(profile: Profile, design?: Design) {
     info: design?.texts?.body,
     visible,
     map: mapUrl(profile),
-    goa: /goa|panjim|vagator|anjuna|ashwem|assagao|morjim|mandrem/i.test(`${profile.city} ${profile.venue}`),
+    goa: /goa|panjim|vagator|anjuna|ashwem|assagao|morjim|mandrem|гоа|панджим|вагатор|анджуна|ашвем|ассагао|морджим|мандрем/i.test(`${profile.city} ${profile.venue}`),
     invocation: design?.invocation ? INVOCATIONS[design.invocation] : null,
   };
 }
@@ -101,7 +101,7 @@ export function cardText(kind: Kind, d: Design, p: Profile) {
       case "program": return { ...base, headline: W.order, names: false };
       case "menu": return { ...base, headline: W.menu, names: false };
       case "table": return { ...base, headline: W.table, names: false, number: d.number ?? 1, date: "", where: "" };
-      case "hashtag": return { ...base, hashtag: d.texts?.hashtag ?? `#${(p.partner1 ?? "Love").split(" ")[0]}Weds${(p.partner2 ?? "Forever").split(" ")[0]}`, body: W.tag, names: false, date: "", where: "" };
+      case "hashtag": return { ...base, hashtag: d.texts?.hashtag ?? `#${(p.partner1 ?? "Love").split(" ")[0]}${langOf(p) === "ru" ? "И" : "Weds"}${(p.partner2 ?? "Forever").split(" ")[0]}`, body: W.tag, names: false, date: "", where: "" };
       case "thankyou": return { ...base, headline: W.thanks, names: false, body: W.thanksBody, date: "" };
       default: return base;
     }

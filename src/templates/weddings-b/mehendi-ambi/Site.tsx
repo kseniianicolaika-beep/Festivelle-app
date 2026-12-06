@@ -269,7 +269,7 @@ export default function MehendiSite({ profile, design, heroUrl, calendarUrl, chi
             <E as="h2" path={profile.venue ? "profile.venue" : "profile.city"} className={`${s.stain} mt-3 inline-block text-[2.6rem] leading-[1.3] md:text-[3.4rem]`} style={disp}>{where}</E>
             {profile.venue && profile.city && <p className="mt-1 text-[1.1rem] text-[#8a5a3c]">{profile.city}</p>}
             <div className="mt-7"><HennaButton href={mapUrl(profile)} external>{L.directions}</HennaButton></div>
-            {/goa/i.test(`${profile.city} ${profile.venue}`) && (
+            {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
               <div className="mx-auto mt-10 max-w-xl border-t border-dashed border-[#b4521d]/40 pt-7">
                 <p className="text-[1.35rem] text-[#b4521d]" style={scr}>{L.travel}</p>
                 <p className="mt-2 leading-relaxed text-[#5a3a28]">{L.travelText}</p>

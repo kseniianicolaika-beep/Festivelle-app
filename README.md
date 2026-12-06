@@ -12,7 +12,8 @@
 | **Backend** | Neon project `raspy-union-09496702`, branch `production` (Postgres, Auth, Object Storage, Realtime, Functions) |
 | **AI** | Primary: Experiential Labs GPT-6 Luna (→ DeepSeek V4.1 Flash). Backup: OpenRouter free models, called directly. Then the rule engine |
 | **Analytics & CRM** | PostHog (EU cloud) product analytics + HubSpot tracking (portal 247936987), both after cookie consent. Sequenzy holds the main contact list; HubSpot is synced from Sequenzy |
-| **Payments** | YooKassa (Russia, RUB) · Razorpay (India INR + international USD) · NOWPayments (crypto, worldwide) |
+| **Seller** | SENORIA PRIVATE LIMITED (India), CIN U55101GA2026PTC018395 — sole seller worldwide, Russia included (`src/lib/entities.ts`) |
+| **Payments** | Razorpay (India INR + international USD) live · NOWPayments (crypto) · a Russian (RUB) method will be added later (YooKassa adapter exists, not configured) |
 | **Support** | Heart concierge → WhatsApp +91 72186 78536 |
 | **Platform owner** | akshay@lyvena.xyz (permanent admin) |
 
@@ -129,22 +130,27 @@ schema changes.
 
 ## Compliance: sellers, location, consent (2026-12-01)
 
-**Two sellers** (`src/lib/entities.ts`, mirrored in the website's `src/lib/entities.ts`; empty fields are hidden until filled):
+**One seller (since 2026-12-06):** SENORIA PRIVATE LIMITED, India · CIN U55101GA2026PTC018395 · Plot No N-66, PH-IV,
+Verna Industrial Estate, Verna, Goa 403722 · kseniia@festivelle.love — for every currency and country, Russia included
+(`src/lib/entities.ts`, mirrored in the website's `src/lib/entities.ts`). The previous Russian seller is removed; old
+orders may still say `seller = 'ru'`, new ones say `senoria`. The PAN is deliberately not published. Still to fill in:
+`SELLER.gstin` and `GRIEVANCE.name` (both repos). Data audit and the proposed Russian architecture: **`docs/compliance-audit.md`**
+(awaiting the client's approval — no database or infrastructure changes were made).
 
-| Currency | Provider | Seller (contract) |
-| --- | --- | --- |
-| RUB | YooKassa | Russian seller, ИНН 663005605560, under the public offer (festivelle.love/ru/offer). Fill in `RU_SELLER` (status ИП/самозанятый, full name, ОГРНИП, address). |
-| INR, USD | Razorpay, NOWPayments | SENORIA PRIVATE LIMITED, under the Terms of Service. Fill in `INTL_SELLER` (CIN, GSTIN, address) and `GRIEVANCE` (name). |
-
-- **Location.** `proxy.ts` sets an `fv-country` cookie from Vercel's IP country on `/studio/*`, and `GET /api/geo` returns `{country, region, currency}` for the website. Checkout (`guessCurrency`) opens with the region the visitor picked on festivelle.love (`fv-region` cookie, shared on `.festivelle.love`), then the IP country, then the browser language: **Russia → RUB/YooKassa, India → INR/Razorpay, elsewhere → USD**. Visitors can always switch.
+- **Location decides the currency, never the language.** `proxy.ts` sets an `fv-country` cookie from Vercel's IP country (on `/`, `/studio/*`, `/start`, `/auth/*`), and `GET /api/geo` returns `{country, region, currency}` for the website. Checkout (`guessCurrency`) opens with the IP country, then the region picked on festivelle.love (`fv-region`), else USD: **India → INR, Russia → RUB, everywhere else → USD**. Visitors can still switch in checkout. (Before 2026-12-06 a saved region or a Russian browser language could open RUB on the English site.)
+- **Studio language** follows the festivelle.love page the visitor came from: `?lang=` (forwarded by `proxy.ts` as `x-fv-lang`), then the `fv-lang` cookie the website sets on `.festivelle.love`, then Accept-Language (`src/lib/ui-lang.ts`, client `src/components/UiLang.tsx` → `useUiLang().t(en, ru)`; EN/RU switch in the studio menu). The AI Creator replies and chips come only in that language (`designer.ts`, `ai.ts` system prompt); new celebrations start with guests' language = studio language; another guest language is behind one “Другой язык / Another language” chip. Server error messages, admin-entered names and catalogue names are still English.
+- **Templates in the site language:** every template has an English `sample` and a Russian `sampleRu` (`src/lib/catalog-ru.ts`, `sampleFor(t, lang)`); previews render in the studio language, nothing is hidden by language. Review: `/dev/template/<id>?lang=ru`.
+- **MAX messenger:** share buttons in the Send panel and guest list (`https://max.ru/:share?text=…` — reported format, not officially documented). Russian order: MAX, Telegram, WhatsApp.
+- **Marketing vs service emails:** lifecycle emails that are marketing (draft nudges, thank-you, anniversary) need marketing consent (`mktOk` in `lib/lifecycle.ts`; accounts from before consent logging keep the old opt-out rule). Service emails (expiry, week-before, RSVP digest) go to everyone who hasn't used the unsubscribe link.
 - **Checkout** shows how delivery works, the seller for the chosen currency, and an unticked "I accept the offer/terms" box. Pay buttons stay disabled until it's ticked, and the API refuses orders without `accept: true`. Each order stores `seller`, `terms_version` and `terms_accepted_at`.
 - **Consent log** (`consents` table, `lib/consent.ts`): sign-up (recorded on the first studio visit; the sign-up form, including Google, requires an unticked consent box), newsletter, contact, partner application, RSVP (required checkbox on guest sites) and checkout. Each record keeps the kind, version (`TERMS_VERSION`), email/user, celebration and time. Guest photo uploads show a notice.
+- **Consent & guest privacy (2026-12-06).** Sign-up has three unticked boxes: terms (required), personal-data processing (required) and marketing emails (optional; carried in the `fv-mkt` cookie to the first studio visit, where it is logged as `marketing`; without it the person gets service emails only). The Settings toggle and the unsubscribe link both use `setMarketing()` (`lib/consent.ts`), which flips `email_prefs` and logs `marketing` / `marketing_withdrawn`. The newsletter on festivelle.love has separate data + marketing boxes. Guests' names, emails and phones never reach the public page: `/api/guests/photos` drops uploader names unless the host turns on "show guests' first names" (Guests page → `weddings.profile.privacy.showGuestNames`, then first names only), and personal links no longer carry the guest's email. Hosts delete a guest with all their data (row, RSVPs, RSVP consents) from the Guests page. Anyone can ask to delete/access/correct their data at `/privacy-request` (EN/RU; stored in `inquiries` as `contact` with `payload.topic = 'privacy_request'`; team emailed only when `VERCEL_ENV=production`; listed in Admin → Privacy requests).
 - **Data retention.** The daily cron deletes guests' data (guest list, RSVPs, guest photos and their files, RSVP consents) 12 months after a celebration's site expired (`GUEST_DATA_MONTHS`).
 - **Admin.** Every admin action that changes money, prices, promos, partners, templates or orders is written to `admin_audit` (`lib/audit.ts`). Neon Auth now signs a user out everywhere when their password is reset.
 - **SQL injection (tested 2026-12-01):** all 194 queries are parameterized `sql\`…\`` tagged templates, with no `sql.query`/`unsafe` and no string-built SQL. A payload probe (quotes, OR 1=1, UNION, stacked queries, `pg_sleep` time-based, JSON type confusion) was run against every public endpoint on a schema-only test branch (~1,000 requests). **Result: no SQL injection.** No database error, time delay or changed result came back. The only issue it found, NUL characters (`\u0000`) causing HTTP 500 because Postgres refuses them, is fixed: `stripNul()` in `lib/public-api.ts`, plus a guard in `getWeddingBySlug`.
 - **Testing rule:** when running the app locally for tests, blank out every outside service: `SEQUENZY_API_KEY= EXPLABS_API_KEY= OPENROUTER_API_KEY= RAZORPAY_KEY_ID= RAZORPAY_KEY_SECRET= YOOKASSA_SHOP_ID= NOWPAYMENTS_API_KEY=`, and point `DATABASE_URL` at a schema-only branch (whose `settings` table is empty). On 2026-12-01 a probe run without this sent ~300 real notification emails to the owner inbox.
 
-## Payments (Russia supported)
+## Payments (RUB method to be added later)
 
 Stripe and PayPal don't serve Russian cards, so checkout offers the right acquirer per currency
 (`src/lib/payments.ts`). Every payment is re-verified **server-to-server** before anything unlocks
@@ -320,8 +326,14 @@ EN/RU/HI with Cyrillic and Devanagari fonts per template.
 romance, strings waltz, sitar dawn, music box, lo-fi glow, folk balalaika, ambient sea, celebration swing) — no audio
 files, no licensing. Off by default; guests tap “♪ Play our song”.
 
-**Review:** `/dev/template/<id>?kind=website|invite|save|story|thankyou|greeting` (dev only) renders any template
-with sample data; `/dev/music`, `/dev/studio` likewise.
+**Review:** `/dev/template/<id>?kind=website|invite|save|story|thankyou|greeting&lang=en|ru` (dev only) renders any
+template with sample data in either language; `/dev/music`, `/dev/studio` likewise.
+
+**Languages:** every design is offered in English and Russian, whatever its culture. `sample` (catalog files) is the
+English sample celebration; `src/lib/catalog-ru.ts` holds the Russian one (`t.sampleRu`, `sampleFor(t, lang)`).
+Previews (`LiveTemplate`, `PosterWall`, `/studio/new`) render in the studio language (`useUiLang()`), and a celebration
+created from a template (`/start?lang=`, `/studio/new`) starts with guest language = studio language. Templates read
+`profile.language` for every guest-facing word; keep new strings bilingual.
 
 ## Logo & favicon
 

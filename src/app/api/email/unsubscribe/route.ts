@@ -1,4 +1,5 @@
-import { setEmailPrefs, verifyUnsubscribe } from "@/lib/lifecycle";
+import { verifyUnsubscribe } from "@/lib/lifecycle";
+import { setMarketing } from "@/lib/consent";
 
 const page = (title: string, text: string) =>
   new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
@@ -10,7 +11,8 @@ async function handle(req: Request) {
   const u = new URL(req.url);
   const email = (u.searchParams.get("e") ?? "").trim().toLowerCase();
   if (!(await verifyUnsubscribe(email, u.searchParams.get("t") ?? ""))) return page("Link not valid", "This unsubscribe link isn't valid. You can turn reminders off in your studio settings.");
-  await setEmailPrefs(email, { unsubscribed: true });
+  // Same switch as the Settings toggle; logged in consents as "marketing_withdrawn".
+  await setMarketing({ email, on: false, source: "unsubscribe-link" });
   return page("You're unsubscribed", "You won't receive reminder emails from Festivelle any more. Receipts and messages you ask for (like guest invitations) still arrive. You can turn reminders back on in your studio settings.");
 }
 

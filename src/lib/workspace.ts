@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { sql } from "./db";
 import { isAdmin } from "./admin";
-import { recordConsent } from "./consent";
+import { MARKETING_COOKIE, recordConsent, setMarketing } from "./consent";
 
 export type Role = "owner" | "admin" | "designer" | "client" | "family";
 export const ROLES: Record<Role, string> = {
@@ -39,6 +39,12 @@ export async function ensureWorkspaces(user: U) {
   if (!list.length) {
     // First visit after sign-up: the account was created behind the consent checkbox — keep the record.
     await recordConsent({ kind: "signup", userId: user.id, email: user.email, source: "sign-up" });
+    await recordConsent({ kind: "personal_data", userId: user.id, email: user.email, source: "sign-up" });
+    // Optional marketing box on the sign-up form (fv-mkt cookie). No tick, no marketing emails: it is never a
+    // condition of the account, and can be switched on or off any time in Settings.
+    const mkt = (await cookies()).get(MARKETING_COOKIE)?.value;
+    // Without it they still get service emails about their own celebration (expiry, week-before, RSVP digest).
+    if (mkt === "1") await setMarketing({ email: user.email, on: true, userId: user.id, source: "sign-up" }).catch(() => {});
     await createWorkspace(user, `${user.name || user.email.split("@")[0]}'s weddings`, "personal");
     list = await listWorkspaces(user);
   }

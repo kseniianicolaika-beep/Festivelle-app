@@ -4,21 +4,23 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { SocialLinks } from "@/components/brand/SocialLinks";
+import { useUiLang } from "@/components/UiLang";
 
 const NUMBER = "917218678536"; // Support concierge (WhatsApp)
 const TOPICS = [
-  { label: "Help with my design", icon: "✦" },
-  { label: "Plans & pricing", icon: "♡" },
-  { label: "I'm a wedding agency", icon: "❧" },
-  { label: "Something isn't working", icon: "❀" },
+  { label: "Help with my design", ru: "Помогите с дизайном", icon: "✦" },
+  { label: "Plans & pricing", ru: "Тарифы и цены", icon: "♡" },
+  { label: "I'm a wedding agency", ru: "Я свадебное агентство", icon: "❧" },
+  { label: "Something isn't working", ru: "Что-то не работает", icon: "❀" },
 ];
 
-const open = (text: string) => window.open(`https://wa.me/${NUMBER}?text=${encodeURIComponent(`♥ ${text}\n\n— sent from ${BRAND.name}`)}`, "_blank", "noopener");
+const open = (text: string, ru = false) => window.open(`https://wa.me/${NUMBER}?text=${encodeURIComponent(`♥ ${text}\n\n— ${ru ? "отправлено из" : "sent from"} ${BRAND.name}`)}`, "_blank", "noopener");
 
 // A beating heart that opens a private line to our human concierge.
 export const openSupport = () => window.dispatchEvent(new Event("open-support"));
 
 export function SupportHeart({ lift = false }: { lift?: boolean }) {
+  const { ru, t } = useUiLang();
   const [show, setShow] = useState(false);
   const [note, setNote] = useState("");
   // In the wedding editor on phones the chat owns the bottom edge — the header heart opens this instead.
@@ -44,28 +46,28 @@ export function SupportHeart({ lift = false }: { lift?: boolean }) {
             <div className="relative p-6">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.32em] text-[#f1dcb3]/80">Wedding concierge</p>
-                  <p className="display mt-2 text-[1.9rem] leading-tight">Hello, <em className="text-[#f3b8c0]">lovebirds</em></p>
+                  <p className="text-[10px] uppercase tracking-[0.32em] text-[#f1dcb3]/80">{t("Wedding concierge", "Свадебный консьерж")}</p>
+                  <p className="display mt-2 text-[1.9rem] leading-tight">{ru ? <>Здравствуйте, <em className="text-[#f3b8c0]">влюблённые</em></> : <>Hello, <em className="text-[#f3b8c0]">lovebirds</em></>}</p>
                 </div>
-                <button onClick={() => setShow(false)} aria-label="Close" className="-mr-1 -mt-1 rounded-full p-1.5 text-[#fbeee6]/60 transition hover:bg-white/10 hover:text-white">✕</button>
+                <button onClick={() => setShow(false)} aria-label={t("Close", "Закрыть")} className="-mr-1 -mt-1 rounded-full p-1.5 text-[#fbeee6]/60 transition hover:bg-white/10 hover:text-white">✕</button>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-[#fbeee6]/75">A real person from our Goa team will answer — usually within minutes.</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#fbeee6]/75">{t("A real person from our Goa team will answer — usually within minutes.", "Ответит живой человек из нашей команды в Гоа — обычно за пару минут.")}</p>
               <div className="mt-5 grid gap-2">
-                {TOPICS.map((t, i) => (
-                  <motion.button key={t.label} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.05 }} onClick={() => open(t.label)} className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left text-sm transition hover:border-[#f1dcb3]/40 hover:bg-white/10">
-                    <span className="text-[#f1dcb3]">{t.icon}</span>
-                    <span className="flex-1">{t.label}</span>
+                {TOPICS.map((x, i) => (
+                  <motion.button key={x.label} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.05 }} onClick={() => open(ru ? x.ru : x.label, ru)} className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left text-sm transition hover:border-[#f1dcb3]/40 hover:bg-white/10">
+                    <span className="text-[#f1dcb3]">{x.icon}</span>
+                    <span className="flex-1">{ru ? x.ru : x.label}</span>
                     <span className="translate-x-0 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100">→</span>
                   </motion.button>
                 ))}
               </div>
-              <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) open(note.trim()); }} className="mt-4 flex items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1 pl-4">
-                <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Or write to us…" className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40" />
-                <button disabled={!note.trim()} className="rounded-full bg-[#f1dcb3] px-4 py-2 text-xs font-medium tracking-wide text-[#3a0f1c] transition disabled:opacity-40">Send ♥</button>
+              <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) open(note.trim(), ru); }} className="mt-4 flex items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1 pl-4">
+                <input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("Or write to us…", "Или напишите нам…")} className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40" />
+                <button disabled={!note.trim()} className="rounded-full bg-[#f1dcb3] px-4 py-2 text-xs font-medium tracking-wide text-[#3a0f1c] transition disabled:opacity-40">{t("Send ♥", "Отправить ♥")}</button>
               </form>
-              <p className="mt-3 text-center text-[10.5px] text-[#fbeee6]/45">Opens a private chat with our team</p>
+              <p className="mt-3 text-center text-[10.5px] text-[#fbeee6]/45">{t("Opens a private chat with our team", "Откроется личный чат с нашей командой")}</p>
               <div className="mt-4 flex items-center justify-center gap-2 border-t border-white/10 pt-3">
-                <span className="text-[10px] uppercase tracking-[0.28em] text-[#f1dcb3]/60">Follow us</span>
+                <span className="text-[10px] uppercase tracking-[0.28em] text-[#f1dcb3]/60">{t("Follow us", "Мы в соцсетях")}</span>
                 <SocialLinks className="text-[#f1dcb3]" size={16} />
               </div>
             </div>
@@ -77,7 +79,7 @@ export function SupportHeart({ lift = false }: { lift?: boolean }) {
         onClick={() => setShow((v) => !v)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.92 }}
-        aria-label="Talk to our wedding concierge"
+        aria-label={t("Talk to our wedding concierge", "Написать свадебному консьержу")}
         className="group relative flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#e58a98,#a8344f_55%,#5a1a2e)] shadow-[0_18px_40px_-12px_rgba(168,52,79,.75)]"
       >
         <span className="absolute inset-0 animate-ping rounded-full bg-[#e58a98]/30 [animation-duration:2.6s]" />
@@ -91,7 +93,7 @@ export function SupportHeart({ lift = false }: { lift?: boolean }) {
             </motion.svg>
           )}
         </AnimatePresence>
-        {!show && <span className="pointer-events-none absolute right-[72px] hidden whitespace-nowrap rounded-full bg-white/90 px-3.5 py-1.5 text-xs text-wine opacity-0 shadow-lg backdrop-blur transition group-hover:opacity-100 md:block">Need a hand? We&apos;re here ♥</span>}
+        {!show && <span className="pointer-events-none absolute right-[72px] hidden whitespace-nowrap rounded-full bg-white/90 px-3.5 py-1.5 text-xs text-wine opacity-0 shadow-lg backdrop-blur transition group-hover:opacity-100 md:block">{t("Need a hand? We're here ♥", "Нужна помощь? Мы рядом ♥")}</span>}
       </motion.button>
     </div>
   );

@@ -65,7 +65,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
         <div data-flecks className="absolute inset-0 overflow-hidden"><Flecks spin={!compact} count={compact ? 30 : 50} /></div>
         <Grain opacity={0.14} blend="overlay" />
 
-        <button type="button" data-ball onClick={party} aria-label="Disco" className={`relative z-10 cursor-pointer outline-none ${compact ? "-mt-[40px] w-[150px]" : "-mt-[60px] w-[min(46vw,230px)] md:w-[250px]"}`}>
+        <button type="button" data-ball onClick={party} aria-label={profile.language === "ru" ? "Диско-шар" : "Disco"} className={`relative z-10 cursor-pointer outline-none ${compact ? "-mt-[40px] w-[150px]" : "-mt-[60px] w-[min(46vw,230px)] md:w-[250px]"}`}>
           <div className={compact ? "" : "dt-sway"}><DiscoBall twinkle={!compact} className="w-full" /></div>
         </button>
 
@@ -88,7 +88,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
               )}
             </Countdown>
           )}
-          {!compact && <p data-hero-in className="mt-6 text-[10px] uppercase tracking-[0.4em] text-[var(--t-accent)]">{spins ? "✦ ✦ ✦" : "↑ tap the ball"}</p>}
+          {!compact && <p data-hero-in className="mt-6 text-[10px] uppercase tracking-[0.4em] text-[var(--t-accent)]">{spins ? "✦ ✦ ✦" : profile.language === "ru" ? "↑ коснитесь шара" : "↑ tap the ball"}</p>}
         </div>
 
         {/* marquee ribbon */}

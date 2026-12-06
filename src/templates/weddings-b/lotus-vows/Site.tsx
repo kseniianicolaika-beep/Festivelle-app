@@ -272,7 +272,7 @@ export default function LotusSite({ profile, design, heroUrl, calendarUrl, child
             <Lotus className="absolute bottom-[4%] left-[42%] w-[12%]" open={0.7} />
           </div>
           <div className="mt-6"><SilkButton href={mapUrl(profile)} external>{L.directions}</SilkButton></div>
-          {/goa/i.test(`${profile.city} ${profile.venue}`) && (
+          {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
             <div className="mx-auto mt-12 max-w-xl">
               <Rushnyk className="mx-auto max-w-xs opacity-70" />
               <p className="mt-6 text-[1.9rem] text-[#b8546f]" style={scr}>{L.travel}</p>

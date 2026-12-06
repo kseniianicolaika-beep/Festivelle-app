@@ -6,17 +6,19 @@ import type { Profile } from "@/lib/profile";
 import { formatDate } from "@/lib/profile";
 import { themeById, type Theme } from "@/lib/themes";
 import type { MotifId } from "@/lib/motifs";
-import { displayNames, nameParts, occasionInvite, occasionLine, occasionOf, OCCASIONS } from "@/lib/occasions";
+import { displayNames, nameParts, occasionInvite, occasionLine, occasionOf } from "@/lib/occasions";
+import { occasionName, themeName } from "@/lib/ui-labels";
+import { useUiLang } from "@/components/UiLang";
 import { BRAND } from "@/lib/brand";
 import { Motif } from "@/components/Motif";
 import { Heart } from "@/components/fx/Heart";
 
 type Tier = "basic" | "premium" | "luxury";
 const RANK: Record<Tier, number> = { basic: 1, premium: 2, luxury: 3 };
-const TEMPLATES: { id: Tier; name: string; blurb: string; seconds: number }[] = [
-  { id: "basic", name: "Whisper", blurb: "Elegant type that fades in like ink — one quiet scene.", seconds: 8 },
-  { id: "premium", name: "Golden Hour", blurb: "Your photograph in slow Ken Burns light, drifting petals, two scenes.", seconds: 12 },
-  { id: "luxury", name: "Sealed with Love", blurb: "A wax-sealed envelope opens into foil names, your photo and every event — four scenes.", seconds: 16 },
+const TEMPLATES: { id: Tier; name: string; blurb: string; blurbRu: string; seconds: number }[] = [
+  { id: "basic", name: "Whisper", blurb: "Elegant type that fades in like ink — one quiet scene.", blurbRu: "Изящный шрифт проступает, словно чернила, — одна тихая сцена.", seconds: 8 },
+  { id: "premium", name: "Golden Hour", blurb: "Your photograph in slow Ken Burns light, drifting petals, two scenes.", blurbRu: "Ваша фотография в медленном движении камеры, летящие лепестки — две сцены.", seconds: 12 },
+  { id: "luxury", name: "Sealed with Love", blurb: "A wax-sealed envelope opens into foil names, your photo and every event — four scenes.", blurbRu: "Конверт с сургучной печатью раскрывается: имена фольгой, ваше фото и все события — четыре сцены.", seconds: 16 },
 ];
 const FORMATS = { "9:16": [720, 1280], "16:9": [1280, 720] } as const;
 type Format = keyof typeof FORMATS;
@@ -291,7 +293,8 @@ const DRAW: Record<Tier, (c: Ctx) => void> = { basic: drawBasic, premium: drawPr
 export function VideoStudio({ id, profile, themeId, motif: motifId, videoTier }: { id: string; profile: Profile; themeId: string; motif?: MotifId; videoTier: Tier | null }) {
   const th = themeById(themeId);
   const occ = occasionOf(profile);
-  const kindLabel = occ === "greeting" ? "video greeting" : "video invitation";
+  const { lang, t } = useUiLang();
+  const kindLabel = occ === "greeting" ? t("video greeting", "видеооткрытка") : t("video invitation", "видеоприглашение");
   const [tier, setTier] = useState<Tier>("premium");
   const [format, setFormat] = useState<Format>("9:16");
   const [recording, setRecording] = useState<null | number>(null);
@@ -367,7 +370,7 @@ export function VideoStudio({ id, profile, themeId, motif: motifId, videoTier }:
     if (!cv || recording !== null) return;
     const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
     const mime = types.find((m) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m));
-    if (!mime) return alert("Your browser can’t record video — please try Chrome, Edge or Safari.");
+    if (!mime) return alert(t("Your browser can’t record video — please try Chrome, Edge or Safari.", "Ваш браузер не умеет записывать видео — попробуйте Chrome, Edge или Safari."));
     setRecording(0);
     isRec.current = true;
     startAt.current = performance.now(); // restart the film from the first frame
@@ -393,7 +396,7 @@ export function VideoStudio({ id, profile, themeId, motif: motifId, videoTier }:
       <div aria-hidden className="pointer-events-none fixed -left-[9999px] top-0" ref={fontBox}><span className="display">a</span><span className="script">a</span><span>a</span></div>
 
       <header className="flex items-center justify-between px-5 py-4 md:px-8">
-        <Link href={`/studio/${id}`} className="flex items-center gap-2 text-sm text-muted hover:text-ink">← Back to the studio</Link>
+        <Link href={`/studio/${id}`} className="flex items-center gap-2 text-sm text-muted hover:text-ink">{t("← Back to the studio", "← Назад в студию")}</Link>
         <span className="display flex items-center gap-2 text-xl"><Heart className="heartbeat h-3 w-3" color="var(--rose)" />{BRAND.name}</span>
       </header>
 
@@ -401,17 +404,17 @@ export function VideoStudio({ id, profile, themeId, motif: motifId, videoTier }:
         <section className="flex flex-col items-center">
           <div className={`relative overflow-hidden rounded-[26px] bg-black shadow-[0_60px_120px_-50px_rgba(74,20,36,.7)] ring-1 ring-black/10 ${format === "9:16" ? "w-[min(100%,380px)] aspect-[9/16]" : "w-full aspect-video"}`}>
             <canvas ref={canvas} className="h-full w-full" />
-            {!ready && <div className="absolute inset-0 flex items-center justify-center font-display text-lg italic text-white/70">Preparing your film…</div>}
+            {!ready && <div className="absolute inset-0 flex items-center justify-center font-display text-lg italic text-white/70">{t("Preparing your film…", "Готовим ваш фильм…")}</div>}
             {recording !== null && (
               <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20"><div className="h-full bg-rose transition-[width] duration-200" style={{ width: `${recording * 100}%` }} /></div>
             )}
           </div>
-          <p className="mt-4 text-center font-display text-sm italic text-muted">{tpl.seconds}-second {kindLabel} · {th.name} · change wording, photo and colours in the studio chat.</p>
+          <p className="mt-4 text-center font-display text-sm italic text-muted">{t(`${tpl.seconds}-second ${kindLabel}`, `${kindLabel[0].toUpperCase() + kindLabel.slice(1)}, ${tpl.seconds} секунд`)} · {themeName(th.id, lang)} · {t("change wording, photo and colours in the studio chat.", "текст, фото и цвета меняйте в чате студии.")}</p>
         </section>
 
         <aside>
-          <p className="eyebrow text-rose">{OCCASIONS[occ].name}</p>
-          <h1 className="display mt-2 text-4xl leading-tight">Your <em className="text-rose">{kindLabel}</em></h1>
+          <p className="eyebrow text-rose">{occasionName(occ, lang)}</p>
+          <h1 className="display mt-2 text-4xl leading-tight">{t("Your ", occ === "greeting" ? "Ваша " : "Ваше ")}<em className="text-rose">{kindLabel}</em></h1>
           <div className="mt-6 space-y-3">
             {TEMPLATES.map((x) => {
               const own = !!videoTier && RANK[videoTier] >= RANK[x.id];
@@ -419,25 +422,25 @@ export function VideoStudio({ id, profile, themeId, motif: motifId, videoTier }:
                 <motion.button whileTap={{ scale: 0.98 }} key={x.id} onClick={() => setTier(x.id)} className={`w-full rounded-3xl p-4 text-left transition ${tier === x.id ? "bg-white shadow-lg ring-1 ring-wine" : "bg-white/50 hover:bg-white/80"}`}>
                   <div className="flex items-center justify-between">
                     <p className="display text-2xl">{x.name}</p>
-                    <span className={`rounded-full px-2.5 py-0.5 text-[10px] tracking-widest ${own ? "bg-emerald-600/90 text-white" : "bg-blush text-wine"}`}>{own ? "YOURS" : x.id.toUpperCase()}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[10px] tracking-widest ${own ? "bg-emerald-600/90 text-white" : "bg-blush text-wine"}`}>{own ? t("YOURS", "ВАШ") : x.id.toUpperCase()}</span>
                   </div>
-                  <p className="mt-1 text-sm text-muted">{x.blurb}</p>
+                  <p className="mt-1 text-sm text-muted">{t(x.blurb, x.blurbRu)}</p>
                 </motion.button>
               );
             })}
           </div>
           <div className="glass mt-5 flex rounded-full p-1 text-sm">
             {(Object.keys(FORMATS) as Format[]).map((f) => (
-              <button key={f} onClick={() => setFormat(f)} className={`flex-1 rounded-full py-2 transition ${format === f ? "bg-wine text-white" : "text-muted"}`}>{f === "9:16" ? "Stories · WhatsApp 9:16" : "Widescreen 16:9"}</button>
+              <button key={f} onClick={() => setFormat(f)} className={`flex-1 rounded-full py-2 transition ${format === f ? "bg-wine text-white" : "text-muted"}`}>{f === "9:16" ? t("Stories · WhatsApp 9:16", "Сторис · статус 9:16") : t("Widescreen 16:9", "Широкий экран 16:9")}</button>
             ))}
           </div>
           <button onClick={record} disabled={!ready || recording !== null} className="btn btn-dark mt-5 w-full disabled:opacity-40">
-            {recording !== null ? `Recording… ${Math.round(recording * 100)}%` : unlocked ? "↓ Download video" : "↓ Download preview (watermarked)"}
+            {recording !== null ? `${t("Recording…", "Записываем…")} ${Math.round(recording * 100)}%` : unlocked ? t("↓ Download video", "↓ Скачать видео") : t("↓ Download preview (watermarked)", "↓ Скачать превью (с водяным знаком)")}
           </button>
           {!unlocked && (
-            <Link href={`/studio/${id}?buy=video_${tier}`} className="btn btn-ghost mt-2 w-full text-center">Remove watermark — get {tpl.name}</Link>
+            <Link href={`/studio/${id}?buy=video_${tier}`} className="btn btn-ghost mt-2 w-full text-center">{t("Remove watermark — get ", "Убрать водяной знак — купить ")}{tpl.name}</Link>
           )}
-          <p className="mt-4 text-xs leading-relaxed text-muted">Recorded in your browser at 30 fps{typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported("video/mp4") ? " as MP4" : " (MP4 on Safari & recent Chrome, otherwise WebM)"}. Keep this tab open while it records.</p>
+          <p className="mt-4 text-xs leading-relaxed text-muted">{t("Recorded in your browser at 30 fps", "Записывается прямо в браузере, 30 кадров/с")}{typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported("video/mp4") ? t(" as MP4", ", в формате MP4") : t(" (MP4 on Safari & recent Chrome, otherwise WebM)", " (MP4 в Safari и свежем Chrome, иначе WebM)")}. {t("Keep this tab open while it records.", "Не закрывайте вкладку, пока идёт запись.")}</p>
         </aside>
       </div>
     </main>

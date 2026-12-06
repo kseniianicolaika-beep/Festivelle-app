@@ -108,6 +108,12 @@ const base = async (where: ReturnType<typeof sql>): Promise<Row[]> => (await sql
   LIMIT 300`) as Row[];
 
 const dateOk = sql`(w.profile->>'date') ~ '^\\d{4}-\\d{2}-\\d{2}$'`;
+// Marketing-type emails (draft nudges, thank-you, anniversary) need marketing consent: the latest marketing/
+// marketing_withdrawn row must be "marketing". Accounts from before consent logging (no personal_data row) keep the
+// old opt-out rule. Service emails (expiry, week-before, RSVP digest) don't depend on marketing consent.
+const mktOk = sql`(
+  (SELECT c.kind FROM consents c WHERE c.email = lower(m.email) AND c.kind IN ('marketing', 'marketing_withdrawn') ORDER BY c.created_at DESC LIMIT 1) = 'marketing'
+  OR NOT EXISTS (SELECT 1 FROM consents c WHERE c.email = lower(m.email) AND c.kind IN ('personal_data', 'marketing', 'marketing_withdrawn')))`;
 
 /** Run every job once. `dry` lists what would be sent without sending or logging. */
 export async function runLifecycle({ dry = false } = {}) {
@@ -142,7 +148,7 @@ export async function runLifecycle({ dry = false } = {}) {
     },
     {
       kind: () => "thank_you",
-      rows: base(sql`w.tier IS NOT NULL AND ${dateOk} AND (w.profile->>'date')::date BETWEEN current_date - 3 AND current_date - 1
+      rows: base(sql`${mktOk} AND w.tier IS NOT NULL AND ${dateOk} AND (w.profile->>'date')::date BETWEEN current_date - 3 AND current_date - 1
         AND NOT EXISTS (SELECT 1 FROM email_log l WHERE l.wedding_id = w.id AND l.kind = 'thank_you')`),
       make: (r, lang, n, raw) => { const s = T[lang].thanks(raw)[0], t = T[lang].thanks(n)[1]; return { subject: s, html: brandedEmail(s, body(r.unsub, lang, t, "", `${APP()}/studio/${r.id}`)) }; },
     },
@@ -160,7 +166,7 @@ export async function runLifecycle({ dry = false } = {}) {
     },
     {
       kind: () => `anniv_${new Date().getUTCFullYear()}`,
-      rows: base(sql`w.tier IS NOT NULL AND ${dateOk} AND COALESCE(w.profile->>'occasion', 'wedding') = 'wedding'
+      rows: base(sql`${mktOk} AND w.tier IS NOT NULL AND ${dateOk} AND COALESCE(w.profile->>'occasion', 'wedding') = 'wedding'
         AND COALESCE(ep.anniversary, false) = true
         AND to_char((w.profile->>'date')::date, 'MM-DD') = to_char(current_date, 'MM-DD') AND (w.profile->>'date')::date < current_date
         AND NOT EXISTS (SELECT 1 FROM email_log l WHERE l.wedding_id = w.id AND l.kind = ${`anniv_${new Date().getUTCFullYear()}`})`),
@@ -172,13 +178,13 @@ export async function runLifecycle({ dry = false } = {}) {
     },
     {
       kind: () => "draft_2d",
-      rows: base(sql`w.tier IS NULL AND w.created_at < now() - interval '2 days' AND w.created_at > now() - interval '14 days'
+      rows: base(sql`${mktOk} AND w.tier IS NULL AND w.created_at < now() - interval '2 days' AND w.created_at > now() - interval '14 days'
         AND NOT EXISTS (SELECT 1 FROM email_log l WHERE l.wedding_id = w.id AND l.kind = 'draft_2d')`),
       make: (r, lang, n, raw) => { const s = T[lang].draft2(raw)[0], t = T[lang].draft2(n)[1]; return { subject: s, html: brandedEmail(s, body(r.unsub, lang, t, "", `${APP()}/studio/${r.id}`)) }; },
     },
     {
       kind: () => "draft_7d",
-      rows: base(sql`w.tier IS NULL AND w.created_at < now() - interval '7 days' AND w.created_at > now() - interval '21 days'
+      rows: base(sql`${mktOk} AND w.tier IS NULL AND w.created_at < now() - interval '7 days' AND w.created_at > now() - interval '21 days'
         AND EXISTS (SELECT 1 FROM email_log l WHERE l.wedding_id = w.id AND l.kind = 'draft_2d' AND l.sent_at < now() - interval '4 days')
         AND NOT EXISTS (SELECT 1 FROM email_log l WHERE l.wedding_id = w.id AND l.kind = 'draft_7d')`),
       make: (r, lang, n, raw) => { const s = T[lang].draft7(raw)[0], t = T[lang].draft7(n)[1]; return { subject: s, html: brandedEmail(s, body(r.unsub, lang, t, "", `${APP()}/studio/${r.id}`)) }; },

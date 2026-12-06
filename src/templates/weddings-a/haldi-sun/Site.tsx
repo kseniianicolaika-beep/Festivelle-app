@@ -35,6 +35,8 @@ export function burstAt(host: HTMLElement, target: Element, x: number, y: number
 
 export default function HaldiSite({ profile, theme, design, heroUrl, calendarUrl, children, credit, compact }: SiteProps) {
   const S = siteData(profile, design);
+  // Cyrillic falls back to a wider face: keep each name on one line and scale it to fit the row.
+  const nameSize = S.lang === "en" ? "text-[clamp(3.8rem,17cqw,9rem)]" : "text-[clamp(2.8rem,13cqw,9rem)] @3xl:text-[min(9rem,6.5cqw)]";
   const { a, b, L, W, date } = S;
   const ref = useRef<HTMLDivElement>(null);
   const days = useDaysLeft(profile.date);
@@ -228,9 +230,9 @@ export default function HaldiSite({ profile, theme, design, heroUrl, calendarUrl
         <div className="relative z-[2] flex flex-col items-center px-8 pt-16 text-center">
           <p data-in className="text-2xl @3xl:text-3xl" style={{ ...ff.script, color: "#9a2f12" }}>{S.occ === "wedding" ? W.wedding : S.line}</p>
           <h1 data-in data-names className="haldi-d mt-2 flex flex-col items-center font-bold leading-[0.88] text-[#5a1f08] @3xl:flex-row @3xl:items-baseline @3xl:gap-6" style={disp}>
-            <E path="profile.partner1" className="haldi-n block text-[clamp(3.8rem,17cqw,9rem)]">{a}</E>
+            <E path="profile.partner1" className={`haldi-n block whitespace-nowrap ${nameSize}`}>{a}</E>
             {b && <span data-amp className="block text-[clamp(2.6rem,10cqw,5rem)] text-[var(--t-accent)]" style={ff.script}>&amp;</span>}
-            {b && <E path="profile.partner2" className="haldi-n block text-[clamp(3.8rem,17cqw,9rem)]">{b}</E>}
+            {b && <E path="profile.partner2" className={`haldi-n block whitespace-nowrap ${nameSize}`}>{b}</E>}
           </h1>
           <div data-in data-hero-meta className="mt-6 flex flex-col items-center gap-2 text-[#5a1f08]">
             {date && <p className="haldi-d text-2xl font-medium @3xl:text-3xl" style={disp}>{date.full}</p>}

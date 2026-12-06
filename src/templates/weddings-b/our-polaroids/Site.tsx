@@ -211,7 +211,7 @@ export default function PolaroidSite({ profile, design, heroUrl, calendarUrl, ch
               </div>
             </div>
           </div>
-          {/goa/i.test(`${profile.city} ${profile.venue}`) && (
+          {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
             <div className={`${s.sticky} mx-auto mt-10 max-w-md rotate-[-1.5deg] text-[#2b2724]`} style={{ background: STICKY[3] }}>
               <p className="text-[1.9rem] font-bold leading-none" style={hand}>{L.travel}</p>
               <p className="mt-3 text-[1.35rem] leading-snug" style={hand}>{L.travelText}</p>

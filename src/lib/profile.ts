@@ -17,7 +17,15 @@ export type Profile = {
   heroKey?: string; // object-storage key of the couple's photo
   inviteLine?: string; // AI-written invitation wording, in the guest language
   blessing?: string; // short closing line / blessing for the card and site
+  // Host's guest-privacy choices for the public celebration page. Everything is hidden unless switched on.
+  privacy?: GuestPrivacy;
 };
+
+/** showGuestNames: show guests' first names under their approved photos (off by default). Emails/phones are never public. */
+export type GuestPrivacy = { showGuestNames?: boolean };
+export const showGuestNames = (p?: Profile | null) => p?.privacy?.showGuestNames === true;
+/** First name only, for the public page. */
+export const publicFirstName = (name?: string | null) => (name ?? "").trim().split(/\s+/)[0]?.slice(0, 40) || null;
 
 export const LANG_LABEL = { en: "English", ru: "Русский", hi: "हिन्दी" } as const;
 

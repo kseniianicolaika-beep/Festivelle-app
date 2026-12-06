@@ -165,7 +165,7 @@ export default function AshwemSite({ profile, theme, design, heroUrl, calendarUr
             <div className={`mx-auto max-w-5xl py-24 ${pad}`}>
               {head(i + 1, L.venue, dark)}
               <div className={`grid items-center gap-12 ${S.goa ? "@3xl:grid-cols-[1fr_1.1fr]" : ""}`}>
-                {S.goa && <div data-reveal className="mx-auto w-full max-w-sm" style={{ color: dark ? "#fbe3c8" : "var(--t-ink)" }}><CoastMap className="w-full" pin={`${profile.venue} ${profile.city}`} /></div>}
+                {S.goa && <div data-reveal className="mx-auto w-full max-w-sm" style={{ color: dark ? "#fbe3c8" : "var(--t-ink)" }}><CoastMap className="w-full" pin={`${profile.venue} ${profile.city}`} ru={S.lang === "ru"} /></div>}
                 <div data-reveal="0.1" className="text-center @3xl:text-left">
                   <E as="p" path={S.wherePath} className="block text-[2.6rem] leading-[1.05]" style={ff.display}>{S.where}</E>
                   {profile.venue && profile.city && <p className="mt-2 tracking-[0.2em]" style={{ color: muted }}>{profile.city}</p>}
@@ -237,7 +237,7 @@ export default function AshwemSite({ profile, theme, design, heroUrl, calendarUr
         </div>
         {/* letterbox bars with slate text */}
         <div data-bar="top" className="absolute inset-x-0 top-0 z-10 flex h-[7%] items-end justify-between bg-[#0c0810] px-5 pb-2 text-[9px] tracking-[0.3em] text-white/45 @3xl:px-10" style={{ height: compact ? "6%" : "7vh" }}>
-          <span>{S.goa ? "ASHWEM · NORTH GOA" : (S.where || "").toUpperCase()}</span><span className="hidden @2xl:inline">{W.scene.toUpperCase()} 01 — GOLDEN HOUR</span>
+          <span>{S.goa ? (S.lang === "ru" ? "АШВЕМ · СЕВЕРНЫЙ ГОА" : "ASHWEM · NORTH GOA") : (S.where || "").toUpperCase()}</span><span className="hidden @2xl:inline">{W.scene.toUpperCase()} 01 — {S.lang === "ru" ? "ЗОЛОТОЙ ЧАС" : "GOLDEN HOUR"}</span>
         </div>
         <div data-bar="bot" className="absolute inset-x-0 bottom-0 z-10 flex h-[7%] items-start justify-between bg-[#0c0810] px-5 pt-2 text-[9px] tracking-[0.3em] text-white/45 @3xl:px-10" style={{ height: compact ? "6%" : "7vh" }}>
           <span>{date?.dots}</span><span>{b ? `${a[0]} & ${b[0]}` : a}</span>

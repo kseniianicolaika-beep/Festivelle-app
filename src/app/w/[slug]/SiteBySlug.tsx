@@ -47,10 +47,11 @@ export async function SiteBySlug({ slug, g }: { slug: string; g?: string | null 
   const theme = themeById(site?.design.theme ?? w.theme);
   const [a, b] = coupleNames(w.profile);
 
-  // Personal link (?g=token): greet the guest, show only their events, pre-fill the RSVP.
+  // Personal link (?g=token): greet the guest, show only their events, pre-fill the RSVP with their name.
+  // Their email/phone never go into the page (a forwarded link must not reveal them).
   const guest = g && /^[a-z0-9]{8,20}$/.test(g)
     ? ((await sql`UPDATE guests SET opened_at = COALESCE(opened_at, now()) WHERE wedding_id = ${w.id} AND token = ${g}
-        RETURNING token, name, email, plus_ones, events`) as { token: string; name: string; email: string | null; plus_ones: number; events: string[] | null }[])[0]
+        RETURNING token, name, plus_ones, events`) as { token: string; name: string; plus_ones: number; events: string[] | null }[])[0]
     : undefined;
   const allEvents = w.profile.events ?? [];
   const visibleEvents = guest?.events?.length ? allEvents.filter((e) => guest.events!.includes(e.name)) : allEvents;
@@ -86,9 +87,9 @@ export async function SiteBySlug({ slug, g }: { slug: string; g?: string | null 
         heroUrl={media(w.profile.heroKey)}
         calendarUrl={fn && w.profile.events?.length ? `${fn.replace(/\/$/, "")}/?slug=${slug}` : null}
       >
-        <RsvpForm slug={slug} lang={lang} guest={guest ? { token: guest.token, name: guest.name, email: guest.email, plusOnes: guest.plus_ones } : null} events={visibleEvents.map((e) => e.name)} audience={OCCASIONS[occasionOf(w.profile)].group === "business" ? "business" : OCCASIONS[occasionOf(w.profile)].pair ? "couple" : "hosts"} />
+        <RsvpForm slug={slug} lang={lang} guest={guest ? { token: guest.token, name: guest.name, email: null, plusOnes: guest.plus_ones } : null} events={visibleEvents.map((e) => e.name)} audience={OCCASIONS[occasionOf(w.profile)].group === "business" ? "business" : OCCASIONS[occasionOf(w.profile)].pair ? "couple" : "hosts"} />
       </WeddingSite>
-      {w.published && <GuestGallery slug={slug} canUpload={guestUploads} lang={lang} guestName={guest?.name} />}
+      {w.published && <GuestGallery slug={slug} canUpload={guestUploads} lang={lang} guestName={guest?.name} showNames={w.profile.privacy?.showGuestNames === true} />}
       {/* Generative ambient score — off until a guest taps "♪ Play our song". */}
       <Music id={bespokeFor(site?.design.template)?.music ?? musicForOccasion(occasionOf(w.profile))} lang={lang} accent={site?.design.palette?.accent ?? theme.accent} ink={site?.design.palette?.ink ?? theme.ink} bg={theme.dark ? "rgba(18,10,12,.55)" : undefined} />
       {w.published && occasionOf(w.profile) !== "greeting" && <GuestAssistant slug={slug} g={guest?.token} lang={lang} />}

@@ -84,7 +84,7 @@ export function cardText(kind: Kind, d: Design, p: Profile): CardText {
       case "program": return { ...base, headline: w.program, names: false, items: d.items?.length ? d.items : defaultItems(p, "program") };
       case "menu": return { ...base, headline: w.menu, names: false, items: d.items?.length ? d.items : defaultItems(p, "menu") };
       case "table": return { ...base, headline: w.table, names: false, date: "", where: "" };
-      case "hashtag": return { ...base, names: false, body: w.tagBody, hashtag: `#Baby${(a || "Love").split(" ")[0].replace(/[^\p{L}]/gu, "")}`, date: "" };
+      case "hashtag": return { ...base, names: false, body: w.tagBody, hashtag: `#${p.language === "ru" ? "Малыш" : "Baby"}${(a || "Love").split(" ")[0].replace(/[^\p{L}]/gu, "")}`, date: "" };
       case "thankyou": return { ...base, headline: w.thanks, body: w.thanksBody, names: false, date: "", where: "" };
       case "greeting": return { ...base, eyebrow: w.hello, body: p.story ?? "", date: "", where: "" };
       default: return base;
