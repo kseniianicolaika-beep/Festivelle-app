@@ -30,7 +30,7 @@ export default async function AuthPage({ params, searchParams }: { params: Promi
         <Sparkles color="#f1dcb3" />
         <Link href={SITE_URL} className="relative" aria-label={BRAND.name}><Wordmark tone="#f6ece2" /></Link>
         <div className="relative max-w-xl">
-          <p className="kicker mb-8 text-[#c5a06a]">{t("Made with love in Goa", "Сделано с любовью в Гоа")}</p>
+          <p className="kicker mb-8 text-[#c5a06a]">{t("Made with love, for celebrations everywhere", "Сделано с любовью в Гоа")}</p>
           <Verses />
         </div>
         <div className="relative flex flex-wrap items-center justify-between gap-4">

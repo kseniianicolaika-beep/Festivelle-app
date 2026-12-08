@@ -10,7 +10,7 @@ async function noop() {
 export default async function DevStudioNew({ searchParams }: { searchParams: Promise<NewQuery & { agency?: string }> }) {
   if (process.env.NODE_ENV === "production" && process.env.DEV_PREVIEW !== "1") notFound();
   const q = await searchParams;
-  const ws: Workspace = { id: "dev", name: q.agency ? "Goa Weddings Co." : "Anya’s studio", kind: q.agency ? "agency" : "personal", brand: {}, plan: "free", role: "owner" };
+  const ws: Workspace = { id: "dev", name: q.agency ? "Golden Hour Weddings Co." : "Anya’s studio", kind: q.agency ? "agency" : "personal", brand: {}, plan: "free", role: "owner" };
   return <NewCelebrationView q={q} current={ws} list={[ws]} email="preview@festivelle.dev" admin={false} create={noop} />;
 }
 

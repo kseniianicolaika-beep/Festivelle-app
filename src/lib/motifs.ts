@@ -1,6 +1,6 @@
 // Curated, hand-drawn line motifs (no AI images). Each is culturally specific and optional.
 export const MOTIFS = [
-  { id: "palms", name: "Goan palms", tags: ["beach", "goa"] },
+  { id: "palms", name: "Palms", tags: ["beach", "goa"] },
   { id: "azulejo", name: "Azulejo tiles", tags: ["goa", "portuguese", "catholic"] },
   { id: "arch", name: "Mughal arch", tags: ["royal", "indian"] },
   { id: "birch", name: "Silver birch", tags: ["russian"] },

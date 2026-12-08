@@ -47,7 +47,7 @@ export function WorkspaceSwitcher({ current, list }: { current: Workspace; list:
             <div className="mt-1 border-t border-line p-2">
               {creating ? (
                 <div className="space-y-2">
-                  <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t("e.g. Goa Dream Weddings", "например, «Свадьбы мечты в Гоа»")} className="field !py-2.5 !text-sm" />
+                  <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t("e.g. Golden Hour Weddings", "например, «Свадьбы мечты в Гоа»")} className="field !py-2.5 !text-sm" />
                   <div className="grid grid-cols-2 gap-1 rounded-full bg-ivory p-1 text-xs">
                     {(["agency", "personal"] as const).map((k) => (
                       <button key={k} onClick={() => setKind(k)} className={`rounded-full py-1.5 capitalize ${kind === k ? "bg-wine text-white" : "text-muted"}`}>{k === "agency" ? t("Agency / planner", "Агентство / организатор") : t("Personal", "Личное")}</button>

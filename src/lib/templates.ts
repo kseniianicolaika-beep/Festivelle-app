@@ -1,6 +1,6 @@
 import type { Profile } from "./profile";
 import type { MotifId, InvocationId } from "./motifs";
-import { CATALOG } from "./catalog";
+import { CATALOG, internationalFirst, type Culture } from "./catalog";
 
 // ── Everything a wedding needs, as editable "pieces" ──
 export const KINDS = {
@@ -62,7 +62,7 @@ export const PAPER_LAYOUTS = {
   photo: "Photograph",
   deco: "Art deco",
   jharokha: "Jharokha window",
-  lace: "Russian lace",
+  lace: "Heirloom lace",
   polaroid: "Polaroid scrapbook",
   confetti: "Confetti pop",
   watercolour: "Watercolour wash",
@@ -108,12 +108,12 @@ export type Design = {
 export type Doc = { id: string; kind: Kind; layout: string; design: Design; position: number };
 
 // Named templates for the gallery derive from the catalog (lib/catalog.ts): one suite → every piece kind.
-type T = { id: string; name: string; kind: Kind; layout: string; theme: string; motif?: MotifId; fonts?: string; template: string };
+type T = { id: string; name: string; nameRu?: string; culture: Culture; kind: Kind; layout: string; theme: string; motif?: MotifId; fonts?: string; template: string };
 
 export function templatesFor(kind: Kind, occasion: string = "wedding"): T[] {
   const list = CATALOG.filter((t) => t.occasion === occasion);
   const src = list.length ? list : CATALOG.filter((t) => t.occasion === "wedding");
-  return src.map((t) => ({ id: `${kind}-${t.id}`, name: t.name, kind, layout: kind === "website" ? t.siteLayout : t.paperLayout, theme: t.theme, motif: t.motif, fonts: t.fonts, template: t.id }));
+  return internationalFirst(src).map((t) => ({ id: `${kind}-${t.id}`, name: t.name, nameRu: t.nameRu, culture: t.culture, kind, layout: kind === "website" ? t.siteLayout : t.paperLayout, theme: t.theme, motif: t.motif, fonts: t.fonts, template: t.id }));
 }
 
 // Sensible, culturally aware default content for each new piece.
@@ -149,9 +149,18 @@ export function defaultDesign(kind: Kind, p: Profile): Design {
     case "menu":
       return {
         texts: { headline: ru ? "Меню" : hi ? "भोजन" : "Menu" },
-        items: ru
-          ? [{ title: "Закуски", detail: "Канапе с лососем · Тикка из панира" }, { title: "Горячее", detail: "Гоанское рыбное карри · Бефстроганов" }, { title: "Десерт", detail: "Свадебный торт · Бебинка" }]
-          : [{ title: "To begin", detail: "Paneer tikka · Prawn rissoles · Blini with smetana" }, { title: "The feast", detail: "Goan fish curry · Dal makhani · Beef stroganoff · Saffron pulao" }, { title: "Something sweet", detail: "Bebinca · Gulab jamun · Medovik" }],
+        // Neutral, international defaults; Indian / Russian / fusion couples get a menu from their own table.
+        items: p.culture === "indian" || p.culture === "fusion"
+          ? ru
+            ? [{ title: "Закуски", detail: "Канапе с лососем · Тикка из панира" }, { title: "Горячее", detail: "Рыбное карри · Дал махани · Шафрановый плов" }, { title: "Десерт", detail: "Свадебный торт · Гулаб джамун" }]
+            : [{ title: "To begin", detail: "Paneer tikka · Prawn rissoles" }, { title: "The feast", detail: "Fish curry · Dal makhani · Saffron pulao" }, { title: "Something sweet", detail: "Wedding cake · Gulab jamun" }]
+          : p.culture === "russian"
+            ? ru
+              ? [{ title: "Закуски", detail: "Блины с икрой · Канапе с лососем" }, { title: "Горячее", detail: "Бефстроганов · Судак с овощами" }, { title: "Десерт", detail: "Свадебный торт · Медовик" }]
+              : [{ title: "To begin", detail: "Blini with caviar · Smoked salmon canapés" }, { title: "The feast", detail: "Beef stroganoff · Pike-perch with vegetables" }, { title: "Something sweet", detail: "Wedding cake · Medovik honey cake" }]
+            : ru
+              ? [{ title: "Закуски", detail: "Буррата с томатами · Тартар из лосося" }, { title: "Горячее", detail: "Курица с травами · Ризотто с белыми грибами" }, { title: "Десерт", detail: "Свадебный торт · Лимонный тарт" }]
+              : [{ title: "To begin", detail: "Burrata & heirloom tomatoes · Salmon tartare" }, { title: "The feast", detail: "Herb-roasted chicken · Wild mushroom risotto" }, { title: "Something sweet", detail: "Wedding cake · Lemon tart" }],
       };
     case "program":
       return {

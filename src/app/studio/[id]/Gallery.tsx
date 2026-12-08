@@ -10,6 +10,7 @@ import { themeById } from "@/lib/themes";
 import { Paper } from "@/components/designs/Paper";
 import { occasionOf } from "@/lib/occasions";
 import { ScaledFrame } from "@/components/templates/Live";
+import { isInternational, templateName } from "@/lib/catalog";
 
 const GROUPS = ["Stationery", "Online", "Social", "Greetings", "On the day", "After"] as const;
 export type Pick = { kind: Kind; layout: string; theme: string; motif?: string; fonts?: string; template?: string };
@@ -47,8 +48,17 @@ export function Gallery({ profile, initialKind, mode, onPick, onClose }: { profi
         <p className="shrink-0 px-6 pb-3 text-sm italic text-muted md:px-8">{kindBlurb(kind, lang)}</p>
         <div className="scroll-soft flex-1 overflow-y-auto px-6 pb-10 md:px-8">
           <AnimatePresence mode="popLayout">
-            <motion.div key={kind} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`grid gap-5 ${kind === "website" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : KINDS[kind].ratio === "7/5" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
-              {templatesFor(kind, occ).map((tpl, i) => {
+            <motion.div key={kind} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            {/* International designs first; regional ones under their own heading. */}
+            {(() => {
+              const all = templatesFor(kind, occ);
+              const world = all.filter((x) => !isInternational(x.culture));
+              const groups = [{ key: "intl", label: null as string | null, list: all.filter((x) => isInternational(x.culture)) }, { key: "world", label: t("Cultures & destinations", "Культуры и направления"), list: world }].filter((g) => g.list.length);
+              return groups.map((g) => (
+                <section key={g.key} className={g.label ? "mt-10" : ""}>
+                  {g.label && groups.length > 1 && <p className="eyebrow mb-4 text-muted">{g.label}</p>}
+                  <div className={`grid gap-5 ${kind === "website" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : KINDS[kind].ratio === "7/5" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
+              {g.list.map((tpl, i) => {
                 const th = themeById(tpl.theme);
                 return (
                   <motion.button key={tpl.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.035 }} whileHover={{ y: -6 }} onClick={() => onPick({ kind, layout: tpl.layout, theme: tpl.theme, motif: tpl.motif, fonts: tpl.fonts, template: tpl.template })} className="group text-left">
@@ -61,11 +71,15 @@ export function Gallery({ profile, initialKind, mode, onPick, onClose }: { profi
                         <div className="overflow-hidden rounded-[3px] shadow-[0_24px_50px_-30px_rgba(74,20,36,.6)]"><Paper kind={kind} layout={tpl.layout} design={{ ...defaultDesign(kind, profile), motif: tpl.motif, fonts: tpl.fonts, template: tpl.template }} profile={profile} theme={th} animate={false} /></div>
                       )}
                     </div>
-                    <p className="display mt-3 text-xl">{tpl.name}</p>
+                    <p className="display mt-3 text-xl">{templateName(tpl, lang)}</p>
                     <p className="text-xs text-muted">{themeName(th.id, lang)} · {layoutName(kind, tpl.layout, lang)}</p>
                   </motion.button>
                 );
               })}
+                  </div>
+                </section>
+              ));
+            })()}
             </motion.div>
           </AnimatePresence>
         </div>

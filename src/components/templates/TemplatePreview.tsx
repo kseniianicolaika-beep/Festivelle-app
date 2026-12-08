@@ -5,7 +5,7 @@ import { Paper } from "@/components/designs/Paper";
 import { defaultDesign, type Design, type Kind } from "@/lib/templates";
 
 const STORY = {
-  en: "We met on a monsoon evening in Goa, sheltering under the same café awning. One conversation became a hundred — and here we are.",
+  en: "We met on a rainy evening, sheltering under the same café awning. One conversation became a hundred — and here we are.",
   ru: "Мы встретились дождливым вечером в Гоа под навесом одного кафе. Один разговор превратился в сотню — и вот мы здесь.",
 };
 const EVENTS = {

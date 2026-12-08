@@ -4,7 +4,12 @@ import type { MotifId } from "./motifs";
 // CONTRACT: the template catalog (~62 complete suites). Filled by the templates work; read by /studio/new,
 // the marketing site (/templates, SEO pages) and admin featuring. Each template = a full matching suite:
 // website + invitation + save-the-date/event card + story + thank-you (+ video variant).
-export type Culture = "indian" | "russian" | "goan" | "muslim" | "fusion" | "western" | "universal";
+export type Culture = "indian" | "russian" | "goan" | "muslim" | "fusion" | "western" | "universal" | "european";
+/** International designs lead every list; the rest sit under "Cultures & destinations". */
+export const INTERNATIONAL_CULTURES: readonly Culture[] = ["universal", "western", "european"];
+export const isInternational = (c: Culture) => INTERNATIONAL_CULTURES.includes(c);
+/** Stable sort: international first, original order kept inside each group. */
+export const internationalFirst = <T extends { culture: Culture }>(list: T[]) => [...list.filter((t) => isInternational(t.culture)), ...list.filter((t) => !isInternational(t.culture))];
 export type Style = "royal" | "minimal" | "botanical" | "beach" | "vintage" | "modern" | "playful" | "glam" | "folk" | "romantic";
 export type TemplateDef = {
   id: string; // kebab, stable — used in URLs /templates/<id>
@@ -23,6 +28,7 @@ export type TemplateDef = {
   tags?: string[]; // subcategory / holiday tags (see src/lib/taxonomy.json), e.g. "milestone", "first-birthday", "diwali"
   sample: Sample; // English sample celebration
   sampleRu?: Sample; // Russian sample (filled from catalog-ru.ts; every template has one)
+  nameRu?: string; // Russian display name when it differs from `name` (catalog-ru.ts NAMES_RU)
 };
 export type SampleLang = "en" | "ru";
 export type Sample = { partner1: string; partner2?: string; date: string; venue: string; city: string; language?: "en" | "ru" | "hi"; age?: number };
@@ -31,7 +37,7 @@ import { EVENTS_CATALOG } from "./catalog-events";
 import { HOLIDAYS_CATALOG } from "./catalog-holidays";
 import { BUSINESS_CATALOG } from "./catalog-business";
 import { SOCIAL_CATALOG } from "./catalog-social";
-import { SAMPLES_RU } from "./catalog-ru";
+import { NAMES_RU, SAMPLES_RU } from "./catalog-ru";
 
 const BASE: TemplateDef[] = [
   { id: "ashwem-dusk", name: "Ashwem Dusk", occasion: "wedding", culture: "goan", styles: ["beach", "romantic"], blurb: "Golden hour on a North Goa beach, palms in silhouette and bare feet in warm sand.", theme: "konkan-sunset", motif: "palms", paperLayout: "classic", siteLayout: "cinematic", fonts: "classic", reveal: "letterbox", tier: "premium", sample: {"partner1": "Anya", "partner2": "Rohan", "date": "2027-02-14", "venue": "Ashwem Beach", "city": "Goa", "language": "en"} },
@@ -70,7 +76,7 @@ const BASE: TemplateDef[] = [
   { id: "fifty-garden", name: "Fifty in the Garden", occasion: "birthday", culture: "universal", styles: ["botanical", "minimal"], blurb: "A long lunch among eucalyptus and linen.", theme: "sage", motif: "eucalyptus", paperLayout: "botanical", siteLayout: "magazine", fonts: "modern", reveal: "ink", tier: "basic", sample: {"partner1": "Anita", "date": "2027-03-27", "venue": "Sunday Garden", "city": "Bengaluru", "language": "en", "age": 50} },
   { id: "sixty-blessings", name: "Sixty Blessings", occasion: "birthday", culture: "indian", styles: ["royal"], blurb: "A shashtipoorthi in temple gold and jasmine.", theme: "rajwada", motif: "lotus", paperLayout: "jharokha", siteLayout: "arch", fonts: "royal", reveal: "curtain", tier: "premium", sample: {"partner1": "Ramesh", "date": "2027-02-19", "venue": "Family home", "city": "Chennai", "language": "en", "age": 60} },
   { id: "sundowner", name: "Sundowner", occasion: "birthday", culture: "goan", styles: ["beach"], blurb: "Sunset, a DJ and the Arabian Sea.", theme: "konkan-sunset", motif: "palms", paperLayout: "fullbleed", siteLayout: "cinematic", fonts: "modern", reveal: "letterbox", tier: "basic", sample: {"partner1": "Tara", "date": "2027-12-12", "venue": "Hilltop", "city": "Vagator", "language": "en", "age": 28} },
-  { id: "den-rozhdeniya", name: "День рождения", occasion: "birthday", culture: "russian", styles: ["folk", "playful"], blurb: "Gzhel blue and folk flourishes for a Russian-style birthday feast.", theme: "gzhel", motif: "khokhloma", paperLayout: "lace", siteLayout: "letter", fonts: "lora", reveal: "unfold", tier: "basic", sample: {"partner1": "Masha", "date": "2027-03-08", "venue": "Café Pushkin", "city": "Moscow", "language": "en", "age": 35} },
+  { id: "den-rozhdeniya", name: "Folk Blue Birthday", occasion: "birthday", culture: "russian", styles: ["folk", "playful"], blurb: "Gzhel blue and folk flourishes for a Russian-style birthday feast.", theme: "gzhel", motif: "khokhloma", paperLayout: "lace", siteLayout: "letter", fonts: "lora", reveal: "unfold", tier: "basic", sample: {"partner1": "Masha", "date": "2027-03-08", "venue": "Café Pushkin", "city": "Moscow", "language": "en", "age": 35} },
   { id: "velvet-cake", name: "Velvet Cake", occasion: "birthday", culture: "universal", styles: ["romantic"], blurb: "Claret velvet and a three-tier cake for a grown-up evening.", theme: "ruby", motif: "cake", paperLayout: "classic", siteLayout: "romance", fonts: "playfair", reveal: "iris", tier: "basic", sample: {"partner1": "Sofia", "date": "2027-10-21", "venue": "Le Petit", "city": "Delhi", "language": "en", "age": 45} },
   { id: "balloon-parade", name: "Balloon Parade", occasion: "kids", culture: "universal", styles: ["playful"], blurb: "Balloons in every colour and a garden full of giggles.", theme: "confetti-garden", motif: "balloons", paperLayout: "confetti", siteLayout: "playful", fonts: "playful", reveal: "pop", tier: "basic", sample: {"partner1": "Mia", "date": "2027-05-02", "venue": "Our garden", "city": "Assagao", "language": "en", "age": 7} },
   { id: "under-the-sea", name: "Under the Sea", occasion: "kids", culture: "universal", styles: ["playful", "beach"], blurb: "Seashells, waves and a mermaid-blue party.", theme: "lagoon", motif: "shell", paperLayout: "watercolour", siteLayout: "playful", fonts: "playful", reveal: "float", tier: "basic", sample: {"partner1": "Leo", "date": "2027-06-06", "venue": "Baga Beach", "city": "Goa", "language": "en", "age": 5} },
@@ -91,7 +97,7 @@ const BASE: TemplateDef[] = [
   { id: "festival-of-lights", name: "Festival of Lights", occasion: "greeting", culture: "indian", styles: ["royal"], blurb: "A thousand diyas and every good wish for Diwali.", theme: "diwali", motif: "diya", paperLayout: "jharokha", siteLayout: "arch", fonts: "royal", reveal: "iris", tier: "basic", sample: {"partner1": "The Sharma family", "date": "", "venue": "", "city": "", "language": "en"} },
   { id: "eid-mubarak", name: "Eid Mubarak", occasion: "greeting", culture: "muslim", styles: ["royal", "minimal"], blurb: "Crescent moon and lantern-light, wishing peace and joy.", theme: "noor", motif: "crescent", paperLayout: "arch", siteLayout: "arch", fonts: "playfair", reveal: "curtain", tier: "basic", sample: {"partner1": "Aunty Farah", "date": "", "venue": "", "city": "", "language": "en"} },
   { id: "merry-christmas", name: "Merry Christmas", occasion: "greeting", culture: "western", styles: ["vintage"], blurb: "Fir, frost and candlelight.", theme: "pine-frost", motif: "snowflake", paperLayout: "classic", siteLayout: "romance", fonts: "playfair", reveal: "iris", tier: "basic", sample: {"partner1": "Dear friends", "date": "", "venue": "", "city": "", "language": "en"} },
-  { id: "s-novym-godom", name: "С Новым годом", occasion: "greeting", culture: "russian", styles: ["folk", "glam"], blurb: "Snowflakes and gold for a Russian New Year.", theme: "pine-frost", motif: "snowflake", paperLayout: "lace", siteLayout: "letter", fonts: "lora", reveal: "unfold", tier: "basic", sample: {"partner1": "Mum and Dad", "date": "", "venue": "", "city": "", "language": "en"} },
+  { id: "s-novym-godom", name: "Snowflake New Year", occasion: "greeting", culture: "russian", styles: ["folk", "glam"], blurb: "Snowflakes and gold for a Russian New Year.", theme: "pine-frost", motif: "snowflake", paperLayout: "lace", siteLayout: "letter", fonts: "lora", reveal: "unfold", tier: "basic", sample: {"partner1": "Mum and Dad", "date": "", "venue": "", "city": "", "language": "en"} },
   { id: "maslenitsa", name: "Maslenitsa", occasion: "greeting", culture: "russian", styles: ["folk", "playful"], blurb: "Golden bliny, a folk sun and the end of winter.", theme: "maslenitsa", motif: "sun", paperLayout: "confetti", siteLayout: "playful", fonts: "lora", reveal: "pop", tier: "basic", sample: {"partner1": "Grandma", "date": "", "venue": "", "city": "", "language": "en"} },
   { id: "with-gratitude", name: "With Gratitude", occasion: "greeting", culture: "universal", styles: ["minimal"], blurb: "A letterpress thank-you, quiet and sincere.", theme: "pearl", motif: "doves", paperLayout: "letterpress", siteLayout: "magazine", fonts: "modern", reveal: "ink", tier: "basic", sample: {"partner1": "Dr. Mehta", "date": "", "venue": "", "city": "", "language": "en"} },
   { id: "welcome-little-one", name: "Welcome, Little One", occasion: "greeting", culture: "universal", styles: ["playful", "minimal"], blurb: "A rattle and stars to welcome a new baby.", theme: "cloud-nursery", motif: "rattle", paperLayout: "monogram", siteLayout: "playful", fonts: "playful", reveal: "pop", tier: "basic", sample: {"partner1": "Baby Zoya", "date": "", "venue": "", "city": "", "language": "en"} },
@@ -111,8 +117,11 @@ const TAGS: Record<string, string[]> = {
 // Every design is shown in the viewer's language: `sample` is English, `sampleRu` Russian (same date and age).
 const withRu = (t: TemplateDef): TemplateDef => {
   const ru = SAMPLES_RU[t.id];
-  return ru ? { ...t, sampleRu: { ...t.sample, partner2: undefined, ...ru, language: "ru" } } : t;
+  const named = NAMES_RU[t.id] ? { ...t, nameRu: NAMES_RU[t.id] } : t;
+  return ru ? { ...named, sampleRu: { ...t.sample, partner2: undefined, ...ru, language: "ru" } } : named;
 };
+/** Display name in the viewer's language. */
+export const templateName = (t: Pick<TemplateDef, "name" | "nameRu">, lang: string = "en") => (lang === "ru" && t.nameRu ? t.nameRu : t.name);
 
 export const CATALOG: TemplateDef[] = [...BASE.map((t) => (TAGS[t.id] ? { ...t, tags: [...(t.tags ?? []), ...TAGS[t.id]] } : t)), ...EVENTS_CATALOG, ...BUSINESS_CATALOG, ...SOCIAL_CATALOG, ...HOLIDAYS_CATALOG].map(withRu);
 
@@ -121,4 +130,4 @@ export const sampleFor = (t: TemplateDef, lang: SampleLang = "en"): Sample & { l
   lang === "ru" && t.sampleRu ? { ...t.sampleRu, language: "ru" } : { ...t.sample, language: "en" };
 
 export const templateById = (id: string) => CATALOG.find((t) => t.id === id) ?? null;
-export const templatesForOccasion = (o: OccasionId) => CATALOG.filter((t) => t.occasion === o);
+export const templatesForOccasion = (o: OccasionId) => internationalFirst(CATALOG.filter((t) => t.occasion === o));
