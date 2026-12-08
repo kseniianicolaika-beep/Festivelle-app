@@ -550,6 +550,60 @@ deliberately not indexed (see the contract above). Change the public URL with `S
 - **Mobile-first studio:** chat is the main screen, and the design opens as a swipe-up sheet.
 - **Support concierge:** a beating heart opens a romantic help card that continues privately on WhatsApp (+91 72186 78536) without looking like WhatsApp.
 
+## Calendar & What's next (2026-12-08)
+
+Festivelle remembers the days worth celebrating and suggests what to make for them.
+
+- **Where:** a "What's next" panel on the studio home (top 3, main view only) and **`/studio/calendar`** (tab
+  "What's next"): suggestions for the next 90 days, an agenda of the next 12 months (edit / dismiss / restore),
+  sources and sync status, `.ics` import and manual dates. Calendar connections themselves are made on
+  `/studio/settings/connections`; this page only links there.
+- **Important dates** live in `important_dates` (one row per user × source × external id; kinds `birthday`,
+  `anniversary`, `wedding`, `holiday`, `graduation`, `baby`, `housewarming`, `other`). Sources:
+  - **Google Calendar / Outlook** through Composio (`src/lib/composio.ts`) — `GOOGLECALENDAR_EVENTS_LIST` on
+    `primary` and the Birthdays calendar `addressbook#contacts@group.v.calendar.google.com` (next 12 months,
+    `singleEvents`), `OUTLOOK_LIST_CALENDARS` + `OUTLOOK_GET_CALENDAR_VIEW` (default calendar + a "Birthdays" one).
+    Max 4 pages × 250 per calendar; rows deleted in the calendar are pruned after a complete read.
+  - **.ics**: upload an exported file (2 MB max, additive) or save a secret iCal link (`https://` or `webcal://`).
+    The link is fetched by `src/lib/safe-fetch.ts`: https on 443 only, no credentials in the URL, every resolved IP
+    checked against private/loopback/link-local/CGNAT/multicast/reserved ranges *at connect time* (no DNS
+    rebinding), manual redirects (max 3, each re-checked), 10 s and 2 MB limits. Parser: `src/lib/ics.ts`
+    (VEVENT, all-day dates, `RRULE:FREQ=YEARLY` incl. `UNTIL`, folding, escapes; cancelled events and
+    `RECURRENCE-ID` overrides skipped).
+  - **Contacts**: `contacts.birthday` / `contacts.anniversary`, only if the `contacts` table exists
+    (`to_regclass` at runtime; name / user_id or workspace_id columns are detected).
+  - **Past celebrations** (personal workspaces, owner): a past wedding → yearly anniversary; kids' party / birthday
+    with an age → next birthday (birth year = party year − age); anniversary celebration with years → yearly.
+  - **Manual** dates. Hand edits (`edited`) survive re-syncs; dismissed rows stay dismissed.
+- **Classification** (`src/lib/date-classify.ts`): EN/RU keyword rules (plus common Indian terms) first, with the
+  person's name pulled from the title ("Anna's birthday" → Anna). Only entries the rules can't place *and* that look
+  personal (all-day or yearly, not meetings/travel/chores) go to the AI (`completeText`), **one batched call,
+  max 30 titles per sync**, titles only; entries already asked are remembered (`calendar_sync.ai_asked`) and never
+  sent twice.
+- **Sync:** "Sync now" (`POST /api/calendar`, 6/hour) and the daily cron (`syncDue`: users with a connected calendar
+  or an iCal link, not synced for 20 h, no new user started after 15 s, so the 60 s cron keeps room for the emails). Past celebrations and contacts are also
+  refreshed on page views (twice a day at most). Status per source is in `calendar_sync.status`.
+- **Suggestions** (`src/lib/recommend.ts`, pure): the user's dates + public holidays of their country
+  (`fv-country` → IN / RU / international, `taxonomy.json`) + seasons, scored by closeness (best 2–6 weeks ahead),
+  how much the day usually matters, what they've made before and milestone ages. Each gets 3 catalog templates
+  for the occasion (holiday tags first; the user's styles and cultures and the region's cultures preferred;
+  sample ages matched; diversified by culture/style/theme) and CTAs **Create invitation / Create website / Send a
+  greeting** → `/start?template=…&product=invite|website&lang=…&holiday=…` (plain `<a>`, never prefetched,
+  because `/start` creates a celebration).
+- **"Coming up" emails** (`src/lib/lifecycle.ts`): ~3 weeks before an important date (window 19–21 days, so the
+  one-email-a-day rule only delays it), and optionally 1 week before. Marketing rules apply: marketing consent
+  (same rule as `mktOk`), `email_prefs.unsubscribed`, `email_prefs.coming_up` (default on) and
+  `coming_up_week` (default off) — both switches in **Studio → Settings**. Never to the team, max one email per
+  person per day, once per date (`reminder_log`), unsubscribe link in every mail. Uses `calendar_sync.email`
+  (set when the user opens the studio).
+- **API:** `POST /api/calendar` (sync now) · `POST /api/calendar/ics` (multipart `file` or JSON `{url}`) ·
+  `DELETE /api/calendar/ics` (forget the link and its dates) · `POST /api/calendar/dates` ·
+  `PATCH|DELETE /api/calendar/dates/<id>` (delete only for manual dates). All same-origin, signed-in, per-user.
+- **Checks:** `npx jiti scripts/test-calendar.ts` (parser, classifier, scoring, template picks, URL safety; no
+  network, no DB).
+- **Not verified live:** the Composio response shapes for the calendar tools (parsed defensively), Outlook all-day
+  dates across time zones (requested in Asia/Kolkata, Europe/Moscow or UTC by country), and real calendar data.
+
 ## What's built
 
 | Area | What it does |

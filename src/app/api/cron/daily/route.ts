@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { sql } from "@/lib/db";
 import { runLifecycle } from "@/lib/lifecycle";
+import { syncDue } from "@/lib/important-dates";
 import { deleteObject } from "@/lib/storage";
 import { runSlackDaily } from "@/lib/slack/handlers";
 import { processMailJobs } from "@/lib/mass-mail";
@@ -22,7 +23,9 @@ export async function GET(req: Request) {
   const dry = new URL(req.url).searchParams.get("dry") === "1";
   if (!dry) await housekeeping().catch((e) => console.error("cron housekeeping", (e as Error).message.slice(0, 200)));
   const t0 = Date.now();
-  const out = await runLifecycle({ dry });
+  // Connected calendars and iCal links are re-read (bounded: max 25 users, no new user after 15 s) before "Coming up" reminders go out.
+  const calendars = dry ? null : await syncDue().catch((e) => (console.error("cron calendars", (e as Error).message.slice(0, 200)), null));
+  const out = { ...(await runLifecycle({ dry })), calendars };
   // Festivelle for Slack: birthdays / work anniversaries today, and a heads-up 3 days before.
   const slack = dry ? null : await runSlackDaily().catch((e) => { console.error("cron slack", (e as Error).message.slice(0, 200)); return null; });
   // Mass invitations still queued (big lists, or the host closed the page, or yesterday's daily cap) continue

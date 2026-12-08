@@ -12,6 +12,6 @@ export async function saveEmailPrefs(form: FormData) {
   const on = form.get("reminders") === "on";
   const was = await emailPrefs(user.email);
   if (was.unsubscribed === on) await setMarketing({ email: user.email, on, userId: user.id, source: "studio/settings" });
-  await setEmailPrefs(user.email, { anniversary: form.get("anniversary") === "on" });
+  await setEmailPrefs(user.email, { anniversary: form.get("anniversary") === "on", coming_up: form.get("coming_up") === "on", coming_up_week: form.get("coming_up_week") === "on" });
   revalidatePath("/studio/settings");
 }
