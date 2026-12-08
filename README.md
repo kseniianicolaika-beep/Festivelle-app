@@ -315,6 +315,14 @@ names prefixed per group, and round trig-computed SVG coordinates (server/client
 | Children's parties (8) | Balloon Parade (pop to reveal), Under the Sea, Starship (3-2-1 launch), Sleepy Moon, Sunshine Picnic, Little Artist (paint splashes), Princess Castle (doors open), Jungle Safari |
 | Baby showers (6) | Cloud Nine, Godh Bharai, Little Star, Blush Bundle (untie the ribbon), Bump Portrait, Sage Lullaby |
 | Greetings (10) | Love Letter, Many Happy Returns, Festival of Lights (light the diyas), Eid Mubarak, Merry Christmas (frosted window), С Новым годом (midnight chimes), Maslenitsa (flip the blin), With Gratitude, Welcome Little One, Memory Portrait |
+| European (13) | Parisian Salon (wax seal, salon doors part), Tuscan Villa, Aegean Blue, Riviera Lake, Provence Lavender, English Garden, Nordic Minimal, Vienna Ball, Castle Highlands, Barcelona Modern, Mono Line, Crystal Anniversary, Bridal Brunch |
+
+**European collection** (`catalog-europe.ts` → `src/templates/europe`, tag `european` + place names): elegant European
+weddings, modern minimalist, classic luxury and garden suites for international couples (weddings, engagements,
+anniversaries, a bridal shower). They share `europe/_shared/kit.tsx` — `EuSite` (hero + CSS-first `opening` overlay +
+ordered sections + RSVP slot) and `EuCard` (modes `stack` / `crest` / `left`) — with occasion-aware words in
+`_shared/words.ts` and extra faces in `_shared/fonts.ts`; every stack starts with `var(--f-display|--f-script|--f-body, …)`
+so a chosen font pairing wins. Openings play without JS, never block clicks, and are hidden under reduced motion.
 
 **Motion:** GSAP (ScrollTrigger, SplitText, DrawSVG), Lenis smooth scroll and light OGL/WebGL layers (gold dust,
 starfields, bubbles, embers, snow). Openings are CSS-first (no flash, work without JS); everything honours
