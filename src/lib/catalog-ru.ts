@@ -109,6 +109,26 @@ export const SAMPLES_RU: Record<string, RuSample> = {
   novoselye: s("Ольга", "Дмитрий", "Наш новый дом", "Морджим, Гоа"),
   "cap-and-laurel": one("Артём", "Большой зал, Kala Academy", "Панджим, Гоа"),
   "next-chapter": one("Доктор Наталья Орлова", "The Lisbon Room", "Панджим, Гоа"),
+  // World — birthdays, children's parties, business, social
+  "milestone-soiree": one("Изабелла", "The Glasshouse", "Лондон"),
+  "bloom-birthday": one("Клементина", "Сад за стеной", "Котсуолдс"),
+  "little-explorers": one("Тимофей", "Холм у луга", "Бат"),
+  "fairy-garden": one("Лиза", "Старый сад", "Кент"),
+  carousel: one("Амели", "Павильон в саду", "Брайтон"),
+  "jazz-supper": one("Фёдор", "Le Salon Bleu", "Париж"),
+  "gallery-opening": one("Мира Окафор: Линии прилива", "Галерея Двенадцать", "Копенгаген"),
+  "boardroom-summit": one("Саммит лидеров Northbridge", "Harbour Convention Centre", "Сингапур"),
+  "annual-awards": one("Премия Meridian Group", "Большой бальный зал", "Дубай"),
+  "launch-lab": one("Halo One", "Studio Nine", "Берлин"),
+  "rooftop-mixer": one("Вечер основателей на крыше", "Level 32 Rooftop", "Нью-Йорк"),
+  // Destinations — India
+  "goa-sunset-vows": s("Анна", "Кабир", "Лужайка на утёсе", "Вагатор, Гоа"),
+  "udaipur-lakeside": s("Наина", "Арджун", "Павильон на озере", "Удайпур"),
+  "jaipur-pink-city": s("Тара", "Викрам", "Розовый двор", "Джайпур"),
+  "kerala-backwaters": s("Анджали", "Томас", "Дом у лагуны", "Кумараком, Керала"),
+  "mumbai-marine-drive": s("Зоя", "Арьян", "Терраса у моря", "Мумбаи"),
+  "delhi-haveli": s("Ира", "Самар", "Двор хавели", "Старый Дели"),
+  "rishikesh-ganga": s("Кира", "Нил", "Терраса у реки", "Ришикеш"),
 };
 
 // Russian display names for templates whose English name differs (the English UI never shows Russian names).

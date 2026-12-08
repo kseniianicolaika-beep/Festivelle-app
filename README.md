@@ -375,7 +375,11 @@ New-occasion suites live in their own catalog files and template groups: `catalo
 (bridal shower, rehearsal dinner, gender reveal, baptism), `catalog-business.ts` → `src/templates/business`
 (corporate party, conference, product launch, networking — price group `business`), `catalog-social.ts` →
 `src/templates/social` (dinner party, housewarming, special occasion), `catalog-holidays.ts` → `src/templates/holidays`
-(Diwali, Christmas, New Year, Easter, Holi, Eid parties). `tags` place templates under subcategories and holidays
+(Diwali, Christmas, New Year, Easter, Holi, Eid parties), `catalog-world.ts` → `src/templates/world` (international
+birthdays and children's parties; its business and social suites are listed in `catalog-business.ts` / `catalog-social.ts`)
+and `catalog-destinations.ts` → `src/templates/destinations` (India destination weddings). Both groups share
+`src/templates/world/_shared` (`wVars`, `CardShell`/`CardCopy`, `Chapters` with a per-template skin, CSS-first openings
+that show the final frame under `.w-still` / reduced motion). `tags` place templates under subcategories and holidays
 (e.g. `milestone`, `first-birthday`, `diwali`); the `TAGS` map in `catalog.ts` tags the original suites. Keep CSS class
 names prefixed per group, and round trig-computed SVG coordinates (server/client float digits differ).
 
@@ -388,6 +392,8 @@ names prefixed per group, and round trig-computed SVG coordinates (server/client
 | Children's parties (8) | Balloon Parade (pop to reveal), Under the Sea, Starship (3-2-1 launch), Sleepy Moon, Sunshine Picnic, Little Artist (paint splashes), Princess Castle (doors open), Jungle Safari |
 | Baby showers (6) | Cloud Nine, Godh Bharai, Little Star, Blush Bundle (untie the ribbon), Bump Portrait, Sage Lullaby |
 | Greetings (10) | Love Letter, Many Happy Returns, Festival of Lights (light the diyas), Eid Mubarak, Merry Christmas (frosted window), С Новым годом (midnight chimes), Maslenitsa (flip the blin), With Gratitude, Welcome Little One, Memory Portrait |
+| World (11) | Milestone Soirée (foil number, clinking coupes), Pressed Bloom, Little Explorers (compass + route), Fairy Garden (toadstools, fireflies), Carousel, Jazz Supper Club, Gallery Opening (white cube), Boardroom Summit, Annual Awards (spotlights + trophy), Launch Lab (gradient mesh, T-minus), Rooftop Mixer |
+| India destinations (7) | Goa Sunset Vows, Udaipur Lakeside, Jaipur Pink City, Kerala Backwaters, Marine Drive (engagement), Delhi Haveli, Rishikesh Ganga — tagged `destination` + place for SEO pages |
 
 **Motion:** GSAP (ScrollTrigger, SplitText, DrawSVG), Lenis smooth scroll and light OGL/WebGL layers (gold dust,
 starfields, bubbles, embers, snow). Openings are CSS-first (no flash, work without JS); everything honours
