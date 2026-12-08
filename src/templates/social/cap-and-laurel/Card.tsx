@@ -31,7 +31,7 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
     <CardFrame kind={kind} profile={profile} vars={tplVars("cap-and-laurel", theme, design, CP_VARS)} className={`${FONT_VARS} cp-card cp-paper ${animate ? "" : "cp-still"} text-[var(--t-ink)] shadow-[0_50px_100px_-45px_rgba(60,10,20,.45)] ${className}`} style={{ fontFamily: F.cormG }}>
       <style href="soc-cp" precedence="default">{CP_CSS}</style>
       <Grain opacity={0.06} freq={0.8} />
-      <div className="pointer-events-none absolute inset-[3cqw] border-2 border-[#6e1630]/70" />
+      <div className="pointer-events-none absolute inset-[3cqw] border-2 border-[var(--t-accent)]/70" />
       <div className="pointer-events-none absolute inset-[4.4cqw] border border-[#c9a24e]/70" />
       <CardBody kind={kind} c={c} design={design} art={art} rule={rule} />
     </CardFrame>

@@ -91,6 +91,6 @@ export const SD_CSS = `
 .sd-palm{animation:sdPalm 6s ease-in-out infinite}
 @keyframes sdPalm{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg)}}
 .sd-still *{animation:none!important}
-.sd-hand{font-family:var(--cf-caveat),cursive}
+.sd-hand{font-family:var(--f-script,var(--cf-caveat)),cursive}
 @media (prefers-reduced-motion: reduce){.sd-bar,.sd-shim,.sd-palm{animation:none!important}}
 `;

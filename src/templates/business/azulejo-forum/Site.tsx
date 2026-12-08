@@ -4,7 +4,7 @@ import type { SiteProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts, occasionInvite } from "@/lib/occasions";
 import { Tile, TileWall, Border, AZ_CSS } from "./art";
-import { FONT_VARS, F } from "../../celebrate/_shared/fonts";
+import { FONT_VARS, F } from "../../business/_shared/fonts";
 import { Sections, Countdown, HeroPhoto, tplVars } from "../../celebrate/_shared/ui";
 import { useScene, useLenis, revealAll, gsap } from "../../celebrate/_shared/motion";
 import { words, fmt, where, mapHref, media, dateParts, bizLine, agendaOf } from "../_shared/words";
@@ -80,7 +80,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
                   <div className="aspect-[4/5] overflow-hidden"><HeroPhoto url={heroUrl} className="h-full w-full object-cover" /></div>
                   <Tile className="absolute -bottom-6 -right-6 w-16 shadow-md" />
                 </div>
-                {profile.story && <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.4rem] leading-[1.7] md:text-[1.55rem]" style={{ fontFamily: F.corm }}>{profile.story}</E>}
+                {profile.story && <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.4rem] leading-[1.7] md:text-[1.55rem]" style={{ fontFamily: F.cormB }}>{profile.story}</E>}
               </div>
             </section>
           ) : null,

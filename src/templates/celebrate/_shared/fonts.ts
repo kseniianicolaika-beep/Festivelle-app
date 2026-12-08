@@ -23,7 +23,7 @@ const kurale = Kurale({ subsets: ["latin", "cyrillic", "devanagari"], weight: "4
 export const FONT_VARS = [bodoni, prata, vibes, tenor, unbounded, monoton, poiret, limelight, cormorant, fraunces, yatra, cinzel, brico, caveat, ruslan, kurale].map((f) => f.variable).join(" ");
 
 const DEVA = "var(--font-deva)";
-/** Font stacks. Design-level font overrides (design.fonts) arrive as --f-display/--f-script/--f-body and win. */
+/** Font stacks. monoton / lime / deva are decorative numerals or Devanagari-only and stay fixed. Design-level font overrides (design.fonts) arrive as --f-display/--f-script/--f-body and win. */
 export const F = {
   bodoni: `var(--f-display, var(--cf-bodoni)), var(--cf-prata), ${DEVA}, Georgia, serif`,
   prata: `var(--f-display, var(--cf-prata)), ${DEVA}, Georgia, serif`,
@@ -34,9 +34,9 @@ export const F = {
   poiret: `var(--f-display, var(--cf-poiret)), ${DEVA}, sans-serif`,
   lime: `var(--cf-lime), var(--cf-poiret), serif`,
   corm: `var(--f-display, var(--cf-corm)), ${DEVA}, Georgia, serif`,
-  fraun: `var(--cf-fraun), var(--cf-corm), Georgia, serif`,
+  fraun: `var(--f-display, var(--cf-fraun)), var(--cf-corm), Georgia, serif`,
   yatra: `var(--f-display, var(--cf-yatra)), var(--font-rozha), var(--cf-prata), serif`,
-  cinzel: `var(--cf-cinzel), var(--cf-prata), ${DEVA}, serif`,
+  cinzel: `var(--f-display, var(--cf-cinzel)), var(--cf-prata), ${DEVA}, serif`,
   deva: `${DEVA}, var(--cf-corm), serif`,
   brico: `var(--f-display, var(--cf-brico)), var(--cf-unb), ${DEVA}, sans-serif`,
   caveat: `var(--f-script, var(--cf-caveat)), ${DEVA}, cursive`,

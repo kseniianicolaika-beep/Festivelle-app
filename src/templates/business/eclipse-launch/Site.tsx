@@ -4,7 +4,7 @@ import type { SiteProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts, occasionInvite } from "@/lib/occasions";
 import { Eclipse, Stars, EC_CSS } from "./art";
-import { FONT_VARS, F } from "../../celebrate/_shared/fonts";
+import { FONT_VARS, F } from "../../business/_shared/fonts";
 import { Sections, Countdown, HeroPhoto, tplVars } from "../../celebrate/_shared/ui";
 import { useScene, useLenis, revealAll, burstFrom, gsap } from "../../celebrate/_shared/motion";
 import { words, fmt, where, mapHref, media, dateParts, bizLine, agendaOf } from "../_shared/words";

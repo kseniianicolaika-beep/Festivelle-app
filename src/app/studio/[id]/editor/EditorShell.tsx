@@ -5,7 +5,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { EditContext, type EditCtx } from "@/components/designs/Editable";
 import { sectionLayout, type Doc, type SectionId } from "@/lib/templates";
 import type { Profile } from "@/lib/profile";
-import { CURATED_ACCENTS, FONT_PAIRS, type FontPairId } from "@/lib/editor-options";
+import { CURATED_ACCENTS } from "@/lib/editor-options";
+import { fontPairName } from "@/lib/fonts";
+import { FontPicker } from "@/components/FontPicker";
+import { customPair } from "@/templates/_kit/fonts";
+import { GROUP as PLAY } from "@/templates/play";
 import { pathLabel, sectionName } from "@/lib/ui-labels";
 import { useUiLang } from "@/components/UiLang";
 
@@ -246,13 +250,17 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
               <span className="shrink-0 px-1.5 italic text-muted">{t("Click any text to edit · click a photo to swap it", "Нажмите на любой текст, чтобы изменить его · на фото — чтобы заменить")}</span>
             )}
             <span className="mx-1 h-4 w-px shrink-0 bg-line" />
-            <select value={doc.design.fonts ?? ""} onChange={(e) => patchDoc({ fonts: e.target.value || null }, `${t("Changed fonts to", "Шрифты:")} ${e.target.value ? FONT_PAIRS[e.target.value as FontPairId].name : t("the template default", "как в шаблоне")}`)} className="shrink-0 rounded-full bg-white/70 px-2 py-1 outline-none" title={t("Font pairing", "Пара шрифтов")}>
-              <option value="">{t("Template fonts", "Шрифты шаблона")}</option>
-              {Object.entries(FONT_PAIRS).map(([k, f]) => <option key={k} value={k}>{f.name}</option>)}
-            </select>
-            <button onClick={() => patchDoc({ scale: Math.max(scale - 0.1, 0.7) }, t("Made the names smaller", "Имена стали меньше"))} className="shrink-0 rounded-full px-2 py-1" title={t("Smaller names", "Имена меньше")}>A−</button>
-            <button onClick={() => patchDoc({ scale: Math.min(scale + 0.1, 1.4) }, t("Made the names bigger", "Имена стали крупнее"))} className="shrink-0 rounded-full px-2 py-1 text-[14px]" title={t("Bigger names", "Имена крупнее")}>A+</button>
-            <button onClick={() => patchDoc({ align: doc.design.align === "left" ? "center" : "left" }, doc.design.align === "left" ? t("Aligned text centre", "Текст по центру") : t("Aligned text left", "Текст по левому краю"))} className="shrink-0 rounded-full px-2 py-1" title={t("Alignment", "Выравнивание")}>{doc.design.align === "left" ? t("≡ left", "≡ слева") : t("≡ centre", "≡ по центру")}</button>
+            <FontPicker value={doc.design.template ? customPair(doc.design) : doc.design.fonts} lang={lang} compact defaultLabel={doc.design.template ? t("Template fonts", "Шрифты шаблона") : t("Classic fonts", "Классические шрифты")} onChange={(f) => patchDoc({ fonts: f }, `${t("Changed fonts to", "Шрифты:")} ${f ? fontPairName(f, lang) : t("the template default", "как в шаблоне")}`)} className="bg-white/70 px-2.5 py-1" />
+            {/* Name size + alignment exist on paper pieces only. Bespoke cards honour the size (except the children's play collection), not the alignment. */}
+            {doc.kind !== "website" && !(doc.design.template && doc.design.template in PLAY) && (
+              <>
+                <button onClick={() => patchDoc({ scale: Math.max(scale - 0.1, 0.7) }, t("Made the names smaller", "Имена стали меньше"))} className="shrink-0 rounded-full px-2 py-1" title={t("Smaller names", "Имена меньше")}>A−</button>
+                <button onClick={() => patchDoc({ scale: Math.min(scale + 0.1, 1.4) }, t("Made the names bigger", "Имена стали крупнее"))} className="shrink-0 rounded-full px-2 py-1 text-[14px]" title={t("Bigger names", "Имена крупнее")}>A+</button>
+              </>
+            )}
+            {doc.kind !== "website" && !doc.design.template && (
+              <button onClick={() => patchDoc({ align: doc.design.align === "left" ? "center" : "left" }, doc.design.align === "left" ? t("Aligned text centre", "Текст по центру") : t("Aligned text left", "Текст по левому краю"))} className="shrink-0 rounded-full px-2 py-1" title={t("Alignment", "Выравнивание")}>{doc.design.align === "left" ? t("≡ left", "≡ слева") : t("≡ centre", "≡ по центру")}</button>
+            )}
             <span className="flex shrink-0 items-center gap-1 pl-1">
               {CURATED_ACCENTS.map((c) => (
                 <button key={c} onClick={() => patchDoc({ palette: { accent: c } }, t("Changed the accent colour", "Изменён акцентный цвет"))} className={`h-5 w-5 rounded-full ring-2 ring-offset-1 ring-offset-white ${accent === c ? "ring-wine" : "ring-transparent"}`} style={{ background: c }} aria-label={`${t("Accent", "Акцент")} ${c}`} />
@@ -264,7 +272,7 @@ export function EditorShell({ weddingId, doc, profile, luxury, enabled, selected
               ) : (
                 <span className="pl-1 text-[10.5px] text-muted" title={t("Any colour comes with the Luxury package", "Любой цвет — в пакете Luxury")}>{t("+ more with Luxury", "+ больше в Luxury")}</span>
               )}
-              {(accent || doc.design.fonts) && <button onClick={() => patchDoc({ palette: null, fonts: null }, t("Reset fonts and colours to the template", "Шрифты и цвета возвращены к шаблону"))} className="rounded-full px-2 py-1 text-muted">{t("Reset", "Сбросить")}</button>}
+              {(accent || (doc.design.template ? customPair(doc.design) : doc.design.fonts)) && <button onClick={() => patchDoc({ palette: null, fonts: null }, t("Reset fonts and colours to the template", "Шрифты и цвета возвращены к шаблону"))} className="rounded-full px-2 py-1 text-muted">{t("Reset", "Сбросить")}</button>}
             </span>
           </div>
           <AnimatePresence>

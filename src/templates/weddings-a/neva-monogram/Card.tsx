@@ -3,12 +3,12 @@ import type { CardProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts } from "@/lib/occasions";
 import { cardText, dateParts, fit, langOf, shapeOf, toRoman } from "../_shared/data";
-import { CardRoot, ff } from "../_shared/ui";
+import { accentAs, CardRoot, ff } from "../_shared/ui";
 import { BirchBranch, Crest, NevaScene } from "./art";
 import { FACES, FONTS, sc as smallcaps } from "./faces";
 import "./neva.css";
 
-const SILVER = "#8a97a5";
+const SILVER = "var(--wa-acc, #8a97a5)";
 
 export default function NevaCard({ kind, profile, theme, design, animate = true, className = "" }: CardProps) {
   const [a, b] = nameParts(profile);
@@ -21,7 +21,7 @@ export default function NevaCard({ kind, profile, theme, design, animate = true,
   const ia = a[0] ?? "", ib = b ? b[0] ?? "" : undefined;
   const caps = (size: number, color = SILVER) => ({ ...smallcaps, fontSize: `${size}cqw`, color });
   const root = (children: React.ReactNode, cls = "") => (
-    <CardRoot kind={kind} theme={theme} design={design} profile={profile} tplId="neva-monogram" faces={FACES} fonts={FONTS} animate={animate} className={`neva neva-ivory wa-paper text-[var(--t-ink)] ${cls} ${className}`}>
+    <CardRoot kind={kind} theme={theme} design={design} profile={profile} tplId="neva-monogram" faces={FACES} fonts={FONTS} animate={animate} style={accentAs(design, "--wa-acc")} className={`neva neva-ivory wa-paper text-[var(--t-ink)] ${cls} ${className}`}>
       <div className="pointer-events-none absolute inset-[3cqw] z-[2] border border-[#c3ccd5]" />
       <div className="pointer-events-none absolute inset-[4cqw] z-[2] border border-[#dfe4ea]" />
       {children}

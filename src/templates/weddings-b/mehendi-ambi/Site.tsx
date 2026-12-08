@@ -12,7 +12,7 @@ const disp: CSSProperties = { fontFamily: "var(--wd)" };
 const scr: CSSProperties = { fontFamily: "var(--ws)" };
 
 const Eyebrow = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <p className={`text-[11px] uppercase tracking-[0.34em] text-[#b4521d] ${className}`} style={{ fontFamily: "var(--wbody)" }}>{children}</p>
+  <p className={`text-[11px] uppercase tracking-[0.34em] text-[var(--t-accent)] ${className}`} style={{ fontFamily: "var(--wbody)" }}>{children}</p>
 );
 
 function Heading({ title, eyebrow }: { title: ReactNode; eyebrow?: ReactNode }) {
@@ -39,7 +39,7 @@ function Scallop({ children, className = "", inner = "" }: { children: ReactNode
   return (
     <div className={`${s.glow} relative ${className}`} style={{ borderRadius: 4 }}>
       <div className={`${s.scallop} relative bg-[#fdf6ea]`}>
-        <div aria-hidden className="pointer-events-none absolute inset-x-3 inset-y-[22px] rounded-[6px] border border-dashed border-[#b4521d]/45" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-3 inset-y-[22px] rounded-[6px] border border-dashed border-[var(--t-accent)]/45" />
         <div aria-hidden className="pointer-events-none absolute inset-x-5 inset-y-[28px] rounded-[4px] border border-[#7a3112]/15" />
         <div className={`relative ${inner}`}>{children}</div>
       </div>
@@ -145,7 +145,7 @@ export default function MehendiSite({ profile, design, heroUrl, calendarUrl, chi
           {!compact && <div data-cone className="pointer-events-none absolute left-0 top-0 z-10 w-[34px] opacity-0" style={{ translate: "-50% -100%", rotate: "-24deg", transformOrigin: "50% 100%" }}><Cone /></div>}
         </div>
         <div className={`relative text-center ${compact ? "" : "md:text-left"}`}>
-          <p data-hero-in className={`text-[#b4521d] ${lang === "hi" ? "text-[1.35rem]" : "text-[12px] uppercase tracking-[0.4em]"}`} style={lang === "hi" ? scr : { fontFamily: "var(--wbody)" }}>
+          <p data-hero-in className={`text-[var(--t-accent)] ${lang === "hi" ? "text-[1.35rem]" : "text-[12px] uppercase tracking-[0.4em]"}`} style={lang === "hi" ? scr : { fontFamily: "var(--wbody)" }}>
             {occ === "wedding" ? L.wedding : occasionLine(profile)}
           </p>
           <h1 className="mt-3">
@@ -153,9 +153,9 @@ export default function MehendiSite({ profile, design, heroUrl, calendarUrl, chi
             {b && (
               <>
                 <span data-hero-in className={`my-1 flex items-center gap-4 text-[#d9922a] ${compact ? "justify-center" : "justify-center md:justify-start"}`}>
-                  <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#b4521d]/60" />
+                  <span className="h-px w-12 bg-gradient-to-r from-transparent to-[var(--t-accent)]/60" />
                   <span className="text-[2.6rem] leading-none" style={scr}>&amp;</span>
-                  <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#b4521d]/60" />
+                  <span className="h-px w-12 bg-gradient-to-l from-transparent to-[var(--t-accent)]/60" />
                 </span>
                 <Name v={b} path="profile.partner2" />
               </>
@@ -208,7 +208,7 @@ export default function MehendiSite({ profile, design, heroUrl, calendarUrl, chi
             <Eyebrow>{L.story}</Eyebrow>
             <h2 className={`${s.stain} mt-2 inline-block text-[2.6rem] leading-[1.35] md:text-[3.2rem]`} style={disp}>{L.story}</h2>
             <E as="p" multiline path="profile.story" className="mt-6 block whitespace-pre-line text-[1.2rem] leading-[1.9] text-[#4a1f0c] md:text-[1.32rem]" style={{ fontFamily: "var(--wbody)", fontWeight: 300 }}>{profile.story}</E>
-            <p className="mt-6 text-[1.5rem] text-[#b4521d]" style={scr}>{L.forever}</p>
+            <p className="mt-6 text-[1.5rem] text-[var(--t-accent)]" style={scr}>{L.forever}</p>
           </div>
         </div>
       </section>
@@ -250,7 +250,7 @@ export default function MehendiSite({ profile, design, heroUrl, calendarUrl, chi
             return (
               <div key={i} data-rise className={`relative mb-12 pl-16 ${compact ? "" : `md:w-1/2 md:pl-0 ${right ? "md:ml-auto md:pl-16" : "md:pr-16 md:text-right"}`}`}>
                 <svg data-bud viewBox="0 0 40 40" aria-hidden className={`absolute top-1 h-10 w-10 left-2 ${compact ? "" : right ? "md:-left-5" : "md:left-auto md:-right-5"}`}><Marigold cx={20} cy={20} r={11} tone={i} /></svg>
-                <p className="text-[12px] tracking-[0.2em] text-[#b4521d]">{[dateParts(e.date, lang)?.full, e.time].filter(Boolean).join(" · ")}</p>
+                <p className="text-[12px] tracking-[0.2em] text-[var(--t-accent)]">{[dateParts(e.date, lang)?.full, e.time].filter(Boolean).join(" · ")}</p>
                 <h3 className="mt-1 text-[2rem] leading-[1.3] text-[#5a240c]" style={disp}>{e.name}</h3>
                 {e.venue && <p className="text-[#8a5a3c]">{e.venue}</p>}
               </div>
@@ -270,8 +270,8 @@ export default function MehendiSite({ profile, design, heroUrl, calendarUrl, chi
             {profile.venue && profile.city && <p className="mt-1 text-[1.1rem] text-[#8a5a3c]">{profile.city}</p>}
             <div className="mt-7"><HennaButton href={mapUrl(profile)} external>{L.directions}</HennaButton></div>
             {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
-              <div className="mx-auto mt-10 max-w-xl border-t border-dashed border-[#b4521d]/40 pt-7">
-                <p className="text-[1.35rem] text-[#b4521d]" style={scr}>{L.travel}</p>
+              <div className="mx-auto mt-10 max-w-xl border-t border-dashed border-[var(--t-accent)]/40 pt-7">
+                <p className="text-[1.35rem] text-[var(--t-accent)]" style={scr}>{L.travel}</p>
                 <p className="mt-2 leading-relaxed text-[#5a3a28]">{L.travelText}</p>
               </div>
             )}
@@ -326,7 +326,7 @@ export default function MehendiSite({ profile, design, heroUrl, calendarUrl, chi
           <div data-pipeon className="absolute inset-0"><Mandala /></div>
         </div>
         <p className={`${s.stain} mt-4 text-[2.4rem] leading-[1.4]`} style={disp}>{a}{b ? ` & ${b}` : ""}</p>
-        {profile.blessing && <E as="p" path="profile.blessing" className="mt-2 block text-[1.6rem] text-[#b4521d]" style={scr}>{profile.blessing}</E>}
+        {profile.blessing && <E as="p" path="profile.blessing" className="mt-2 block text-[1.6rem] text-[var(--t-accent)]" style={scr}>{profile.blessing}</E>}
         {dp && <p className="mt-3 text-[12px] tracking-[0.3em] text-[#8a5a3c]">{dp.full}</p>}
         <div className="mt-10 text-xs text-[#8a5a3c]">{credit}</div>
       </footer>

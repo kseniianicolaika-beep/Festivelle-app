@@ -4,7 +4,7 @@ import type { CardProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts } from "@/lib/occasions";
 import { cardText, dateParts, fit, langOf, shapeOf } from "../_shared/data";
-import { CardRoot, ff } from "../_shared/ui";
+import { accentAs, CardRoot, ff } from "../_shared/ui";
 import { Constellation, DecoCorner, Dhol, FairyLights, Fan, Moon, Shisha, StarDust } from "./art";
 import { FACES, FONTS, LINES } from "./faces";
 import "./sangeet.css";
@@ -55,7 +55,7 @@ export default function SangeetCard({ kind, profile, theme, design, animate = tr
     </>
   );
   const root = (children: React.ReactNode, extra = "") => (
-    <CardRoot kind={kind} theme={theme} design={design} profile={profile} tplId="starlit-sangeet" faces={FACES} fonts={FONTS} animate={animate} className={`sang-sky sang-card text-[var(--t-ink)] ${extra} ${className ?? ""}`}>
+    <CardRoot kind={kind} theme={theme} design={design} profile={profile} tplId="starlit-sangeet" faces={FACES} fonts={FONTS} animate={animate} style={accentAs(design, "--t-gold")} className={`sang-sky sang-card text-[var(--t-ink)] ${extra} ${className ?? ""}`}>
       <StarDust className="absolute inset-0 h-full w-full" count={shape === "tall" ? 110 : 70} still={still} h={shape === "tall" ? 1800 : shape === "wide" ? 700 : 1000} />
       {children}
     </CardRoot>

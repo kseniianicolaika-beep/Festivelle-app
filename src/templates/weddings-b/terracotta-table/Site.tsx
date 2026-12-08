@@ -72,7 +72,7 @@ export default function TerracottaSite({ profile, design, heroUrl, calendarUrl, 
         <Label className="text-[#6b3520]"><span data-hin className="inline-block">{occ === "wedding" ? L.wedding : L.invited}</span></Label>
         <h1 className={`${s.title} mt-5 flex flex-wrap items-baseline justify-center gap-x-[0.28em] font-extralight italic leading-[0.95] text-[#4a2214]`} style={{ ...disp, fontSize: compact ? "3.6rem" : "clamp(3.5rem, 9.5vw, 8.6rem)" }}>
           <E path="profile.partner1"><span data-n>{a}</span></E>
-          {b && <><span data-hin className="text-[0.6em] text-[#b8572f]">&amp;</span><E path="profile.partner2"><span data-n>{b}</span></E></>}
+          {b && <><span data-hin className="text-[0.6em] text-[var(--t-accent)]">&amp;</span><E path="profile.partner2"><span data-n>{b}</span></E></>}
         </h1>
         <p data-hin className="mt-4 text-[1.3rem] italic text-[#6b3520] md:text-[1.6rem]" style={disp}>{occ === "wedding" ? L.getting : occasionLine(profile)}</p>
       </div>

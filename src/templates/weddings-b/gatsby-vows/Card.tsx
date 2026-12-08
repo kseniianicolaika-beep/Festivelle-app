@@ -32,8 +32,8 @@ function Frame({ land }: { land: boolean }) {
 }
 
 const Eb = ({ children, size = 2.1, className = "", path }: { children: ReactNode; size?: number; className?: string; path?: string }) =>
-  path ? <E as="p" path={path} className={`block uppercase text-[#d6b36a] ${className}`} style={{ fontSize: cq(size), letterSpacing: "0.46em" }}>{children}</E>
-    : <p className={`uppercase text-[#d6b36a] ${className}`} style={{ fontSize: cq(size), letterSpacing: "0.46em" }}>{children}</p>;
+  path ? <E as="p" path={path} className={`block uppercase text-[var(--t-accent)] ${className}`} style={{ fontSize: cq(size), letterSpacing: "0.46em" }}>{children}</E>
+    : <p className={`uppercase text-[var(--t-accent)] ${className}`} style={{ fontSize: cq(size), letterSpacing: "0.46em" }}>{children}</p>;
 
 export default function GatsbyCard({ kind, profile, design, photoUrl, animate = true, className = "" }: CardProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -68,12 +68,12 @@ export default function GatsbyCard({ kind, profile, design, photoUrl, animate = 
   };
   const dateLine = (size = 4.2) => dp && (
     <p data-in className="uppercase text-[#f1e3bf]" style={{ ...disp, fontSize: cq(size), letterSpacing: "0.28em" }}>
-      {dp.dd}<span className="text-[#d6b36a]" style={{ margin: `0 ${cq(size * 0.35)}` }}>◆</span>{dp.monthShort}<span className="text-[#d6b36a]" style={{ margin: `0 ${cq(size * 0.35)}` }}>◆</span>{dp.year}
+      {dp.dd}<span className="text-[var(--t-accent)]" style={{ margin: `0 ${cq(size * 0.35)}` }}>◆</span>{dp.monthShort}<span className="text-[var(--t-accent)]" style={{ margin: `0 ${cq(size * 0.35)}` }}>◆</span>{dp.year}
     </p>
   );
   const place = (size = 2.1) => (c.where || c.time) && (
     <p data-in className="uppercase text-[#a89a7c]" style={{ fontSize: cq(size), letterSpacing: "0.34em", lineHeight: 1.7 }}>
-      {c.time && <>{c.time}<span className="mx-[1.2cqw] text-[#d6b36a]">·</span></>}
+      {c.time && <>{c.time}<span className="mx-[1.2cqw] text-[var(--t-accent)]">·</span></>}
       {c.venue && kind !== "save" ? <E path="profile.venue">{c.where}</E> : c.where}
       {c.venue && c.city && kind !== "save" && kind !== "event" ? ` · ${c.city}` : ""}
     </p>
@@ -96,7 +96,7 @@ export default function GatsbyCard({ kind, profile, design, photoUrl, animate = 
             <div data-in className="flex items-center" style={{ ...disp, gap: cq(2) }}>
               {[dp.dd, dp.mm, dp.year.slice(2)].map((n, i) => (
                 <span key={i} className="flex items-center" style={{ gap: cq(2) }}>
-                  {i > 0 && <span className="text-[#d6b36a]" style={{ fontSize: cq(4) }}>◆</span>}
+                  {i > 0 && <span className="text-[var(--t-accent)]" style={{ fontSize: cq(4) }}>◆</span>}
                   <span className={s.foil} style={{ fontSize: cq(17), lineHeight: 1 }}>{n}</span>
                 </span>
               ))}
@@ -177,10 +177,10 @@ export default function GatsbyCard({ kind, profile, design, photoUrl, animate = 
           <ol className="flex w-full flex-col items-center" style={gap(kind === "menu" ? 5 : 2.6)}>
             {c.items.map((it, i) => (
               <li data-in key={i} className="flex flex-col items-center">
-                {kind === "program" && <span className="text-[#d6b36a]" style={{ ...disp, fontSize: cq(2.6), letterSpacing: "0.3em" }}>{toRoman(i + 1)}</span>}
+                {kind === "program" && <span className="text-[var(--t-accent)]" style={{ ...disp, fontSize: cq(2.6), letterSpacing: "0.3em" }}>{toRoman(i + 1)}</span>}
                 <E as="span" path={`items.${i}.title`} className="block uppercase text-[#f1e3bf]" style={{ ...disp, fontSize: cq(kind === "menu" ? 4.6 : 3.5), letterSpacing: "0.2em" }}>{it.title}</E>
                 {it.detail && <E as="span" path={`items.${i}.detail`} className="mt-[0.6cqw] block max-w-[70cqw] font-light leading-snug text-[#b8ab8e]" style={{ fontSize: cq(kind === "menu" ? 3.4 : 2.5) }}>{it.detail}</E>}
-                {kind === "menu" && i < c.items.length - 1 && <span className="mt-[3cqw] text-[#d6b36a]" style={{ fontSize: cq(2.4) }}>◆</span>}
+                {kind === "menu" && i < c.items.length - 1 && <span className="mt-[3cqw] text-[var(--t-accent)]" style={{ fontSize: cq(2.4) }}>◆</span>}
               </li>
             ))}
           </ol>
@@ -193,7 +193,7 @@ export default function GatsbyCard({ kind, profile, design, photoUrl, animate = 
         <div className="relative flex h-full flex-col items-center justify-center text-center">
           <div data-in aria-hidden className="absolute left-1/2 top-1/2 w-[96cqw] -translate-x-1/2 -translate-y-[62%] opacity-40"><Fan rays={44} /></div>
           <div aria-hidden className="absolute left-1/2 top-1/2 h-[46cqw] w-[46cqw] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(circle, #0d0b0a 55%, transparent 72%)" }} />
-          <E as="p" path="texts.headline" className="relative block uppercase text-[#d6b36a]" style={{ fontSize: cq(3), letterSpacing: "0.6em", paddingLeft: "0.6em" }}>{c.headline}</E>
+          <E as="p" path="texts.headline" className="relative block uppercase text-[var(--t-accent)]" style={{ fontSize: cq(3), letterSpacing: "0.6em", paddingLeft: "0.6em" }}>{c.headline}</E>
           <p data-in className={`${s.foil} relative leading-none`} style={{ ...disp, fontSize: cq(26), marginTop: cq(1) }}>{c.number}</p>
           <div data-in className="relative mt-[2cqw]" style={{ width: cq(36) }}><Chevrons /></div>
           <p data-in className="relative mt-[2cqw] text-[#e9cf98]" style={{ ...scr, fontSize: cq(4.6) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
@@ -204,7 +204,7 @@ export default function GatsbyCard({ kind, profile, design, photoUrl, animate = 
       body = (
         <div className="flex h-full flex-col items-center justify-center text-center" style={gap(3)}>
           {fan(46)}
-          <E as="p" path="texts.body" className="block uppercase text-[#d6b36a]" style={{ fontSize: cq(2.5), letterSpacing: "0.4em", lineHeight: 1.8, maxWidth: cq(70) }}>{c.body}</E>
+          <E as="p" path="texts.body" className="block uppercase text-[var(--t-accent)]" style={{ fontSize: cq(2.5), letterSpacing: "0.4em", lineHeight: 1.8, maxWidth: cq(70) }}>{c.body}</E>
           <E as="p" path="texts.hashtag" className={`${s.foil} block break-all leading-tight`} style={{ ...disp, fontSize: cq(fit(c.hashtag, 9, 76, 0.66)), letterSpacing: "0.04em" }}>{c.hashtag}</E>
           {chev(50)}
           <p data-in className="text-[#e9cf98]" style={{ ...scr, fontSize: cq(5.4) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>

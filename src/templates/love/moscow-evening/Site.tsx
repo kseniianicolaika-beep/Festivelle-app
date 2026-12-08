@@ -95,7 +95,7 @@ export default function Site({ profile: p, theme, design, heroUrl, calendarUrl, 
                       <figcaption className="h ink absolute inset-x-0 bottom-2 text-center text-xl">{p.city ?? ""}</figcaption>
                       {["-left-2 -top-2", "-right-2 -top-2 rotate-90", "-bottom-2 -right-2 rotate-180", "-bottom-2 -left-2 -rotate-90"].map((c) => <span key={c} className={`absolute h-6 w-6 ${c}`} style={{ background: "linear-gradient(135deg,#c9b99b 50%,transparent 50%)" }} />)}
                     </figure>
-                    <div data-rv><E as="p" multiline path="profile.story" className="it block whitespace-pre-line text-[22px] leading-[1.7] first-letter:float-left first-letter:mr-2 first-letter:font-[family-name:var(--me-display)] first-letter:text-[3.6em] first-letter:not-italic first-letter:leading-[.85] first-letter:text-[var(--t-accent)] md:text-[24px]">{p.story}</E></div>
+                    <div data-rv><E as="p" multiline path="profile.story" className="it block whitespace-pre-line text-[22px] leading-[1.7] first-letter:float-left first-letter:mr-2 first-letter:font-[family-name:var(--d)] first-letter:text-[3.6em] first-letter:not-italic first-letter:leading-[.85] first-letter:text-[var(--t-accent)] md:text-[24px]">{p.story}</E></div>
                   </div>
                 </section>
               ),

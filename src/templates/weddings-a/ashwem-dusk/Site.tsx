@@ -10,7 +10,7 @@ import { CoastMap, Scene, SunMark } from "./art";
 import { FACES, FONTS } from "./faces";
 import "./ashwem.css";
 
-const serif = { fontFamily: "var(--font-cormorant), var(--font-deva), Georgia, serif" };
+const serif = { fontFamily: "var(--f-body, var(--font-cormorant)), var(--font-deva), Georgia, serif" };
 
 // The page itself is the sunset: each section is a little later in the evening than the one before.
 const TONES = ["var(--t-bg)", "#f8e6d6", "#f1cdbd", "#d99a92", "#8b4d68", "#3a2648", "#1b1630"];

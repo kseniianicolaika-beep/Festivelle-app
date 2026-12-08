@@ -5,7 +5,7 @@ import type { SectionId } from "@/lib/templates";
 import { E } from "@/components/designs/Editable";
 import { eventWhen, siteData } from "../_shared/data";
 import { revealOnScroll, useDaysLeft, useLenis, useScene } from "../_shared/motion";
-import { ff, Photo, rootVars, Sec } from "../_shared/ui";
+import { accentAs, ff, Photo, rootVars, Sec } from "../_shared/ui";
 import { FACES, FONTS, LINES } from "./faces";
 import { Constellation, DecoCorner, Dhol, FairyLights, Fan, GlStars, Moon, Shisha, StarDust } from "./art";
 import "./sangeet.css";
@@ -227,7 +227,7 @@ export default function SangeetSite({ profile, theme, design, heroUrl, calendarU
   const nameLen = Math.max(a.length, b.length);
   const heroSize = `clamp(2rem, ${(15 * Math.min(1, 7.5 / Math.max(nameLen, 1))).toFixed(2)}cqw, 9.5rem)`;
   return (
-    <div ref={ref} lang={profile.language ?? "en"} style={{ ...rootVars(theme, design, "starlit-sangeet", FACES), ...ff.body }} className={`sang relative overflow-hidden bg-[var(--t-bg)] text-[var(--t-ink)] @container ${FONTS} ${ready ? "" : "wa-pre"}`}>
+    <div ref={ref} lang={profile.language ?? "en"} style={{ ...rootVars(theme, design, "starlit-sangeet", FACES), ...accentAs(design, "--t-gold"), ...ff.body }} className={`sang relative overflow-hidden bg-[var(--t-bg)] text-[var(--t-ink)] @container ${FONTS} ${ready ? "" : "wa-pre"}`}>
       <header data-hero className={`relative isolate overflow-hidden ${compact ? "h-[660px]" : "h-[100svh] min-h-[640px]"}`}>
         <div data-first-star className="absolute left-1/2 top-[44%] z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fff8e6] shadow-[0_0_30px_10px_rgba(255,236,190,.8)] opacity-0" />
         <div data-iris data-in className="sang-sky absolute inset-0">

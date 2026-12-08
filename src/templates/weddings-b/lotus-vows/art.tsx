@@ -127,11 +127,11 @@ export function Rushnyk({ className, style, h = 22 }: SvgP & { h?: number }) {
           ))}
         </pattern>
       </defs>
-      <line x1="0" x2="100%" y1="1" y2="1" stroke="#b8546f" strokeWidth="0.8" />
+      <line x1="0" x2="100%" y1="1" y2="1" stroke="var(--t-accent)" strokeWidth="0.8" />
       <line x1="0" x2="100%" y1="3" y2="3" stroke="#c9a265" strokeWidth="0.6" strokeDasharray="1.5 1.5" />
       <rect x="0" y="5" width="100%" height="13" fill={`url(#${g})`} />
       <line x1="0" x2="100%" y1="20" y2="20" stroke="#c9a265" strokeWidth="0.6" strokeDasharray="1.5 1.5" />
-      <line x1="0" x2="100%" y1="22" y2="22" stroke="#b8546f" strokeWidth="0.8" />
+      <line x1="0" x2="100%" y1="22" y2="22" stroke="var(--t-accent)" strokeWidth="0.8" />
     </svg>
   );
 }

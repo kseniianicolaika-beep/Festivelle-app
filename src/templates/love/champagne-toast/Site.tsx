@@ -136,7 +136,7 @@ export default function Site({ profile: p, theme, design, heroUrl, calendarUrl, 
                     </div>
                   </div>
                   <div data-rv>
-                    <E as="p" multiline path="profile.story" className="i block whitespace-pre-line text-[clamp(24px,2.6vw,34px)] leading-[1.45] first-letter:float-left first-letter:mr-3 first-letter:font-[family-name:var(--ct-display)] first-letter:text-[3.4em] first-letter:not-italic first-letter:leading-[.8] first-letter:text-[var(--t-gold)]">{p.story}</E>
+                    <E as="p" multiline path="profile.story" className="i block whitespace-pre-line text-[clamp(24px,2.6vw,34px)] leading-[1.45] first-letter:float-left first-letter:mr-3 first-letter:font-[family-name:var(--d)] first-letter:text-[3.4em] first-letter:not-italic first-letter:leading-[.8] first-letter:text-[var(--t-gold)]">{p.story}</E>
                   </div>
                 </div>
               </section>

@@ -2,8 +2,8 @@
 import { forwardRef, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Theme } from "@/lib/themes";
 import { designVars } from "@/lib/themes";
-import { FONT_PAIRS, isFontPair } from "@/lib/fonts";
-import { templateById } from "@/lib/catalog";
+import { FONT_PAIRS } from "@/lib/fonts";
+import { customPair } from "@/templates/_kit/fonts";
 import type { Design, Kind } from "@/lib/templates";
 import type { Profile } from "@/lib/profile";
 import { ratioOf } from "./data";
@@ -15,12 +15,19 @@ export type Faces = { display: string; script: string; body: string };
 /** Theme/palette vars + this template's typography. A couple's font pairing wins only if they changed it. */
 export function rootVars(theme: Theme, design: Design | undefined, tplId: string, mine: Faces): CSSProperties {
   const v = designVars(theme, { palette: design?.palette }) as Record<string, string>;
-  const own = templateById(tplId)?.fonts;
-  const f = design?.fonts && design.fonts !== own && isFontPair(design.fonts) && design.fonts !== "classic" ? FONT_PAIRS[design.fonts] : null;
+  // Same rule as <TemplateFonts> (src/templates/_kit/fonts.tsx): a pairing applies only if it differs from the catalog default.
+  const pair = customPair(design ? { ...design, template: design.template ?? tplId } : undefined);
+  const f = pair ? FONT_PAIRS[pair] : null;
   v["--wa-display"] = f ? f.display : mine.display;
   v["--wa-script"] = f ? f.script : mine.script;
   v["--wa-body"] = f ? f.body : mine.body;
   return v as CSSProperties;
+}
+/** For templates whose signature colour isn't --t-accent (gold-led or silver suites): route design.palette.accent
+ *  into the variable that colour is read from. Empty when no accent was picked, so the default look is unchanged. */
+export function accentAs(design: Design | undefined, cssVar: string): CSSProperties {
+  const a = design?.palette?.accent;
+  return (a && /^#[0-9a-f]{3,8}$/i.test(a) ? { [cssVar]: a } : {}) as CSSProperties;
 }
 export const ff = { display: { fontFamily: "var(--wa-display)" }, script: { fontFamily: "var(--wa-script)" }, body: { fontFamily: "var(--wa-body)" } } as const;
 

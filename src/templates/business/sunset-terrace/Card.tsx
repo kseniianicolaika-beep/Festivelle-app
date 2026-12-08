@@ -3,7 +3,7 @@ import type { CardProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { SunSea, Palm, Balustrade, ST_CSS } from "./art";
 import { ST_VARS } from "./Site";
-import { FONT_VARS, F } from "../../celebrate/_shared/fonts";
+import { FONT_VARS, F } from "../../business/_shared/fonts";
 import { CardFrame, Grain, tplVars } from "../../celebrate/_shared/ui";
 import { bizText, shapeOf, fit } from "../_shared/words";
 

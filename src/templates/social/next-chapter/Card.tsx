@@ -22,7 +22,7 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
       <style href="soc-nc" precedence="default">{NC_CSS}</style>
       <Grain opacity={0.08} freq={0.75} />
       {shape !== "wide" && <><Pressed className="pointer-events-none absolute left-[4cqw] top-[3cqw] w-[9cqw] -rotate-12" /><Pressed hue="#d9b7d9" className="pointer-events-none absolute bottom-[3cqw] right-[4cqw] w-[8cqw] rotate-[160deg]" /></>}
-      <div className="pointer-events-none absolute inset-[3cqw] border border-[#5e1a26]/20" />
+      <div className="pointer-events-none absolute inset-[3cqw] border border-[var(--t-accent)]/20" />
       <CardBody kind={kind} c={c} design={design} art={art} rule={rule} />
     </CardFrame>
   );

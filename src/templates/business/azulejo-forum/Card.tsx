@@ -3,7 +3,7 @@ import type { CardProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { Tile, Border, AZ_CSS } from "./art";
 import { AZ_VARS } from "./Site";
-import { FONT_VARS, F } from "../../celebrate/_shared/fonts";
+import { FONT_VARS, F } from "../../business/_shared/fonts";
 import { CardFrame, tplVars } from "../../celebrate/_shared/ui";
 import { bizText, shapeOf, fit } from "../_shared/words";
 
@@ -48,7 +48,7 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
         <div className="grid grid-cols-2 content-center">{Array.from({ length: 6 }, (_, i) => <Tile key={i} variant={i} className="aspect-square w-full" />)}</div>
         <div className="flex flex-col items-center justify-center gap-[1.6cqw] px-[6cqw] text-center">
           <E as="p" path="texts.headline" className="block leading-none text-[var(--t-accent)]" style={{ ...prata, fontSize: `${fit(c.headline, 8, 9) * sc}cqw` }}>{c.headline}</E>
-          {c.body && <E as="p" multiline path="texts.body" className="block italic" style={{ fontFamily: F.corm, fontSize: "3cqw", lineHeight: 1.4 }}>{c.body}</E>}
+          {c.body && <E as="p" multiline path="texts.body" className="block italic" style={{ fontFamily: F.cormB, fontSize: "3cqw", lineHeight: 1.4 }}>{c.body}</E>}
           <Border className="h-[1.6cqw] w-[24cqw]" />
           <p className="uppercase text-[var(--t-muted)]" style={caps}>{c.name}</p>
         </div>
@@ -78,7 +78,7 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
           )}
         </div>
         {c.lead && <E as="p" multiline path="profile.inviteLine" className="block max-w-[70cqw] italic" style={{ fontFamily: F.corm, fontSize: tall ? "4cqw" : "3.4cqw", lineHeight: 1.4 }}>{c.lead}</E>}
-        {kind === "greeting" && c.body && <E as="p" multiline path="profile.story" className="block max-w-[70cqw] italic" style={{ fontFamily: F.corm, fontSize: "3.3cqw", lineHeight: 1.45 }}>{c.body}</E>}
+        {kind === "greeting" && c.body && <E as="p" multiline path="profile.story" className="block max-w-[70cqw] italic" style={{ fontFamily: F.cormB, fontSize: "3.3cqw", lineHeight: 1.45 }}>{c.body}</E>}
         {(c.date || c.where) && (
           <div className="flex flex-col items-center gap-[0.8cqw]">
             {c.date && <p className="uppercase" style={{ ...caps, fontSize: wide ? "2cqw" : "2.8cqw", letterSpacing: "0.25em" }}>{c.date}{c.time ? ` · ${c.time}` : ""}</p>}

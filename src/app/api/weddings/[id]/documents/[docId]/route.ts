@@ -17,6 +17,9 @@ export async function PATCH(req: Request, { params }: P) {
   const b = await req.json();
   const design = cleanDesign(b, doc.kind) ?? {};
   // Visual-editor fields: font pairing + colours (curated unless Luxury).
+  // theme: null = follow the suite (wedding) theme again. cleanDesign() drops nulls, so it is handled here —
+  // without it the studio's suite colours could never clear a piece-level theme and looked like a no-op.
+  if (b.theme === null) (design as Record<string, unknown>).theme = null;
   if (isFontPair(b.fonts)) design.fonts = b.fonts;
   if (b.fonts === null) (design as Record<string, unknown>).fonts = null;
   if (b.palette === null) (design as Record<string, unknown>).palette = null;

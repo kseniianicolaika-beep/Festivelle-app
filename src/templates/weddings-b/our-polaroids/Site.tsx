@@ -19,7 +19,7 @@ const Label = ({ children, className = "", style }: { children: ReactNode; class
 function SectionTitle({ children, note }: { children: ReactNode; note?: string }) {
   return (
     <div data-rise className="mb-12 text-center">
-      {note && <p className="mb-1 text-[1.35rem] text-[#d2462e]" style={hand}>{note}</p>}
+      {note && <p className="mb-1 text-[1.35rem] text-[var(--t-accent)]" style={hand}>{note}</p>}
       <h2 data-write className="inline-block text-[3.2rem] font-bold leading-none text-[#2b2724] md:text-[4.4rem]" style={hand}>{children}</h2>
       <div data-drawon className="mx-auto -mt-1 w-48 md:w-64"><Underline className="h-4 w-full" /></div>
     </div>
@@ -80,12 +80,12 @@ export default function PolaroidSite({ profile, design, heroUrl, calendarUrl, ch
             <E as="span" path="profile.partner1" className="block" style={{ fontSize: nameFs }}><span data-hero-name className="inline-block pr-3">{a}</span></E>
             {b && (
               <span className="block" style={{ fontSize: nameFs }}>
-                <span data-hero-name className="inline-block pr-3"><span className="text-[#d2462e]">&amp;</span> <E path="profile.partner2">{b}</E></span>
+                <span data-hero-name className="inline-block pr-3"><span className="text-[var(--t-accent)]">&amp;</span> <E path="profile.partner2">{b}</E></span>
               </span>
             )}
           </h1>
           <div className={`mx-auto mt-1 w-[78%] ${compact ? "" : "md:mx-0"}`}><Underline className="h-5 w-full" /></div>
-          <p data-hero-in className="mt-4 text-[2rem] leading-tight text-[#d2462e] md:text-[2.6rem]" style={hand}>{occasionLine(profile)}!</p>
+          <p data-hero-in className="mt-4 text-[2rem] leading-tight text-[var(--t-accent)] md:text-[2.6rem]" style={hand}>{occasionLine(profile)}!</p>
           <div data-hero-in className={`mt-7 flex flex-wrap items-center justify-center gap-3 ${compact ? "" : "md:justify-start"}`}>
             {dp && <Label style={{ transform: "rotate(1.5deg)" }}>{dp.dd}.{dp.mm}.{dp.year}</Label>}
             {where && occ !== "greeting" && <Label style={{ transform: "rotate(-1deg)" }}><E path={profile.venue ? "profile.venue" : "profile.city"}>{where}</E>{profile.venue && profile.city ? `, ${profile.city}` : ""}</Label>}
@@ -123,7 +123,7 @@ export default function PolaroidSite({ profile, design, heroUrl, calendarUrl, ch
       <section className="relative px-6 py-20 md:py-28">
         <div data-rise className={`${s.ruled} relative mx-auto max-w-2xl rotate-[-1.2deg] px-8 pb-12 pt-14 text-[#2b2724] shadow-[0_18px_40px_-22px_rgba(60,40,20,.55)] md:px-14`} style={{ "--rule": "3.4rem", "--pt": "3.5rem" } as CSSProperties}>
           <span className={s.pin} style={{ left: "50%", top: 14, marginLeft: -7 }} />
-          <p className="text-[1.4rem] text-[#d2462e]" style={{ ...hand, lineHeight: "var(--rule)" }}>{L.invited}…</p>
+          <p className="text-[1.4rem] text-[var(--t-accent)]" style={{ ...hand, lineHeight: "var(--rule)" }}>{L.invited}…</p>
           <E as="p" multiline path="profile.inviteLine" className="block text-[2rem] md:text-[2.4rem]" style={{ ...hand, lineHeight: "var(--rule)" }}>{profile.inviteLine || occasionInvite(profile)}</E>
           <div data-drawon className="absolute -bottom-6 right-6 w-16 rotate-12"><Heart className="w-full" /></div>
         </div>
@@ -137,7 +137,7 @@ export default function PolaroidSite({ profile, design, heroUrl, calendarUrl, ch
             <Tape i={3} className="!left-[-4%] !top-[-3%] rotate-[-30deg]" />
             <p className="text-[1.6rem] text-[#2f4f8f]" style={{ ...hand, lineHeight: "var(--rule)" }}>{lang === "ru" ? "Дорогой дневник," : lang === "hi" ? "प्रिय डायरी," : "Dear diary,"}</p>
             <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.7rem] text-[#2b2724] md:text-[1.85rem]" style={{ ...hand, lineHeight: "var(--rule)" }}>{profile.story}</E>
-            <p className="text-right text-[1.6rem] text-[#d2462e]" style={{ ...hand, lineHeight: "var(--rule)" }}>— {a}{b ? ` & ${b}` : ""} ♥</p>
+            <p className="text-right text-[1.6rem] text-[var(--t-accent)]" style={{ ...hand, lineHeight: "var(--rule)" }}>— {a}{b ? ` & ${b}` : ""} ♥</p>
           </div>
           <div className="relative mx-auto w-[min(78vw,300px)] pt-6">
             <Polaroid tape={1} className="rotate-[-5deg]" captionClass="text-[1.7rem]" caption={L.with}>
@@ -168,8 +168,8 @@ export default function PolaroidSite({ profile, design, heroUrl, calendarUrl, ch
             <div data-rise className={`relative text-center ${compact ? "" : "md:text-left"}`}>
               <Label className="mb-5" style={{ transform: "rotate(-2deg)" }}>{L.where}</Label>
               <E as="p" path={profile.venue ? "profile.venue" : "profile.city"} className="block text-[3rem] font-bold leading-[0.95] text-[#2b2724] md:text-[3.8rem]" style={hand}>{where}</E>
-              {profile.venue && profile.city && <p className="mt-2 text-[1.8rem] text-[#d2462e]" style={hand}>{profile.city}</p>}
-              <a href={mapUrl(profile)} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-[1.5rem] text-[#2f4f8f] underline decoration-wavy decoration-[#d2462e]/60 underline-offset-[6px]" style={hand}>{L.directions} →</a>
+              {profile.venue && profile.city && <p className="mt-2 text-[1.8rem] text-[var(--t-accent)]" style={hand}>{profile.city}</p>}
+              <a href={mapUrl(profile)} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-[1.5rem] text-[#2f4f8f] underline decoration-wavy decoration-[var(--t-accent)]/60 underline-offset-[6px]" style={hand}>{L.directions} →</a>
             </div>
           )}
         </div>
@@ -196,7 +196,7 @@ export default function PolaroidSite({ profile, design, heroUrl, calendarUrl, ch
         <div data-rise className="mx-auto max-w-4xl rotate-[0.8deg]">
           <div className="relative grid overflow-hidden bg-[#fffdf8] shadow-[0_24px_50px_-26px_rgba(60,40,20,.6)] md:grid-cols-[1.1fr_1fr]" style={{ border: "10px solid #fffdf8", outline: "1px solid rgba(43,39,36,.12)" }}>
             <div className="relative border-b border-dashed border-[#2b2724]/20 p-6 md:border-b-0 md:border-r md:p-8" data-drawon>
-              <p className="text-[2.4rem] leading-none text-[#d2462e]" style={hand}>{lang === "ru" ? "Привет из" : lang === "hi" ? "प्यार भरा नमस्ते —" : "Greetings from"}</p>
+              <p className="text-[2.4rem] leading-none text-[var(--t-accent)]" style={hand}>{lang === "ru" ? "Привет из" : lang === "hi" ? "प्यार भरा नमस्ते —" : "Greetings from"}</p>
               <p className="mt-1 text-[3rem] font-bold leading-none text-[#2b2724]" style={hand}>{profile.city || where}</p>
               <Casa className="mt-6 w-full" />
             </div>
@@ -207,7 +207,7 @@ export default function PolaroidSite({ profile, design, heroUrl, calendarUrl, ch
                 <Label className="mb-3" style={{ transform: "rotate(-1.5deg)" }}>{L.venue}</Label>
                 <E as="p" path={profile.venue ? "profile.venue" : "profile.city"} className="block border-b border-[#2f4f8f]/25 pb-1 text-[2rem] leading-tight text-[#2b2724]">{where}</E>
                 {profile.city && <p className="border-b border-[#2f4f8f]/25 pb-1 text-[2rem] leading-tight text-[#2b2724]">{profile.city}</p>}
-                <a href={mapUrl(profile)} target="_blank" rel="noreferrer" className="inline-block pt-3 text-[1.6rem] text-[#2f4f8f] underline decoration-wavy decoration-[#d2462e]/60 underline-offset-[6px]">{L.directions} →</a>
+                <a href={mapUrl(profile)} target="_blank" rel="noreferrer" className="inline-block pt-3 text-[1.6rem] text-[#2f4f8f] underline decoration-wavy decoration-[var(--t-accent)]/60 underline-offset-[6px]">{L.directions} →</a>
               </div>
             </div>
           </div>
@@ -263,7 +263,7 @@ export default function PolaroidSite({ profile, design, heroUrl, calendarUrl, ch
         <footer className="relative px-6 pb-14 pt-16 text-center">
           <div data-drawon className="mx-auto w-20"><Heart className="w-full" /></div>
           <p className="mt-3 text-[2.4rem] leading-none text-[#2b2724]" style={hand}>xoxo,</p>
-          <p className="mt-1 text-[3rem] font-bold leading-none text-[#d2462e]" style={hand}>{a}{b ? ` & ${b}` : ""}</p>
+          <p className="mt-1 text-[3rem] font-bold leading-none text-[var(--t-accent)]" style={hand}>{a}{b ? ` & ${b}` : ""}</p>
           {profile.blessing && <E as="p" path="profile.blessing" className="mx-auto mt-5 block max-w-md text-[1.6rem] text-[#2b2724]/80" style={hand}>{profile.blessing}</E>}
           <div className="mt-10 text-xs text-[#7b6f63]">{credit}</div>
         </footer>

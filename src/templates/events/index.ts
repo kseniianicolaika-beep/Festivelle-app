@@ -1,4 +1,5 @@
 import type { BespokeGroup } from "../types";
+import { withAccent } from "../business/_shared/accent";
 import PBSite from "./petal-brunch/Site";
 import PBCard from "./petal-brunch/Card";
 import MMSite from "./mehndi-mimosa/Site";
@@ -18,7 +19,7 @@ import KKCard from "./kupol-krestiny/Card";
 
 // Bespoke template modules for this group (bridal shower, rehearsal dinner, gender reveal, baptism).
 // Key = catalog id (src/lib/catalog-events.ts). Shared skeleton: ./_shared/kit.tsx.
-export const GROUP: BespokeGroup = {
+export const GROUP: BespokeGroup = withAccent({
   "petal-brunch": { site: PBSite, card: PBCard, music: "strings-waltz", opening: "Silk ribbon swings loose, petals fall" },
   "mehndi-mimosa": { site: MMSite, card: MMCard, music: "sitar-dawn", opening: "Marigold toran drops; henna inks itself across the palm" },
   "fontainhas-eve": { site: FESite, card: FECard, music: "piano-romance", opening: "Dusk falls; tapers light pair by pair down the table" },
@@ -27,4 +28,4 @@ export const GROUP: BespokeGroup = {
   "sealed-secret": { site: SSSite, card: SSCard, music: "music-box", opening: "Envelope drifts in; the secret peeks out; wax seal presses down" },
   "chapel-doves": { site: CDSite, card: CDCard, music: "strings-waltz", opening: "Chapel doors open on golden light; doves rise" },
   "kupol-krestiny": { site: KKSite, card: KKCard, music: "folk-balalaika", opening: "Light sweeps the gilded domes; the bells swing" },
-};
+});

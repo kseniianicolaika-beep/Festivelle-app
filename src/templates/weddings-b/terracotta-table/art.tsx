@@ -175,7 +175,7 @@ export function Villa({ className, style }: { className?: string; style?: CSSPro
   return (
     <svg viewBox="0 0 520 330" className={`block h-auto w-full ${className ?? ""}`} style={style} aria-hidden fill="none">
       <path d="M40 140H480V300H40Z" fill="#d98b5f" fillOpacity="0.45" />
-      <path d="M20 142L260 52L500 142Z" fill="#b8572f" fillOpacity="0.55" />
+      <path d="M20 142L260 52L500 142Z" fill="var(--t-accent)" fillOpacity="0.55" />
       <g stroke={ink} strokeWidth="1.1" strokeLinejoin="round" strokeLinecap="round">
         <path data-draw d="M14 146L260 50L506 146" strokeWidth="1.6" />
         {Array.from({ length: 6 }, (_, i) => <path key={i} data-draw d={`M${r1(44 + i * 30)} ${r1(134 - i * 11.6)}H${r1(476 - i * 30)}`} strokeWidth="0.6" />)}
@@ -204,7 +204,7 @@ export function Candle({ className, style }: { className?: string; style?: CSSPr
     <svg viewBox="0 0 40 70" className={`block h-auto w-full ${className ?? ""}`} style={style} aria-hidden fill="none">
       <defs><radialGradient id={g}><stop offset="0" stopColor="#ffd48a" stopOpacity="0.7" /><stop offset="1" stopColor="#ffd48a" stopOpacity="0" /></radialGradient></defs>
       <circle cx="20" cy="26" r="18" fill={`url(#${g})`} />
-      <path d="M8 66H32M12 66C6 50 6 30 12 14H28C34 30 34 50 28 66" stroke="#b8572f" strokeWidth="1" />
+      <path d="M8 66H32M12 66C6 50 6 30 12 14H28C34 30 34 50 28 66" stroke="var(--t-accent)" strokeWidth="1" />
       <rect x="16" y="36" width="8" height="28" fill="#fbf1e2" stroke="#d9b591" strokeWidth="0.6" />
       <path data-flame d="M20 22q5 7 0 12q-5-5 0-12z" fill="#ffbf55" />
     </svg>

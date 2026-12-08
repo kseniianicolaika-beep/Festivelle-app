@@ -8,6 +8,7 @@ import Lenis from "lenis";
 import type { Profile } from "@/lib/profile";
 import { formatDate } from "@/lib/profile";
 import { FONT_PAIRS, isFontPair } from "@/lib/fonts";
+import { customPair } from "@/templates/_kit/fonts";
 import { KINDS, sectionLayout, type Design, type Kind, type SectionId } from "@/lib/templates";
 import { nameParts, occasionInvite, occasionLine } from "@/lib/occasions";
 
@@ -138,7 +139,8 @@ export function shapeOf(kind: Kind): "portrait" | "tall" | "square" | "wide" {
 // ── Theming: fonts + palette (design overrides win) ──
 type Faces = { display: string; script: string; body: string; label?: string };
 export function faceVars(design: Design | undefined, defaultPair: string, mine: Faces): CSSProperties {
-  const f = design?.fonts && design.fonts !== defaultPair && isFontPair(design.fonts) ? FONT_PAIRS[design.fonts] : null;
+  const pick = design?.template ? customPair(design) : isFontPair(design?.fonts) && design.fonts !== defaultPair ? design.fonts : undefined;
+  const f = pick ? FONT_PAIRS[pick] : null;
   const deva = ", var(--font-deva)";
   const s = f ? { display: f.display + deva, script: f.script + deva, body: f.body + deva, label: f.body + deva } : { ...mine, label: mine.label ?? mine.body };
   return { "--a-display": s.display, "--a-script": s.script, "--a-body": s.body, "--a-label": s.label } as CSSProperties;
