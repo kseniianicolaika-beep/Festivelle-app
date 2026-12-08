@@ -88,17 +88,31 @@ export async function handleAuthEmail(request: Request): Promise<Response> {
     const event = await verifyNeonWebhook(request, urls);
     const isOtp = event.event_type === "send.otp";
     const kind = isOtp ? event.event_data.otp_type : event.event_data.link_type;
-    const title = kind === "forget-password" ? "Reset your password" : kind === "email-verification" ? "Verify your email" : "Sign in to Festivelle";
+    // Neon doesn't tell us the person's language, so every auth email is bilingual: English first, then Russian.
+    const T = {
+      "email-verification": { en: "Your Festivelle verification code", ru: "Ваш код подтверждения Festivelle", leadEn: "Enter this code to verify your email and finish creating your account:", leadRu: "Введите этот код, чтобы подтвердить email и завершить регистрацию:" },
+      "forget-password": { en: "Reset your Festivelle password", ru: "Сброс пароля Festivelle", leadEn: "Enter this code to choose a new password:", leadRu: "Введите этот код, чтобы задать новый пароль:" },
+      "sign-in": { en: "Sign in to Festivelle", ru: "Вход в Festivelle", leadEn: "Enter this code to sign in:", leadRu: "Введите этот код, чтобы войти:" },
+    }[kind];
+    const title = T.en;
     const expiry = new Date(event.event_data.expires_at).toISOString().replace("T", " ").slice(0, 16);
-    const greeting = `Hello ${event.user.name || "there"},`;
-    const content = isOtp
-      ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.6">Enter this code to continue:</p><p style="margin:0 0 24px;padding:18px;border:1px solid #e8cdb9;border-radius:14px;background:#fff8f1;font-family:Georgia,serif;font-size:34px;letter-spacing:10px;text-align:center;color:#7a1f35">${esc(event.event_data.otp_code)}</p>`
-      : `<p style="margin:0 0 24px"><a href="${esc(event.event_data.link_url)}" style="display:inline-block;padding:14px 30px;background:#7a1f35;color:#fff;text-decoration:none;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:14px">${esc(title)}</a></p>`;
+    const name = event.user.name || "";
+    const P = (x: string, extra = "") => `<p style="margin:0 0 14px;font-size:16px;line-height:1.6${extra}">${x}</p>`;
+    const codeBox = isOtp ? `<p style="margin:6px 0 24px;padding:18px;border:1px solid #e8cdb9;border-radius:14px;background:#fff8f1;font-family:Georgia,serif;font-size:34px;letter-spacing:10px;text-align:center;color:#7a1f35">${esc(event.event_data.otp_code)}</p>` : "";
+    const linkBtn = !isOtp ? `<p style="margin:0 0 24px"><a href="${esc(event.event_data.link_url)}" style="display:inline-block;padding:14px 30px;background:#7a1f35;color:#fff;text-decoration:none;border-radius:999px;font-family:Helvetica,Arial,sans-serif;font-size:14px">${esc(title)}</a></p>` : "";
+    const small = (x: string) => `<p style="margin:0 0 10px;font-size:13px;color:#8a6f68">${x}</p>`;
+    const html = brandedEmail(title,
+      P(esc(name ? `Hello ${name},` : "Hello,")) + P(esc(isOtp ? T.leadEn : "Tap the button to continue:")) + codeBox + linkBtn +
+      small(`Valid until ${esc(expiry)} UTC (15 minutes). Never share this ${isOtp ? "code" : "link"} — Festivelle will never ask for it. If you didn't request it, you can ignore this email.`) +
+      `<div lang="ru" style="margin-top:22px;padding-top:18px;border-top:1px solid #f0e0d4">` +
+      P(`<b style="font-weight:400;color:#7a1f35">${esc(T.ru)}</b>`) + P(esc(name ? `Здравствуйте, ${name}!` : "Здравствуйте!")) +
+      P(esc(isOtp ? `${T.leadRu} ${event.event_data.otp_code}` : "Нажмите кнопку выше, чтобы продолжить.")) +
+      small(`Действует до ${esc(expiry)} UTC (15 минут). Никому не сообщайте ${isOtp ? "этот код" : "эту ссылку"}. Если вы ничего не запрашивали, просто проигнорируйте письмо.`) + `</div>`);
     const email: Rendered = {
-      from, to: event.user.email, subject: `${title}${isOtp ? " — your code" : ""}`,
-      html: brandedEmail(title, `<p style="margin:0 0 18px;font-size:16px">${esc(greeting)}</p>${content}<p style="margin:0;font-size:13px;color:#8a6f68">Expires ${esc(expiry)} UTC. Never share this ${isOtp ? "code" : "link"}. If you didn't ask for it, you can ignore this email.</p>`),
-      text: `${title}\n\n${greeting}\n${isOtp ? `Your code: ${event.event_data.otp_code}` : `Continue: ${event.event_data.link_url}`}\n\nExpires ${expiry} UTC. Never share this ${isOtp ? "code" : "link"}.\n\nFestivelle`,
-      preview: isOtp ? "Your Festivelle code" : title,
+      from, to: event.user.email, subject: isOtp ? `${T.en} · ${T.ru}` : title,
+      html,
+      text: `${T.en}\n\n${name ? `Hello ${name},` : "Hello,"}\n${isOtp ? `${T.leadEn} ${event.event_data.otp_code}` : `Continue: ${event.event_data.link_url}`}\n\nValid until ${expiry} UTC. Never share this ${isOtp ? "code" : "link"}.\n\n${T.ru}\n${isOtp ? `${T.leadRu} ${event.event_data.otp_code}` : `Продолжить: ${event.event_data.link_url}`}\n\nFestivelle`,
+      preview: isOtp ? `${T.en} · ${T.ru}` : title,
     };
     const idem = { eventId: event.event_id, hash: createHash("sha256").update(JSON.stringify(email)).digest("hex") };
     const deadline = Date.now() + PROVIDER_BUDGET_MS;

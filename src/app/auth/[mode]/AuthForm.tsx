@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth/client";
 import { useUiLang } from "@/components/UiLang";
+import { VerifyEmail } from "@/components/VerifyEmail";
 
 // The optional marketing choice travels to the first studio visit in a short-lived cookie (lib/workspace.ts records it).
 const rememberMarketing = (on: boolean) => {
@@ -21,6 +22,14 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const agree = terms && dataOk;
   const blocked = pending || !agree;
   const legal = (path: string) => `https://festivelle.love${ru ? "/ru" : ""}${path}`;
+  // Email verification (Neon Auth "Verify at sign-up" with codes): after sign-up — or a sign-in of a not-yet-verified
+  // account — the form turns into a 6-digit code step. The password stays in memory only to sign in afterwards.
+  const [verify, setVerify] = useState<null | { email: string; password: string; sent: boolean }>(null);
+  const goNext = () => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    window.location.href = next?.startsWith("/") ? next : "/studio";
+  };
+  const notVerified = (e: { code?: string; status?: number; message?: string }) => e.code === "EMAIL_NOT_VERIFIED" || /not verified/i.test(e.message ?? "");
 
   async function onSubmit(form: FormData) {
     setPending(true);
@@ -33,12 +42,24 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         ? await authClient.signUp.email({ email, password, name: String(form.get("name") || email.split("@")[0]) })
         : await authClient.signIn.email({ email, password });
     if (res.error) {
-      setError(res.error.message ?? tr("Something went wrong", "Что-то пошло не так"));
       setPending(false);
+      // Signing in before verifying: send a fresh code and show the code step.
+      if (mode === "sign-in" && notVerified(res.error)) return setVerify({ email, password, sent: false });
+      setError(res.error.message ?? tr("Something went wrong", "Что-то пошло не так"));
       return;
     }
-    const next = new URLSearchParams(window.location.search).get("next");
-    window.location.href = next?.startsWith("/") ? next : "/studio";
+    // Sign-up with verification required: no session yet; Neon Auth has emailed a code.
+    const user = (res.data as { user?: { emailVerified?: boolean } } | null)?.user;
+    if (mode === "sign-up" && user && !user.emailVerified) { setPending(false); return setVerify({ email, password, sent: true }); }
+    goNext();
+  }
+
+  async function afterVerified(hasSession: boolean) {
+    if (!hasSession && verify) {
+      const r = await authClient.signIn.email({ email: verify.email, password: verify.password });
+      if (r.error) { setVerify(null); setError(tr("Your email is verified — please sign in.", "Email подтверждён — войдите, пожалуйста.")); return; }
+    }
+    goNext();
   }
 
   // Switching between sign-in and sign-up keeps ?next= (e.g. a template chosen on festivelle.love).
@@ -51,6 +72,14 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     const res = await authClient.signIn.social({ provider: "google", callbackURL: next?.startsWith("/") ? next : "/studio" });
     if (res?.error) { setError(res.error.message ?? tr("Google sign-in failed", "Не удалось войти через Google")); setPending(false); }
   }
+
+  if (verify)
+    return (
+      <div>
+        <p className="mt-6 text-center font-display text-2xl">{tr("Check your inbox", "Проверьте почту")}</p>
+        <VerifyEmail email={verify.email} sent={verify.sent} onVerified={afterVerified} onBack={() => { setVerify(null); setError(null); }} />
+      </div>
+    );
 
   return (
     <form action={onSubmit} className="mt-9 space-y-3">
