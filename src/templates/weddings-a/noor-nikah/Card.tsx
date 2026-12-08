@@ -5,7 +5,7 @@ import { E } from "@/components/designs/Editable";
 import { nameParts, occasionOf } from "@/lib/occasions";
 import { INVOCATIONS } from "@/lib/motifs";
 import { cardText, dateParts, fit, langOf, shapeOf } from "../_shared/data";
-import { CardRoot, ff } from "../_shared/ui";
+import { accentAs, CardRoot, ff } from "../_shared/ui";
 import { Crescent, DoorLeaf, GirihBand, GirihWall, khatamPath, Lantern, LightThrow, ogeeMask, ogeePath, StarRule, starPath } from "./art";
 import { arabic, BRASS, FACES, FONTS, naskh } from "./faces";
 import "./noor.css";
@@ -67,7 +67,7 @@ export default function NoorCard({ kind, profile, theme, design, animate = true,
     </>
   );
   const root = (children: ReactNode) => (
-    <CardRoot kind={kind} theme={theme} design={design} profile={profile} tplId="noor-nikah" faces={FACES} fonts={FONTS} animate={animate} style={{ ...BRASS, ...ff.body }} className={`noor wa-paper wa-paper-dark bg-[var(--t-bg)] text-[var(--t-ink)] ${className ?? ""}`}>
+    <CardRoot kind={kind} theme={theme} design={design} profile={profile} tplId="noor-nikah" faces={FACES} fonts={FONTS} animate={animate} style={{ ...BRASS, ...accentAs(design, "--t-gold"), ...ff.body }} className={`noor wa-paper wa-paper-dark bg-[var(--t-bg)] text-[var(--t-ink)] ${className ?? ""}`}>
       <div className="absolute inset-0" style={{ background: "radial-gradient(80% 60% at 50% 40%, color-mix(in oklab, var(--t-bg) 72%, #3f7a62), var(--t-bg) 70%, color-mix(in oklab, var(--t-bg) 60%, #000))" }} />
       <GirihWall className="absolute inset-0" opacity={0.07} size={40} />
       <div className="pointer-events-none absolute inset-[2.6cqw] border border-[var(--t-gold)]/70" />

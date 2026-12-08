@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import type { TemplateDef } from "@/lib/catalog";
+import { templateName, type TemplateDef } from "@/lib/catalog";
 import { occasionName } from "@/lib/ui-labels";
 import { useUiLang } from "@/components/UiLang";
 import { themeById } from "@/lib/themes";
@@ -44,7 +44,7 @@ function Poster({ t, i, href, peek }: { t: TemplateDef; i: number; href: string;
         </div>
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-3">
-        <p className="display text-[1.35rem] leading-tight md:text-[1.6rem]">{t.name}</p>
+        <p className="display text-[1.35rem] leading-tight md:text-[1.6rem]">{templateName(t, lang)}</p>
         <span className="btn-arrow text-rose opacity-0 transition-opacity duration-500 group-hover:opacity-100">→</span>
       </div>
       <p className="mt-1 text-[11px] uppercase tracking-[.2em] text-muted">{occasionName(t.occasion, lang)} · {t.styles.slice(0, 2).join(" · ")}</p>

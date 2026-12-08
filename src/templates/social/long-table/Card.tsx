@@ -22,8 +22,8 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
     <CardFrame kind={kind} profile={profile} vars={tplVars("long-table", theme, design, LT_VARS)} className={`${FONT_VARS} lt-card lt-linen ${animate ? "" : "lt-still"} text-[var(--t-ink)] shadow-[0_50px_100px_-45px_rgba(80,40,10,.55)] ${className}`} style={{ fontFamily: F.cormG }}>
       <style href="soc-lt" precedence="default">{LT_CSS}</style>
       <Grain opacity={0.08} freq={0.9} />
-      <div className="pointer-events-none absolute inset-[3.2cqw] border border-[#b5562f]/35" />
-      <div className="pointer-events-none absolute inset-[4.2cqw] border border-[#b5562f]/15" />
+      <div className="pointer-events-none absolute inset-[3.2cqw] border border-[var(--t-accent)]/35" />
+      <div className="pointer-events-none absolute inset-[4.2cqw] border border-[var(--t-accent)]/15" />
       <CardBody kind={kind} c={c} design={design} art={art} rule={rule} />
     </CardFrame>
   );

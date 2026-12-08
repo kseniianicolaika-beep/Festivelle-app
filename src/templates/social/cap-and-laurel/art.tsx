@@ -83,22 +83,22 @@ export const CP_CSS = `
 .cp-foil{background:linear-gradient(100deg,#7a5a20 0%,#f6dc9a 24%,#c9a24e 44%,#fff1c9 56%,#a7802f 70%,#f1d692 86%,#7a5a20 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 .cl2-tassel{animation:cpSwing 3.2s ease-in-out infinite}
 @keyframes cpSwing{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
-.cp-root .ss-h2,.cp-root .ss-venue{font-family:var(--cf-cinzel),var(--cf-prata),serif;color:#6e1630;letter-spacing:.04em}
-.cp-root .ss-v,.cp-root .ss-ev,.cp-root .ss-lead,.cp-root .ss-num{font-family:var(--f-display,var(--cf-corm)),Georgia,serif;font-style:italic;color:#6e1630}
+.cp-root .ss-h2,.cp-root .ss-venue{font-family:var(--f-display,var(--cf-cinzel)),var(--cf-prata),serif;color:var(--t-accent);letter-spacing:.04em}
+.cp-root .ss-v,.cp-root .ss-ev,.cp-root .ss-lead,.cp-root .ss-num{font-family:var(--f-display,var(--cf-corm)),Georgia,serif;font-style:italic;color:var(--t-accent)}
 .cp-root .ss-script{font-family:var(--f-script,var(--cf-vibes)),cursive;color:#a7802f}
 .cp-root .ss-k,.cp-root .ss-time{color:#a7802f}
 .cp-root .ss-s,.cp-root .ss-body{color:#4a3a36}
 .cp-root .ss-cell{background:#fffdf8;border:1px solid rgba(167,128,47,.45);border-radius:2px;box-shadow:0 0 0 6px #fffdf8,0 0 0 7px rgba(110,22,48,.2)}
 .cp-root .ss-dots{border-color:rgba(167,128,47,.5)}
-.cp-root .ss-btn{background:#6e1630;color:#faf5ec}
-.cp-root .ss-btn-ghost{background:transparent;color:#6e1630;border:1px solid rgba(110,22,48,.45)}
+.cp-root .ss-btn{background:var(--t-accent);color:#faf5ec}
+.cp-root .ss-btn-ghost{background:transparent;color:var(--t-accent);border:1px solid rgba(110,22,48,.45)}
 .cp-root .ss-photo{border:2px solid #c9a24e;box-shadow:0 0 0 8px #fffdf8,0 0 0 9px rgba(110,22,48,.3),0 30px 60px -30px rgba(60,10,20,.45)}
 .cp-root .ss-panel{background:#fffdf8;border:1px solid rgba(167,128,47,.45)}
-.cp-card .sc-eyebrow,.cp-card .sc-where{font-family:var(--cf-tenor),sans-serif;color:#a7802f}
-.cp-card .sc-name,.cp-card .sc-head,.cp-card .sc-num,.cp-card .sc-tag{font-family:var(--cf-cinzel),var(--cf-prata),serif;color:#6e1630;letter-spacing:.02em}
-.cp-card .sc-date,.cp-card .sc-item-t{font-family:var(--f-display,var(--cf-corm)),Georgia,serif;font-style:italic;color:#6e1630}
+.cp-card .sc-eyebrow,.cp-card .sc-where{font-family:var(--f-body,var(--cf-tenor)),sans-serif;color:#a7802f}
+.cp-card .sc-name,.cp-card .sc-head,.cp-card .sc-num,.cp-card .sc-tag{font-family:var(--f-display,var(--cf-cinzel)),var(--cf-prata),serif;color:var(--t-accent);letter-spacing:.02em}
+.cp-card .sc-date,.cp-card .sc-item-t{font-family:var(--f-display,var(--cf-corm)),Georgia,serif;font-style:italic;color:var(--t-accent)}
 .cp-card .sc-amp,.cp-card .sc-line,.cp-card .sc-foot,.cp-card .sc-host,.cp-card .sc-tagline{font-family:var(--f-script,var(--cf-vibes)),cursive;color:#a7802f}
-.cp-card .sc-lead,.cp-card .sc-body,.cp-card .sc-item-d{font-family:var(--cf-corm),Georgia,serif;font-style:italic;color:#4a3a36}
+.cp-card .sc-lead,.cp-card .sc-body,.cp-card .sc-item-d{font-family:var(--f-body,var(--cf-corm)),Georgia,serif;font-style:italic;color:#4a3a36}
 .cp-card .sc-item+.sc-item{border-top:1px solid rgba(167,128,47,.35)}
 .cp-still *{animation:none!important}
 @media (prefers-reduced-motion: reduce){.cl2-tassel{animation:none!important}}

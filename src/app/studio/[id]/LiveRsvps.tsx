@@ -41,6 +41,7 @@ function List({ sealed, refresh }: { sealed: SealedLiveQuery<LiveRsvp>; refresh:
         {data.map((r) => (
           <li key={r.id} className="fade py-3 text-sm">
             <div className="flex justify-between"><span className="font-medium">{r.guest_name}</span><span className={r.attending ? "text-emerald-700" : "text-muted"}>{r.attending ? `${t("Yes", "Да")} · ${r.party_size}` : t("Can’t come", "Не сможет")}</span></div>
+            {(r.email || r.phone) && <p className="mt-0.5 text-xs text-muted">{[r.email, r.phone].filter(Boolean).join(" · ")}</p>}
             {r.message && <p className="mt-1 text-muted">“{r.message}”</p>}
           </li>
         ))}

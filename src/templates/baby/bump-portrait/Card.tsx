@@ -4,7 +4,7 @@ import type { CardProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts } from "@/lib/occasions";
 import { cardText, shapeOf, fit } from "../_shared/words";
-import { bxVars } from "../_shared/vars";
+import { bpAccent, bxVars } from "../_shared/vars";
 import { CardFrame, Photo } from "../_shared/ui";
 import { FilmGrain, MoonPhase, PHASES } from "./art";
 import { bpWords } from "./words";
@@ -114,7 +114,7 @@ export default function BumpPortraitCard({ kind, profile, theme, design, photoUr
   }
 
   return (
-    <CardFrame id="bump-portrait" kind={kind} animate={animate} className={`bp ${bpFonts} ${className}`} style={bxVars(theme, design, "modern")}>
+    <CardFrame id="bump-portrait" kind={kind} animate={animate} className={`bp ${bpFonts} ${className}`} style={{ ...bxVars(theme, design, "modern"), ...bpAccent(design) }}>
       <style href="bx-bump-portrait" precedence="default">{BP_CSS}</style>
       {body}
     </CardFrame>

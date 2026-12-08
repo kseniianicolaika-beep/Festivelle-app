@@ -47,7 +47,7 @@ export default function MehendiCard({ kind, profile, design, photoUrl, animate =
     );
   };
   const eyebrow = (size = 2.6) => c.eyebrow && (
-    <E as="p" path="texts.eyebrow" className={`block text-[#b4521d] ${hi ? "" : "uppercase"}`} style={hi ? { ...scr, fontSize: cq(size * 1.45) } : { ...body, fontSize: cq(size), letterSpacing: "0.3em" }}>{c.eyebrow}</E>
+    <E as="p" path="texts.eyebrow" className={`block text-[var(--t-accent)] ${hi ? "" : "uppercase"}`} style={hi ? { ...scr, fontSize: cq(size * 1.45) } : { ...body, fontSize: cq(size), letterSpacing: "0.3em" }}>{c.eyebrow}</E>
   );
   const date = (size = 3.4) => dp && (
     <div data-in className="flex items-center justify-center text-[#4a1f0c]" style={{ ...body, fontSize: cq(size), gap: cq(2) }}>
@@ -59,7 +59,7 @@ export default function MehendiCard({ kind, profile, design, photoUrl, animate =
       {[c.time, c.where].filter(Boolean).join(" · ")}{c.city && c.venue && kind !== "save" && kind !== "event" ? `, ${c.city}` : ""}
     </p>
   );
-  const footer = (size = 3.6) => c.footer && <E as="p" path={design.texts?.footer ? "texts.footer" : "profile.blessing"} className="block text-[#b4521d]" style={{ ...scr, fontSize: cq(size) }}>{c.footer}</E>;
+  const footer = (size = 3.6) => c.footer && <E as="p" path={design.texts?.footer ? "texts.footer" : "profile.blessing"} className="block text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(size) }}>{c.footer}</E>;
   const vine = (w = 56) => <div style={{ width: cq(w) }}><Vine leaves={7} /></div>;
   const crest = (w = 30) => (
     <div className="relative flex items-end justify-center" style={{ width: cq(w * 1.9) }}>
@@ -110,7 +110,7 @@ export default function MehendiCard({ kind, profile, design, photoUrl, animate =
         <div className={col} style={gap(kind === "menu" ? 3.6 : 2.2)}>
           {crest(kind === "menu" ? 34 : 24)}
           <E as="h3" path="texts.headline" className="block leading-[1.3]" style={{ ...disp, fontSize: cq(kind === "menu" ? 11 : 8) }}><span data-name className={`${s.stain} inline-block px-[0.1em]`}>{c.headline}</span></E>
-          <p data-in className="text-[#b4521d]" style={{ ...scr, fontSize: cq(kind === "menu" ? 5 : 3.6) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
+          <p data-in className="text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(kind === "menu" ? 5 : 3.6) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
           <ol className="flex w-full flex-col items-center" style={gap(kind === "menu" ? 5 : 2.4)}>
             {c.items.map((it, i) => (
               <li data-in key={i} className="flex flex-col items-center">
@@ -130,11 +130,11 @@ export default function MehendiCard({ kind, profile, design, photoUrl, animate =
           <div data-in className="relative flex items-center justify-center" style={{ width: cq(66), height: cq(66) }}>
             <Mandala className="absolute inset-0" core={38} />
             <div className="relative">
-              <E as="p" path="texts.headline" className="block text-[#b4521d]" style={hi ? { ...scr, fontSize: cq(5) } : { ...body, fontSize: cq(3.2), letterSpacing: "0.35em", textTransform: "uppercase" }}>{c.headline}</E>
+              <E as="p" path="texts.headline" className="block text-[var(--t-accent)]" style={hi ? { ...scr, fontSize: cq(5) } : { ...body, fontSize: cq(3.2), letterSpacing: "0.35em", textTransform: "uppercase" }}>{c.headline}</E>
               <p className={`${s.stain} leading-none`} style={{ ...body, fontSize: cq(20), fontWeight: 300 }}>{c.number}</p>
             </div>
           </div>
-          <p data-in className="mt-[3cqw] text-[#b4521d]" style={{ ...disp, fontSize: cq(5) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
+          <p data-in className="mt-[3cqw] text-[var(--t-accent)]" style={{ ...disp, fontSize: cq(5) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
         </div>
       );
       break;
@@ -160,7 +160,7 @@ export default function MehendiCard({ kind, profile, design, photoUrl, animate =
             <E as="h3" path="texts.headline" className="block leading-[1.3]" style={{ ...disp, fontSize: cq(fit(c.headline, 9.5, 52, 0.5)) }}><span data-name className={`${s.stain} inline-block px-[0.1em]`}>{c.headline}</span></E>
             <div style={{ width: cq(36) }}><Vine leaves={6} /></div>
             <E as="p" multiline path="texts.body" className="block leading-snug text-[#5a3a28]" style={{ ...body, fontSize: cq(2.5), maxWidth: cq(48) }}>{c.body}</E>
-            <p data-in className="text-[#b4521d]" style={{ ...scr, fontSize: cq(3.8) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
+            <p data-in className="text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(3.8) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
           </div>
         </div>
       );

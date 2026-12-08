@@ -9,7 +9,8 @@ import { CustomEase } from "gsap/CustomEase";
 import Lenis from "lenis";
 import type { Profile } from "@/lib/profile";
 import { formatDate } from "@/lib/profile";
-import { FONT_PAIRS, isFontPair } from "@/lib/fonts";
+import { FONT_PAIRS } from "@/lib/fonts";
+import { customPair } from "@/templates/_kit/fonts";
 import { KINDS, sectionLayout, type Design, type Kind, type SectionId } from "@/lib/templates";
 import { occasionInvite, occasionLine } from "@/lib/occasions";
 import { playFontVars } from "./fonts";
@@ -93,7 +94,9 @@ export function useDaysToGo(date?: string) {
 export function worldVars(design: Design | undefined, own: Record<string, string> & { bg: string; ink: string; accent: string; display: string; body: string }): CSSProperties {
   const hex = (c?: string) => (c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : undefined);
   const p = design?.palette;
-  const f = design?.fonts && design.fonts !== "playful" && isFontPair(design.fonts) ? FONT_PAIRS[design.fonts] : null;
+  // Only a pairing different from the template's catalog default counts (templates/_kit/fonts.tsx).
+  const pair = customPair(design);
+  const f = pair ? FONT_PAIRS[pair] : null;
   const v: Record<string, string> = {};
   for (const [k, val] of Object.entries(own)) v[`--w-${k}`] = val;
   v["--w-bg"] = hex(p?.bg) ?? own.bg;

@@ -5,7 +5,7 @@ import type { SectionId } from "@/lib/templates";
 import { E } from "@/components/designs/Editable";
 import { eventWhen, fit, siteData } from "../_shared/data";
 import { revealOnScroll, useDaysLeft, useLenis, useScene } from "../_shared/motion";
-import { ff, Photo, rootVars, Sec } from "../_shared/ui";
+import { accentAs, ff, Photo, rootVars, Sec } from "../_shared/ui";
 import { Crescent, DoorLeaf, GirihBand, GirihWall, khatamPath, Lantern, LightThrow, ogeeMask, ogeePath, StarRule, starPath } from "./art";
 import { arabic, BRASS, FACES, FONTS, naskh } from "./faces";
 import "./noor.css";
@@ -213,7 +213,7 @@ export default function NoorSite({ profile, theme, design, heroUrl, calendarUrl,
   };
 
   return (
-    <div ref={ref} lang={profile.language ?? "en"} style={{ ...rootVars(theme, design, "noor-nikah", FACES), ...BRASS, ...ff.body }} className={`noor @container relative overflow-hidden bg-[var(--t-bg)] text-[var(--t-ink)] ${FONTS} ${ready ? "" : "wa-pre"}`}>
+    <div ref={ref} lang={profile.language ?? "en"} style={{ ...rootVars(theme, design, "noor-nikah", FACES), ...BRASS, ...accentAs(design, "--t-gold"), ...ff.body }} className={`noor @container relative overflow-hidden bg-[var(--t-bg)] text-[var(--t-ink)] ${FONTS} ${ready ? "" : "wa-pre"}`}>
       {/* ── Hero: carved jaali doors swing open beneath brass lanterns ── */}
       <header data-hero className={`relative isolate flex flex-col items-center justify-center overflow-hidden pt-10 ${compact ? "h-[720px]" : "h-[100svh] min-h-[720px]"}`}
         style={{ background: "radial-gradient(70% 60% at 50% 42%, color-mix(in oklab, var(--t-bg) 70%, #3f7a62), var(--t-bg) 60%, color-mix(in oklab, var(--t-bg) 60%, #000))" }}>

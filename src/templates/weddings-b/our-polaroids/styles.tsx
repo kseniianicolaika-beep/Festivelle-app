@@ -5,7 +5,7 @@ const names = ["root", "paper", "still", "tape", "tapeTop", "tapeCorner", "polar
 export const s = Object.fromEntries(names.map((n) => [n, `pl-${n}`])) as Record<(typeof names)[number], string>;
 
 const CSS = `
-.pl-root { --paper: #f5f0e6; --ink: #2b2724; --pen: #d2462e; --blue: #2f4f8f; --stampink: #2f4f8f; --kraft: #d9c3a0; -webkit-font-smoothing: antialiased; }
+.pl-root { --paper: #f5f0e6; --ink: #2b2724; --pen: var(--t-accent, #d2462e); --blue: #2f4f8f; --stampink: #2f4f8f; --kraft: #d9c3a0; -webkit-font-smoothing: antialiased; }
 .pl-paper {
   background-color: var(--t-bg, var(--paper));
   background-image:

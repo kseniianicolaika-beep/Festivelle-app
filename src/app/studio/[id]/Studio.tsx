@@ -32,6 +32,8 @@ import { EditorShell } from "./editor/EditorShell";
 import { useUiLang } from "@/components/UiLang";
 import { invocationLabel, kindName, layoutNames, motifName, occasionName, pathLabel, themeMood, themeName } from "@/lib/ui-labels";
 import { LangSwitch } from "../StudioNav";
+import { FontPicker } from "@/components/FontPicker";
+import { customPair } from "@/templates/_kit/fonts";
 
 // Stamps a soft, diagonal "Festivelle preview" mark across an exported image.
 async function watermark(src: string) {
@@ -192,6 +194,24 @@ export function Studio({ wedding, initialMessages, initialDocs, initialPhotos, r
     if (!doc) return;
     const r = await fetch(`/api/weddings/${wedding.id}/documents/${doc.id}`, json("PATCH", body));
     if (r.ok) replaceDoc((await r.json()).doc);
+  }
+
+  // Suite colours: the wedding theme changes and every generic piece follows it again — a piece-level theme
+  // (from a restyle or the AI) or a Luxury bg/ink override would otherwise hide the change. Bespoke template
+  // pieces keep their own colours. Optimistic in the preview, then persisted.
+  async function applySuiteTheme(id: string) {
+    const prev = themeId;
+    const stale = docs.filter((d) => !d.design.template && (d.design.theme || d.design.palette?.bg || d.design.palette?.ink));
+    setThemeId(id);
+    setDocs((all) => all.map((d) => (stale.some((s) => s.id === d.id) ? { ...d, design: { ...d.design, theme: undefined, palette: d.design.palette?.accent ? { accent: d.design.palette.accent } : undefined } } : d)));
+    if (!(await patchWedding({ theme: id }))) { setThemeId(prev); return say(t("I couldn’t save the colours — please try again.", "Не удалось сохранить цвета — попробуйте ещё раз.")); }
+    await Promise.all(stale.map(async (d) => {
+      const url = `/api/weddings/${wedding.id}/documents/${d.id}`;
+      const clearPal = !!(d.design.palette?.bg || d.design.palette?.ink);
+      let r = await fetch(url, json("PATCH", { theme: null, ...(clearPal ? { palette: null } : {}) }));
+      if (r.ok && clearPal && d.design.palette?.accent) r = await fetch(url, json("PATCH", { palette: { accent: d.design.palette.accent } }));
+      if (r.ok) replaceDoc((await r.json()).doc);
+    }));
   }
 
   async function pick(p: Pick) {
@@ -459,13 +479,17 @@ export function Studio({ wedding, initialMessages, initialDocs, initialPhotos, r
                 </div>
               )}
               <button onClick={() => setGallery({ mode: "restyle" })} className="shrink-0 rounded-full border border-line-strong bg-white/50 px-3.5 py-1.5 text-[13px] text-ink-soft transition hover:border-wine/40 hover:bg-white hover:text-ink">✦ {t("Templates", "Шаблоны")}</button>
-              <label className="relative flex shrink-0 items-center rounded-full border border-line-strong bg-white/50 pl-3.5 text-[13px] text-ink-soft transition hover:bg-white" title={t("Layout", "Макет")}>
-                <span className="text-[10px] uppercase tracking-[.2em] text-muted">{t("Layout", "Макет")}</span>
-                <select value={doc.layout} onChange={(e) => patchDoc({ layout: e.target.value })} className="cursor-pointer appearance-none bg-transparent py-1.5 pl-2 pr-7 font-display text-[15px] italic text-ink outline-none">
-                  {Object.entries(layouts).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                </select>
-                <span aria-hidden className="pointer-events-none absolute right-3 text-[10px] text-muted">▾</span>
-              </label>
+              {/* A bespoke template draws its own composition and colours: Layout and suite colours would be no-ops there. */}
+              {!doc.design.template && (
+                <label className="relative flex shrink-0 items-center rounded-full border border-line-strong bg-white/50 pl-3.5 text-[13px] text-ink-soft transition hover:bg-white" title={t("Layout", "Макет")}>
+                  <span className="text-[10px] uppercase tracking-[.2em] text-muted">{t("Layout", "Макет")}</span>
+                  <select value={doc.layout} onChange={(e) => patchDoc({ layout: e.target.value })} className="cursor-pointer appearance-none bg-transparent py-1.5 pl-2 pr-7 font-display text-[15px] italic text-ink outline-none">
+                    {Object.entries(layouts).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                  </select>
+                  <span aria-hidden className="pointer-events-none absolute right-3 text-[10px] text-muted">▾</span>
+                </label>
+              )}
+              <FontPicker value={doc.design.template ? customPair(doc.design) : doc.design.fonts} lang={lang} defaultLabel={doc.design.template ? t("Template fonts", "Шрифты шаблона") : t("Classic", "Классика")} onChange={(f) => patchDoc({ fonts: f })} className="border border-line-strong bg-white/50 py-1.5 pl-3.5 pr-3 text-[13px] transition hover:bg-white" />
               <button onClick={() => setPicker(picker === "motif" ? null : "motif")} className="shrink-0 rounded-full border border-line-strong bg-white/50 px-3.5 py-1.5 text-[13px] text-ink-soft transition hover:border-wine/40 hover:bg-white hover:text-ink">{t("Motif", "Мотив")}</button>
               <button onClick={() => setPicker(picker === "photo" ? null : "photo")} className="shrink-0 rounded-full border border-line-strong bg-white/50 px-3.5 py-1.5 text-[13px] text-ink-soft transition hover:border-wine/40 hover:bg-white hover:text-ink">{doc.kind === "website" ? t("Photos", "Фото") : t("Photo", "Фото")}</button>
               {doc.kind === "website" && <button onClick={() => setPicker(picker === "sections" ? null : "sections")} className="shrink-0 rounded-full border border-line-strong bg-white/50 px-3.5 py-1.5 text-[13px] text-ink-soft transition hover:border-wine/40 hover:bg-white hover:text-ink">{t("Sections", "Разделы")}</button>}
@@ -474,12 +498,14 @@ export function Studio({ wedding, initialMessages, initialDocs, initialPhotos, r
               {doc.kind !== "website" && <a href={`/studio/${wedding.id}/print/${doc.id}`} target="_blank" className="shrink-0 rounded-full border border-line-strong bg-white/50 px-3.5 py-1.5 text-[13px] text-ink-soft transition hover:border-wine/40 hover:bg-white hover:text-ink">{t("Print / PDF", "Печать / PDF")}</a>}
               {doc.kind !== "website" && <a href={`/studio/${wedding.id}/print-order/${doc.id}`} className="shrink-0 rounded-full border border-line-strong bg-white/50 px-3.5 py-1.5 text-[13px] text-ink-soft transition hover:border-wine/40 hover:bg-white hover:text-ink">{t("Order prints", "Заказать печать")}</a>}
               {docs.length > 1 && <button onClick={removeDoc} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] text-muted hover:text-rose">{t("Remove", "Удалить")}</button>}
-              {/* suite colours */}
-              <div className="flex shrink-0 items-center gap-1.5 pl-1" title={t("Design world for the whole suite", "Стиль для всего комплекта")}>
-              {suiteThemes.map((t) => (
-                <motion.button whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }} key={t.id} onClick={() => { setThemeId(t.id); patchWedding({ theme: t.id }); if (doc?.design.theme) patchDoc({ theme: null }); }} title={themeName(t.id, lang)} className={`h-6 w-6 shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-ivory transition ${t.id === theme.id ? "ring-wine" : "ring-transparent"}`} style={{ background: `conic-gradient(from 210deg, ${t.bg}, ${t.accent}, ${t.gold}, ${t.bg})` }} />
-              ))}
-              </div>
+              {/* suite colours (generic designs only — see above) */}
+              {!doc.design.template && (
+                <div className="flex shrink-0 items-center gap-1.5 pl-1" role="group" aria-label={t("Colours for the whole suite", "Цвета всего комплекта")} title={t("Design world for the whole suite", "Стиль для всего комплекта")}>
+                {suiteThemes.map((t) => (
+                  <motion.button whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }} key={t.id} onClick={() => applySuiteTheme(t.id)} aria-pressed={t.id === theme.id} title={themeName(t.id, lang)} aria-label={themeName(t.id, lang)} className={`h-6 w-6 shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-ivory transition ${t.id === theme.id ? "ring-wine" : "ring-transparent"}`} style={{ background: `conic-gradient(from 210deg, ${t.bg}, ${t.accent}, ${t.gold}, ${t.bg})` }} />
+                ))}
+                </div>
+              )}
             </div>
           )}
 

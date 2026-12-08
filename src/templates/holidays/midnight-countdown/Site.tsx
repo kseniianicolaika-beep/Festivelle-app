@@ -4,7 +4,7 @@ import type { Profile } from "@/lib/profile";
 import type { SiteProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts } from "@/lib/occasions";
-import { F } from "../../celebrate/_shared/fonts";
+import { F } from "../../business/_shared/fonts";
 import { Grain } from "../../celebrate/_shared/ui";
 import { gsap, burst } from "../../celebrate/_shared/motion";
 import { HolidaySite, type Skin } from "../_shared/HolidaySite";

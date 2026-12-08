@@ -13,7 +13,7 @@ const disp: CSSProperties = { fontFamily: "var(--wd)" };
 const scr: CSSProperties = { fontFamily: "var(--ws)" };
 
 const Eyebrow = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <p className={`text-[10.5px] uppercase tracking-[0.42em] text-[#d6b36a] ${className}`}>{children}</p>
+  <p className={`text-[10.5px] uppercase tracking-[0.42em] text-[var(--t-accent)] ${className}`}>{children}</p>
 );
 
 /** Cut-corner gilt panel with an inner hairline. */
@@ -50,8 +50,8 @@ function DecoButton({ href, children, external }: { href: string; children: Reac
 
 const DoorFrame = () => (
   <div aria-hidden className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(214,179,106,.12) 0 1px, transparent 1px 22px)" }}>
-    <div className="absolute inset-[14px] border-y border-[#d6b36a]/50" />
-    <div className="absolute inset-[24px] border-y border-[#d6b36a]/25" />
+    <div className="absolute inset-[14px] border-y border-[var(--t-accent)]/50" />
+    <div className="absolute inset-[24px] border-y border-[var(--t-accent)]/25" />
   </div>
 );
 
@@ -94,7 +94,7 @@ function Gate({ a, b, label, onOpen }: { a: string; b: string; label: string; on
         <div className="absolute inset-0 rounded-full p-px" style={{ background: GOLD }}><div className="h-full w-full rounded-full bg-[#100e0c]" /></div>
         <p className={`${s.foil} relative text-[2.4rem] leading-none`} style={disp}>{a[0]}<span className="mx-1 text-[1.7rem]" style={scr}>&amp;</span>{b ? b[0] : ""}</p>
       </div>
-      <p data-hint className="absolute bottom-[12%] left-0 right-0 text-center text-[10.5px] uppercase tracking-[0.5em] text-[#d6b36a]">{label}</p>
+      <p data-hint className="absolute bottom-[12%] left-0 right-0 text-center text-[10.5px] uppercase tracking-[0.5em] text-[var(--t-accent)]">{label}</p>
     </div>
   );
 }
@@ -165,8 +165,8 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b0a09] to-transparent" />
       {!compact && dp && (
         <>
-          <p className="absolute left-6 top-1/2 hidden origin-left -translate-y-1/2 -rotate-90 whitespace-nowrap text-[10px] uppercase tracking-[0.6em] text-[#d6b36a]/60 lg:block" style={{ translate: "12px 0" }}>{dp.weekday} · {dp.full}</p>
-          <p className="absolute right-6 top-1/2 hidden origin-right -translate-y-1/2 rotate-90 whitespace-nowrap text-[10px] uppercase tracking-[0.6em] text-[#d6b36a]/60 lg:block" style={{ translate: "-12px 0" }}>{[profile.venue, profile.city].filter(Boolean).join(" · ")}</p>
+          <p className="absolute left-6 top-1/2 hidden origin-left -translate-y-1/2 -rotate-90 whitespace-nowrap text-[10px] uppercase tracking-[0.6em] text-[var(--t-accent)]/60 lg:block" style={{ translate: "12px 0" }}>{dp.weekday} · {dp.full}</p>
+          <p className="absolute right-6 top-1/2 hidden origin-right -translate-y-1/2 rotate-90 whitespace-nowrap text-[10px] uppercase tracking-[0.6em] text-[var(--t-accent)]/60 lg:block" style={{ translate: "-12px 0" }}>{[profile.venue, profile.city].filter(Boolean).join(" · ")}</p>
         </>
       )}
       <div className="relative flex flex-col items-center justify-center px-5 py-10" style={{ minHeight: compact ? 780 : "100svh" }}>
@@ -174,7 +174,7 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
           <div data-hero-arch className="absolute inset-0"><StepArch className="h-full w-full" /></div>
           <div className="absolute inset-0 flex flex-col items-center px-[9%] pt-[17%] text-center">
             <div data-hero-in data-hero-fan className="w-[34cqw]"><Fan rays={26} rings={false} /></div>
-            <p data-hero-in className="mt-[3cqw] uppercase text-[#d6b36a]" style={{ fontSize: "2.3cqw", letterSpacing: "0.5em" }}>{occ === "wedding" ? L.wedding : L.invited}</p>
+            <p data-hero-in className="mt-[3cqw] uppercase text-[var(--t-accent)]" style={{ fontSize: "2.3cqw", letterSpacing: "0.5em" }}>{occ === "wedding" ? L.wedding : L.invited}</p>
             <h1 className="mt-[5cqw] w-full">
               <Name v={a} path="profile.partner1" />
               {b && (
@@ -187,7 +187,7 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
             <div data-hero-in className="mt-[5cqw] w-[62cqw]"><Chevrons /></div>
             {dp && (
               <p data-hero-in className="mt-[4cqw] uppercase text-[#f1e3bf]" style={{ ...disp, fontSize: "4.6cqw", letterSpacing: "0.3em" }}>
-                {dp.dd}<span className="mx-[1.6cqw] text-[#d6b36a]">◆</span>{dp.roman}<span className="mx-[1.6cqw] text-[#d6b36a]">◆</span>{dp.year}
+                {dp.dd}<span className="mx-[1.6cqw] text-[var(--t-accent)]">◆</span>{dp.roman}<span className="mx-[1.6cqw] text-[var(--t-accent)]">◆</span>{dp.year}
               </p>
             )}
             {where && occ !== "greeting" && (
@@ -207,7 +207,7 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
             </div>
           </div>
         </div>
-        {!compact && <div className={`${s.scrollCue} absolute bottom-6 left-1/2 h-10 w-px -translate-x-1/2 bg-gradient-to-b from-[#d6b36a] to-transparent`} />}
+        {!compact && <div className={`${s.scrollCue} absolute bottom-6 left-1/2 h-10 w-px -translate-x-1/2 bg-gradient-to-b from-[var(--t-accent)] to-transparent`} />}
       </div>
     </header>
   );
@@ -227,7 +227,7 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b0a09]/55 via-transparent to-transparent" />
           </div>
         </div>
-        <p className={`hidden text-[10.5px] uppercase leading-[2.4] tracking-[0.5em] text-[#d6b36a]/80 ${compact ? "" : "md:block"}`}>{dp ? <>{dp.weekday}<br />{dp.full}</> : null}</p>
+        <p className={`hidden text-[10.5px] uppercase leading-[2.4] tracking-[0.5em] text-[var(--t-accent)]/80 ${compact ? "" : "md:block"}`}>{dp ? <>{dp.weekday}<br />{dp.full}</> : null}</p>
       </div>
     </div>
   );
@@ -251,7 +251,7 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
             <Eyebrow className="mt-5">{L.chapter} · I</Eyebrow>
             <h2 className={`${s.foil} mt-3 inline-block text-[2.6rem] uppercase leading-[1.05] tracking-[0.14em] md:text-[3.4rem]`} style={disp}>{L.story}</h2>
           </div>
-          <div data-rise className="relative border-l border-[#d6b36a]/30 pl-6 md:pl-10">
+          <div data-rise className="relative border-l border-[var(--t-accent)]/30 pl-6 md:pl-10">
             <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.18rem] font-light leading-[1.85] text-[#e8dcc2] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:text-[4.4rem] first-letter:leading-[0.8] first-letter:text-[#e2c27c] md:text-[1.35rem]" style={{ fontFamily: "var(--wbody)" }}>{profile.story}</E>
             <p className="mt-8 text-[2rem] text-[#e9cf98]" style={scr}>{L.forever}</p>
           </div>
@@ -291,17 +291,17 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
             <div data-rise key={i}>
               <Panel n={14}>
                 <div className={`grid items-stretch ${compact ? "grid-cols-[76px_1fr]" : "grid-cols-[76px_1fr] md:grid-cols-[110px_1fr_auto]"}`}>
-                  <div className="relative flex flex-col items-center justify-center border-r border-dashed border-[#d6b36a]/35 py-6">
+                  <div className="relative flex flex-col items-center justify-center border-r border-dashed border-[var(--t-accent)]/35 py-6">
                     <span className="text-[9px] uppercase tracking-[0.4em] text-[#a89a7c]">No.</span>
                     <span className={`${s.foil} text-[2.6rem] leading-none`} style={disp}>{toRoman(i + 1)}</span>
                   </div>
                   <div className="px-6 py-6 md:px-8">
-                    <p className="text-[10px] uppercase tracking-[0.4em] text-[#d6b36a]">{dateParts(e.date, lang)?.full}{e.time && <span className={compact ? "" : "md:hidden"}>{dateParts(e.date, lang) ? " · " : ""}{e.time}</span>}</p>
+                    <p className="text-[10px] uppercase tracking-[0.4em] text-[var(--t-accent)]">{dateParts(e.date, lang)?.full}{e.time && <span className={compact ? "" : "md:hidden"}>{dateParts(e.date, lang) ? " · " : ""}{e.time}</span>}</p>
                     <h3 className="mt-2 text-[1.7rem] uppercase leading-tight tracking-[0.12em] text-[#f1e3bf] md:text-[2rem]" style={disp}>{e.name}</h3>
                     {e.venue && <p className="mt-1 text-sm tracking-wide text-[#a89a7c]">{e.venue}</p>}
                   </div>
                   {!compact && e.time && (
-                    <div className="hidden items-center border-l border-[#d6b36a]/20 px-8 md:flex">
+                    <div className="hidden items-center border-l border-[var(--t-accent)]/20 px-8 md:flex">
                       <span className={`${s.foil} whitespace-nowrap text-[2.2rem] uppercase`} style={disp}>{e.time}</span>
                     </div>
                   )}
@@ -323,7 +323,7 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
             {profile.venue && profile.city && <p className="mt-3 text-sm uppercase tracking-[0.4em] text-[#a89a7c]">{profile.city}</p>}
             <div className="mt-9"><DecoButton href={mapUrl(profile)} external>{L.directions}</DecoButton></div>
             {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
-              <div className="mt-12 border-t border-[#d6b36a]/25 pt-8">
+              <div className="mt-12 border-t border-[var(--t-accent)]/25 pt-8">
                 <Eyebrow className="mb-3">{L.travel}</Eyebrow>
                 <p className="text-[1.05rem] font-light leading-relaxed text-[#cfc2a4]">{L.travelText}</p>
               </div>
@@ -377,7 +377,7 @@ export default function GatsbySite({ profile, design, heroUrl, calendarUrl, chil
         <div data-drawon><Fan rays={30} className="mx-auto w-56" /></div>
         <div className="relative mx-auto -mt-2 h-28 w-28">
           <div className="absolute inset-[14px] rotate-45 p-px" style={{ background: GOLD }}><div className="h-full w-full bg-[#0b0a09]" /></div>
-          <div className="absolute inset-[22px] rotate-45 border border-[#d6b36a]/40" />
+          <div className="absolute inset-[22px] rotate-45 border border-[var(--t-accent)]/40" />
           <p className={`${s.foil} absolute inset-0 flex items-center justify-center text-[1.9rem]`} style={disp}>{a[0]}{b ? <span className="mx-0.5 text-[1.3rem]" style={scr}>&amp;</span> : null}{b?.[0]}</p>
         </div>
         {profile.blessing && <E as="p" path="profile.blessing" className="mt-6 block text-[2.2rem] text-[#e9cf98]" style={scr}>{profile.blessing}</E>}

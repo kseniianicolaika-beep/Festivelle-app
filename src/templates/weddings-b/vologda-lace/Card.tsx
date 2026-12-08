@@ -63,7 +63,7 @@ export default function VologdaCard({ kind, profile, design, photoUrl, animate =
     </p>
   );
   const footer = (size = 5) => c.footer && (
-    <E as="p" path={design.texts?.footer ? "texts.footer" : "profile.blessing"} className="block leading-tight" style={{ ...scr, fontSize: cq(size), color: VL.rose }}>{c.footer}</E>
+    <E as="p" path={design.texts?.footer ? "texts.footer" : "profile.blessing"} className="block leading-tight" style={{ ...scr, fontSize: cq(size), color: "var(--t-accent)" }}>{c.footer}</E>
   );
   const crowns = (w = 13) => (
     <div className="flex items-end justify-center" style={{ gap: cq(0.6) }}>
@@ -89,7 +89,7 @@ export default function VologdaCard({ kind, profile, design, photoUrl, animate =
         {caps(c.eyebrow, 2.6, "texts.eyebrow")}
         {names(8.5)}
         {caps(`${dp?.year ?? ""}${c.where ? ` · ${c.where}` : ""}`, 2, undefined, VL.muted)}
-        <p data-in className="italic" style={{ ...disp, fontSize: cq(2.8), color: VL.rose }}>{c.sub}</p>
+        <p data-in className="italic" style={{ ...disp, fontSize: cq(2.8), color: "var(--t-accent)" }}>{c.sub}</p>
       </>);
       break;
     case "event":
@@ -97,7 +97,7 @@ export default function VologdaCard({ kind, profile, design, photoUrl, animate =
         <div data-in className={s.swing}><Bell rope={18} style={{ width: cq(9) }} /></div>
         {names(7)}
         <p data-in className="italic" style={{ ...disp, fontSize: cq(3.4), color: VL.muted }}>{c.lead}</p>
-        <E as="h3" path="texts.headline" className="block leading-none" style={{ ...scr, fontSize: cq(fit(c.headline, 11, 74, 0.42)), color: VL.rose }}>{c.headline}</E>
+        <E as="h3" path="texts.headline" className="block leading-none" style={{ ...scr, fontSize: cq(fit(c.headline, 11, 74, 0.42)), color: "var(--t-accent)" }}>{c.headline}</E>
         {div(40)}
         {date(3)}
         {place(3.2)}
@@ -184,7 +184,7 @@ export default function VologdaCard({ kind, profile, design, photoUrl, animate =
         <E as="p" path="texts.body" className="block italic" style={{ ...disp, fontSize: cq(4), color: VL.muted, maxWidth: cq(70) }}>{c.body}</E>
         <E as="p" path="texts.hashtag" className="block break-all leading-tight" style={{ ...disp, fontSize: cq(fit(c.hashtag, 8.6, 78, 0.5)), color: VL.ink }}>{c.hashtag}</E>
         {div(44)}
-        <p data-in style={{ ...scr, fontSize: cq(5), color: VL.rose }}>{both}</p>
+        <p data-in style={{ ...scr, fontSize: cq(5), color: "var(--t-accent)" }}>{both}</p>
       </>);
       break;
     case "thankyou":
@@ -200,7 +200,7 @@ export default function VologdaCard({ kind, profile, design, photoUrl, animate =
             <E as="h3" path="texts.headline" className="block leading-none" style={{ ...scr, fontSize: cq(fit(c.headline, 10, 48, 0.42)), color: VL.ink }}>{c.headline}</E>
             <div data-in style={{ width: cq(30) }}><Divider /></div>
             <E as="p" multiline path="texts.body" className="block italic leading-snug" style={{ ...disp, fontSize: cq(3), color: VL.muted, maxWidth: cq(46) }}>{c.body}</E>
-            <p data-in style={{ ...scr, fontSize: cq(3.8), color: VL.rose }}>{both}</p>
+            <p data-in style={{ ...scr, fontSize: cq(3.8), color: "var(--t-accent)" }}>{both}</p>
           </div>
         </div>
       );

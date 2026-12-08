@@ -5,8 +5,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import Lenis from "lenis";
-import { FONT_PAIRS, isFontPair } from "@/lib/fonts";
-import { templateById } from "@/lib/catalog";
+import { FONT_PAIRS } from "@/lib/fonts";
+import { customPair } from "@/templates/_kit/fonts";
 import { KINDS, sectionLayout, type Design, type Kind, type SectionId } from "@/lib/templates";
 import { FONT_CLASS } from "./fonts";
 
@@ -76,8 +76,9 @@ export function lookStyle(look: Look, design: Design | undefined, templateId: st
   const bg = hex(p?.bg) ?? look.bg;
   const ink = hex(p?.ink) ?? look.ink;
   const accent = hex(p?.accent) ?? look.accent;
-  const own = templateById(templateId)?.fonts;
-  const pair = design?.fonts && design.fonts !== own && isFontPair(design.fonts) ? FONT_PAIRS[design.fonts] : null;
+  // Same rule as <TemplateFonts>: a pairing applies only if it differs from the catalog default.
+  const id = customPair(design ? { ...design, template: design.template ?? templateId } : undefined);
+  const pair = id ? FONT_PAIRS[id] : null;
   const display = pair?.display ?? look.display;
   const script = pair?.script ?? look.script;
   const body = pair?.body ?? look.body;

@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type { SiteProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts } from "@/lib/occasions";
-import { F } from "../../celebrate/_shared/fonts";
+import { F } from "../../business/_shared/fonts";
 import { Grain } from "../../celebrate/_shared/ui";
 import { gsap, burstFrom } from "../../celebrate/_shared/motion";
 import { HolidaySite, type Skin } from "../_shared/HolidaySite";
@@ -57,7 +57,7 @@ export default function Site(props: SiteProps) {
       <p data-hero-in className="relative text-[11px] uppercase tracking-[0.5em] text-[var(--t-muted)]">{L.invited}</p>
       <h1 data-title className={`dp-foil relative mt-4 leading-[0.95] ${compact ? "text-[68px]" : "text-[clamp(4.2rem,13vw,9.5rem)]"}`} style={{ fontFamily: F.yatra }}>{f.name}</h1>
       <p data-hero-in className={`relative mt-2 text-[var(--t-accent)] ${compact ? "text-3xl" : "text-[2.2rem] md:text-5xl"}`} style={{ fontFamily: F.vibes }}>{L.hosted}</p>
-      <h2 data-hero-in className={`relative leading-tight ${compact ? "text-4xl" : "text-[clamp(2.2rem,6vw,4rem)]"}`} style={{ fontFamily: F.cinzel }}><E path="profile.partner1">{name}</E></h2>
+      <h2 data-hero-in className={`relative leading-tight ${compact ? "text-4xl" : "text-[clamp(2.2rem,6vw,4rem)]"}`} style={{ fontFamily: F.cinzelD }}><E path="profile.partner1">{name}</E></h2>
 
       <button type="button" onClick={compact ? undefined : light} aria-label={L.light} className={`relative mt-8 w-full outline-none ${compact ? "max-w-[420px] cursor-default" : "max-w-[720px] cursor-pointer"}`}>
         <div data-row className="relative z-10 flex items-end justify-center">

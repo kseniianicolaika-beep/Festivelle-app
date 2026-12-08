@@ -4,7 +4,7 @@ import type { SiteProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts, occasionInvite } from "@/lib/occasions";
 import { Network, CN_CSS } from "./art";
-import { FONT_VARS, F } from "../../celebrate/_shared/fonts";
+import { FONT_VARS, F } from "../../business/_shared/fonts";
 import { Sections, Countdown, HeroPhoto, tplVars } from "../../celebrate/_shared/ui";
 import { useScene, useLenis, revealAll, gsap } from "../../celebrate/_shared/motion";
 import { words, fmt, where, mapHref, media, dateParts, bizLine, agendaOf } from "../_shared/words";
@@ -93,7 +93,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
               <div className="text-center md:text-left">
                 <p data-r className="text-[10px] uppercase tracking-[0.55em] text-[var(--t-muted)]">{L.about}</p>
                 <h2 data-r className="cn-gold mt-3 text-[2.3rem] leading-none md:text-[3.2rem]" style={{ fontFamily: F.prata }}>{name}</h2>
-                {profile.story && <E as="p" multiline path="profile.story" className="mt-8 block whitespace-pre-line text-[1.35rem] leading-[1.7] md:text-[1.5rem]" style={{ fontFamily: F.corm }}>{profile.story}</E>}
+                {profile.story && <E as="p" multiline path="profile.story" className="mt-8 block whitespace-pre-line text-[1.35rem] leading-[1.7] md:text-[1.5rem]" style={{ fontFamily: F.cormB }}>{profile.story}</E>}
               </div>
             </section>
           ) : null,

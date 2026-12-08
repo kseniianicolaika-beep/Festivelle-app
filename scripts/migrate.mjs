@@ -393,6 +393,8 @@ const statements = [
   )`,
   `CREATE INDEX IF NOT EXISTS print_orders_wedding_idx ON print_orders(wedding_id, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS print_orders_provider_idx ON print_orders(provider, provider_order_id)`,
+  // ── RSVP phone (2026-12-08): optional, shown to hosts in the guest list and CSV export only ──
+  `ALTER TABLE rsvps ADD COLUMN IF NOT EXISTS phone text`,
 ];
 
 for (const s of statements) await sql.query(s);

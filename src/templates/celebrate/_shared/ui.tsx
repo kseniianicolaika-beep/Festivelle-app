@@ -4,7 +4,8 @@ import { KINDS, sectionLayout, type Design, type Kind, type SectionId } from "@/
 import type { Profile } from "@/lib/profile";
 import type { Theme } from "@/lib/themes";
 import { themeVars } from "@/lib/themes";
-import { fontVars } from "@/lib/fonts";
+import { FONT_PAIRS } from "@/lib/fonts";
+import { customPair } from "@/templates/_kit/fonts";
 import { templateById } from "@/lib/catalog";
 
 /**
@@ -20,7 +21,8 @@ export function tplVars(id: string, theme: Theme, design: Design | undefined, ow
   if (hex(p?.accent)) v["--t-accent"] = p!.accent!;
   if (hex(p?.bg)) { v["--t-bg"] = p!.bg!; v["--t-surface"] = p!.bg!; }
   if (hex(p?.ink)) v["--t-ink"] = p!.ink!;
-  if (design?.fonts && design.fonts !== cat?.fonts) Object.assign(v, fontVars(design.fonts));
+  const pair = customPair(design ? { ...design, template: design.template ?? id } : undefined);
+  if (pair) { const f = FONT_PAIRS[pair]; Object.assign(v, { "--f-display": f.display, "--f-script": f.script, "--f-body": f.body }); }
   return v;
 }
 

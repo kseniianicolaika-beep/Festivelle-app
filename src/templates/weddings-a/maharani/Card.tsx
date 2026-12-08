@@ -5,7 +5,7 @@ import { E } from "@/components/designs/Editable";
 import { nameParts } from "@/lib/occasions";
 import { INVOCATIONS } from "@/lib/motifs";
 import { cardText, dateParts, fit, langOf, shapeOf } from "../_shared/data";
-import { CardRoot, ff } from "../_shared/ui";
+import { accentAs, CardRoot, ff } from "../_shared/ui";
 import { archMask, archPath, ArchMark, Damask, Diya, PalaceLake, Toran, ZariBand } from "./art";
 import { FACES, FONTS, GOLD } from "./faces";
 import "./maharani.css";
@@ -47,7 +47,7 @@ export default function MaharaniCard({ kind, profile, theme, design, animate = t
     return (
       <div data-in className={`mah-names flex ${opts.row ? "flex-row flex-wrap items-baseline justify-center gap-x-[2.4cqw]" : "flex-col items-center"} text-center leading-[1.04]`} style={ff.display}>
         <E path="profile.partner1" className="wa-foil block tracking-[0.07em]" style={{ fontSize: `${s}cqw` }}>{a}</E>
-        {b && <span className="block text-[#ffd98a]" style={{ fontFamily: "var(--wa-vibes), cursive", fontSize: `${s * 0.66}cqw`, lineHeight: 1.1 }}>&amp;</span>}
+        {b && <span className="block text-[#ffd98a]" style={{ fontFamily: "var(--f-script, var(--wa-vibes)), cursive", fontSize: `${s * 0.66}cqw`, lineHeight: 1.1 }}>&amp;</span>}
         {b && <E path="profile.partner2" className="wa-foil block tracking-[0.07em]" style={{ fontSize: `${s}cqw` }}>{b}</E>}
       </div>
     );
@@ -65,7 +65,7 @@ export default function MaharaniCard({ kind, profile, theme, design, animate = t
     </>
   );
   const root = (cls: string, children: React.ReactNode) => (
-    <CardRoot kind={kind} theme={theme} design={design} profile={profile} tplId="maharani" faces={FACES} fonts={FONTS} animate={animate} style={{ ...GOLD, ...ff.body }} className={`mah wa-paper wa-paper-dark bg-[var(--t-bg)] text-[var(--t-ink)] ${cls} ${className ?? ""}`}>
+    <CardRoot kind={kind} theme={theme} design={design} profile={profile} tplId="maharani" faces={FACES} fonts={FONTS} animate={animate} style={{ ...GOLD, ...accentAs(design, "--t-gold"), ...ff.body }} className={`mah wa-paper wa-paper-dark bg-[var(--t-bg)] text-[var(--t-ink)] ${cls} ${className ?? ""}`}>
       {frame}
       {children}
     </CardRoot>

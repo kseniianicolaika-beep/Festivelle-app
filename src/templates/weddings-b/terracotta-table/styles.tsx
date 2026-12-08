@@ -25,7 +25,7 @@ const CSS = `
 }
 .tt-label { font-family: var(--wb-manrope), var(--font-deva), system-ui, sans-serif; text-transform: uppercase; letter-spacing: .34em; font-weight: 500; }
 .tt-pill { display: inline-flex; align-items: center; gap: .6em; border: 1px solid currentColor; border-radius: 999px; padding: .95em 1.8em; transition: background .4s, color .4s; }
-.tt-pill:hover { background: #b8572f; color: #fbeee0; border-color: #b8572f; }
+.tt-pill:hover { background: var(--t-accent); color: #fbeee0; border-color: var(--t-accent); }
 .tt-title { text-shadow: 0 1px 24px rgba(255,236,200,.55); }
 `;
 export const TerraStyles = () => <StyleTag id="wb-terracotta" css={CSS} />;

@@ -10,6 +10,7 @@ import { INVOCATIONS } from "@/lib/motifs";
 import { KINDS, type Design, type Kind } from "@/lib/templates";
 import { Motif } from "../Motif";
 import { bespokeFor } from "@/templates/registry";
+import { TemplateFonts } from "@/templates/_kit/fonts";
 import { Sparkles } from "../fx/Sparkles";
 
 type Props = { kind: Kind; layout: string; design: Design; profile: Profile; theme: Theme; photoUrl?: string | null; animate?: boolean; className?: string };
@@ -58,7 +59,7 @@ const Corner = ({ className }: { className: string }) => (
 
 export function Paper(props: Props) {
   const B = bespokeFor(props.design?.template);
-  if (B) return <B.card {...props} />;
+  if (B) return <TemplateFonts design={props.design}><B.card {...props} /></TemplateFonts>;
   return <GenericPaper {...props} />;
 }
 

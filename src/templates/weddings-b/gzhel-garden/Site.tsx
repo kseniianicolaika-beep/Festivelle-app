@@ -11,12 +11,12 @@ import { s, GzhelStyles } from "./styles";
 const disp: CSSProperties = { fontFamily: "var(--wd)" };
 
 const Kicker = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <p className={`text-[10.5px] font-semibold uppercase tracking-[0.38em] text-[#1c3f94] ${className}`}>{children}</p>
+  <p className={`text-[10.5px] font-semibold uppercase tracking-[0.38em] text-[var(--t-accent)] ${className}`}>{children}</p>
 );
 
 function Head({ no, kicker, title }: { no: string; kicker?: string; title: ReactNode }) {
   return (
-    <div data-rise className="mb-12 flex items-end gap-5 border-b border-[#1c3f94]/25 pb-5 md:mb-16">
+    <div data-rise className="mb-12 flex items-end gap-5 border-b border-[var(--t-accent)]/25 pb-5 md:mb-16">
       <span className="text-[3.4rem] leading-none text-[#a9bfee] md:text-[5rem]" style={disp}>{no}</span>
       <div className="pb-1">
         {kicker && <Kicker className="mb-2">{kicker}</Kicker>}
@@ -27,7 +27,7 @@ function Head({ no, kicker, title }: { no: string; kicker?: string; title: React
 }
 
 const Btn = ({ href, children, external }: { href: string; children: ReactNode; external?: boolean }) => (
-  <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="inline-flex items-center gap-3 rounded-full bg-[#1c3f94] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-[#11286a]">
+  <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="inline-flex items-center gap-3 rounded-full bg-[var(--t-accent)] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-white transition hover:bg-[#11286a]">
     {children}<span aria-hidden>→</span>
   </a>
 );
@@ -87,8 +87,8 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
     <header className={`relative overflow-hidden ${s.glaze}`} style={{ minHeight: compact ? undefined : "100svh" }}>
       <div className={`relative mx-auto grid max-w-7xl items-center gap-6 px-6 ${compact ? "py-12" : "py-10 md:min-h-[100svh] md:grid-cols-[1.1fr_1fr] md:gap-10 md:px-12"}`}>
         <div className={`relative z-10 text-center ${compact ? "order-2" : "order-2 md:order-1 md:text-left"}`}>
-          <div data-hero-in className={`mb-8 flex items-center justify-center gap-4 border-y border-[#1c3f94]/25 py-2.5 ${compact ? "" : "md:justify-start"}`}>
-            <Kicker>Gzhel</Kicker><span className="h-1 w-1 rounded-full bg-[#1c3f94]" /><Kicker>{dp ? `№ ${dp.mm} · ${dp.year}` : "№ 01"}</Kicker>
+          <div data-hero-in className={`mb-8 flex items-center justify-center gap-4 border-y border-[var(--t-accent)]/25 py-2.5 ${compact ? "" : "md:justify-start"}`}>
+            <Kicker>Gzhel</Kicker><span className="h-1 w-1 rounded-full bg-[var(--t-accent)]" /><Kicker>{dp ? `№ ${dp.mm} · ${dp.year}` : "№ 01"}</Kicker>
           </div>
           <Kicker className="mb-5">{occ === "wedding" ? L.wedding : L.invited}</Kicker>
           <h1 className="leading-[0.92] text-[#0f1f4d]" style={{ ...disp, fontSize: nameFs }}>
@@ -102,7 +102,7 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
           </h1>
           <div data-hero-in className={`mx-auto mt-6 w-56 ${compact ? "" : "md:mx-0"}`}><Swash className="w-full" /></div>
           <p data-hero-in className="mt-5 text-[1.05rem] font-light text-[#5d6b8f]">{occasionLine(profile)}</p>
-          <div data-hero-in className={`mt-8 flex flex-wrap items-stretch justify-center gap-px overflow-hidden rounded-2xl border border-[#1c3f94]/20 bg-[#1c3f94]/20 ${compact ? "" : "md:inline-flex md:justify-start"}`}>
+          <div data-hero-in className={`mt-8 flex flex-wrap items-stretch justify-center gap-px overflow-hidden rounded-2xl border border-[var(--t-accent)]/20 bg-[var(--t-accent)]/20 ${compact ? "" : "md:inline-flex md:justify-start"}`}>
             {dp && (
               <div className="bg-white px-5 py-3 text-left">
                 <p className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#5d6b8f]">{L.when}</p>
@@ -181,7 +181,7 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
               </div>
             </div>
             <div data-rise>
-              <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.15rem] font-light leading-[1.85] text-[#24325a] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:text-[5rem] first-letter:leading-[0.78] first-letter:text-[#1c3f94] md:text-[1.3rem]" style={{ fontFamily: "var(--wbody)" }}>{profile.story}</E>
+              <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.15rem] font-light leading-[1.85] text-[#24325a] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:text-[5rem] first-letter:leading-[0.78] first-letter:text-[var(--t-accent)] md:text-[1.3rem]" style={{ fontFamily: "var(--wbody)" }}>{profile.story}</E>
               <p className="mt-8 text-[1.6rem] italic text-[#2a5bd7]" style={disp}>{L.forever}</p>
             </div>
           </div>
@@ -194,20 +194,20 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
           <Head no={no()} kicker={L.save} title={L.details} />
           <div className={`grid gap-6 ${compact ? "" : "md:grid-cols-2"}`}>
             {dp && (
-              <div data-rise className="relative overflow-hidden rounded-[28px] border border-[#1c3f94]/25 bg-white p-8 md:p-12">
+              <div data-rise className="relative overflow-hidden rounded-[28px] border border-[var(--t-accent)]/25 bg-white p-8 md:p-12">
                 <Corner className="absolute right-0 top-0 w-28 -scale-x-100" />
                 <Kicker>{L.when}</Kicker>
-                <p className="mt-4 text-[7rem] leading-[0.8] text-[#1c3f94] md:text-[9rem]" style={disp}>{dp.day}</p>
+                <p className="mt-4 text-[7rem] leading-[0.8] text-[var(--t-accent)] md:text-[9rem]" style={disp}>{dp.day}</p>
                 <p className="mt-3 text-[1.8rem] text-[#0f1f4d]" style={disp}>{dp.month} {dp.year}</p>
                 <p className="mt-1 text-sm uppercase tracking-[0.25em] text-[#5d6b8f]">{dp.weekday}{events[0]?.time ? ` · ${events[0].time}` : ""}</p>
               </div>
             )}
             {where && (
-              <div data-rise className={`relative overflow-hidden rounded-[28px] bg-[#1c3f94] p-8 text-white md:p-12 ${s.net}`} style={{ backgroundColor: GZ.cobalt, backgroundBlendMode: "overlay" }}>
+              <div data-rise className={`relative overflow-hidden rounded-[28px] bg-[var(--t-accent)] p-8 text-white md:p-12 ${s.net}`} style={{ backgroundColor: "var(--t-accent)", backgroundBlendMode: "overlay" }}>
                 <Kicker className="text-[#a9bfee]!">{L.where}</Kicker>
                 <E as="p" path={profile.venue ? "profile.venue" : "profile.city"} className="mt-5 block text-[2.6rem] leading-[1.02] md:text-[3.4rem]" style={disp}>{where}</E>
                 {profile.venue && profile.city && <p className="mt-3 text-sm uppercase tracking-[0.25em] text-[#dbe5fa]">{profile.city}</p>}
-                <a href={mapUrl(profile)} target="_blank" rel="noreferrer" className="mt-10 inline-flex items-center gap-3 rounded-full bg-white px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#1c3f94]">{L.directions} →</a>
+                <a href={mapUrl(profile)} target="_blank" rel="noreferrer" className="mt-10 inline-flex items-center gap-3 rounded-full bg-white px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--t-accent)]">{L.directions} →</a>
               </div>
             )}
           </div>
@@ -218,10 +218,10 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
       <section className="relative px-6 py-20 md:px-12 md:py-28">
         <div className="mx-auto max-w-6xl">
           <Head no={no()} kicker={L.ceremony} title={L.events} />
-          <ol className="divide-y divide-[#1c3f94]/15 border-y border-[#1c3f94]/15">
+          <ol className="divide-y divide-[var(--t-accent)]/15 border-y border-[var(--t-accent)]/15">
             {events.map((e, i) => (
               <li data-rise key={i} className={`grid items-baseline gap-2 py-7 ${compact ? "" : "md:grid-cols-[180px_1fr_auto] md:gap-8"}`}>
-                <span className="text-[2.6rem] leading-none text-[#1c3f94] md:text-[3.2rem]" style={disp}>{e.time || String(i + 1).padStart(2, "0")}</span>
+                <span className="text-[2.6rem] leading-none text-[var(--t-accent)] md:text-[3.2rem]" style={disp}>{e.time || String(i + 1).padStart(2, "0")}</span>
                 <div className="flex items-baseline gap-4">
                   <h3 className="text-[1.7rem] leading-tight text-[#0f1f4d] md:text-[2.2rem]" style={disp}>{e.name}</h3>
                   <span className={`${s.leader} hidden ${compact ? "" : "md:block"}`} />
@@ -244,7 +244,7 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
               {profile.city && <p className="text-[1.8rem] text-[#0f1f4d]" style={disp}>{profile.city}</p>}
               <div className="mt-6"><Btn href={mapUrl(profile)} external>{L.directions}</Btn></div>
               {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
-                <div className="mt-10 border-t border-[#1c3f94]/20 pt-6">
+                <div className="mt-10 border-t border-[var(--t-accent)]/20 pt-6">
                   <Kicker className="mb-3">{L.travel}</Kicker>
                   <p className="font-light leading-relaxed text-[#24325a]">{L.travelText}</p>
                 </div>
@@ -260,7 +260,7 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
           <Head no={no()} title={L.gallery} />
           <div className={`grid grid-cols-2 gap-5 ${compact ? "" : "md:grid-cols-3 md:gap-8"}`}>
             {gallery.map((k, i) => (
-              <div data-rise key={k} className={`overflow-hidden ${i % 3 === 1 ? "rounded-full" : "rounded-[28px]"} border-4 border-white shadow-[0_20px_40px_-24px_rgba(17,40,106,.5)] ring-1 ring-[#1c3f94]/25`}>
+              <div data-rise key={k} className={`overflow-hidden ${i % 3 === 1 ? "rounded-full" : "rounded-[28px]"} border-4 border-white shadow-[0_20px_40px_-24px_rgba(17,40,106,.5)] ring-1 ring-[var(--t-accent)]/25`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img data-edit-photo="gallery" data-gallery-key={k} src={media(k)} alt="" loading="lazy" className="aspect-square w-full object-cover" />
               </div>
@@ -273,15 +273,15 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
       <section className="relative px-6 py-20 md:py-28">
         <div className="mx-auto max-w-xl">
           <div data-paint className="mx-auto mb-6 w-44"><Sprig /></div>
-          <div data-rise className="rounded-[32px] border border-[#1c3f94]/30 bg-white p-2 shadow-[0_30px_60px_-36px_rgba(17,40,106,.55)]">
-            <div className="rounded-[26px] border border-[#1c3f94]/15 p-7 md:p-10">{children}</div>
+          <div data-rise className="rounded-[32px] border border-[var(--t-accent)]/30 bg-white p-2 shadow-[0_30px_60px_-36px_rgba(17,40,106,.55)]">
+            <div className="rounded-[26px] border border-[var(--t-accent)]/15 p-7 md:p-10">{children}</div>
           </div>
         </div>
       </section>
     ),
     info: design?.texts?.body && (
       <section className="relative px-6 py-16">
-        <div data-rise className="mx-auto max-w-2xl rounded-[28px] border border-[#1c3f94]/25 bg-white p-8 text-center md:p-12">
+        <div data-rise className="mx-auto max-w-2xl rounded-[28px] border border-[var(--t-accent)]/25 bg-white p-8 text-center md:p-12">
           <Kicker className="mb-4">{L.info}</Kicker>
           <E as="p" multiline path="texts.body" className="block whitespace-pre-line text-[1.1rem] font-light leading-relaxed text-[#24325a]">{design.texts.body}</E>
         </div>
@@ -298,7 +298,7 @@ export default function GzhelSite({ profile, design, heroUrl, calendarUrl, child
       <footer className="relative px-6 pb-14 pt-20 text-center">
         <div data-paint className="mx-auto w-40"><Plate /></div>
         <p className="mt-6 text-[2.4rem] leading-none text-[#0f1f4d]" style={disp}>{a}{b ? <span className="italic text-[#2a5bd7]"> &amp; </span> : null}{b}</p>
-        {profile.blessing && <E as="p" path="profile.blessing" className="mx-auto mt-4 block max-w-md text-[1.2rem] italic text-[#1c3f94]" style={disp}>{profile.blessing}</E>}
+        {profile.blessing && <E as="p" path="profile.blessing" className="mx-auto mt-4 block max-w-md text-[1.2rem] italic text-[var(--t-accent)]" style={disp}>{profile.blessing}</E>}
         {dp && <Kicker className="mt-5 text-[#5d6b8f]!">{dp.full}</Kicker>}
         <div className="mt-10 text-xs text-[#5d6b8f]">{credit}</div>
       </footer>

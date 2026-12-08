@@ -38,7 +38,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
     const sz = fit(both, size * scale, 84, 0.42);
     return (
       <h2 data-write className="font-bold leading-[0.95]" style={{ ...hand, fontSize: cq(sz), color }}>
-        <E path="profile.partner1">{c.a}</E>{c.b && <><span className="text-[#d2462e]"> &amp; </span><E path="profile.partner2">{c.b}</E></>}
+        <E path="profile.partner1">{c.a}</E>{c.b && <><span className="text-[var(--t-accent)]"> &amp; </span><E path="profile.partner2">{c.b}</E></>}
       </h2>
     );
   };
@@ -57,7 +57,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
   switch (kind) {
     case "save":
       body = col(3, <>
-        <E as="p" path="texts.eyebrow" className="block text-[#d2462e]" style={{ ...hand, fontSize: cq(9), lineHeight: 1, transform: "rotate(-3deg)" }}><span data-write className="inline-block">{c.eyebrow}!</span></E>
+        <E as="p" path="texts.eyebrow" className="block text-[var(--t-accent)]" style={{ ...hand, fontSize: cq(9), lineHeight: 1, transform: "rotate(-3deg)" }}><span data-write className="inline-block">{c.eyebrow}!</span></E>
         <div data-in style={{ width: cq(70), transform: "rotate(-2deg)" }}><CalendarPage iso={c.iso} lang={c.lang} style={{ fontSize: cq(3.4) }} /></div>
         {names(8.5)}
         <div className="flex flex-wrap items-center justify-center" style={{ gap: cq(2) }}>{whereLabel(2.3)}</div>
@@ -71,7 +71,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
         <div data-in className={`${s.sticky} relative`} style={{ background: STICKY[0], width: cq(72), transform: "rotate(-2.5deg)", padding: `${cq(8)} ${cq(6)}` }}>
           <Tape i={1} className="!left-[28%] !top-[-8%] !h-[16%] !w-[44%]" />
           <E as="h3" path="texts.headline" className="block font-bold leading-[1]" style={{ ...hand, fontSize: cq(fit(c.headline, 13, 60, 0.45)) }}>{c.headline}</E>
-          {c.time && <p className="mt-[2cqw] text-[#d2462e]" style={{ ...hand, fontSize: cq(8) }}>{c.time}</p>}
+          {c.time && <p className="mt-[2cqw] text-[var(--t-accent)]" style={{ ...hand, fontSize: cq(8) }}>{c.time}</p>}
           <Heart className="absolute bottom-[8%] right-[7%] w-[10cqw] rotate-12" />
         </div>
         <div className="flex flex-wrap items-center justify-center" style={{ gap: cq(2.4) }}>{dp && label(c.date, 1.5, 2.6)}{whereLabel(2.6)}</div>
@@ -79,7 +79,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
       break;
     case "story":
       body = col(5, <>
-        <E as="p" path="texts.eyebrow" className="block text-[#d2462e]" style={{ ...hand, fontSize: cq(8), transform: "rotate(-3deg)" }}><span data-write className="inline-block">{c.eyebrow}!</span></E>
+        <E as="p" path="texts.eyebrow" className="block text-[var(--t-accent)]" style={{ ...hand, fontSize: cq(8), transform: "rotate(-3deg)" }}><span data-write className="inline-block">{c.eyebrow}!</span></E>
         <div className="relative" style={{ width: cq(80), height: cq(92) }}>
           <div className="absolute left-0 top-[6%]">{pol(56, -8, "♥", 6, 3, 1, 3)}</div>
           <div className="absolute right-0 top-0">{pol(58, 6, us, 5.4, 0, 2, 1)}</div>
@@ -91,7 +91,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
       break;
     case "post":
       body = col(2.6, <>
-        <E as="p" path="texts.eyebrow" className="block text-[#d2462e]" style={{ ...hand, fontSize: cq(6.4), transform: "rotate(-2deg)" }}><span data-write className="inline-block">{c.eyebrow}!</span></E>
+        <E as="p" path="texts.eyebrow" className="block text-[var(--t-accent)]" style={{ ...hand, fontSize: cq(6.4), transform: "rotate(-2deg)" }}><span data-write className="inline-block">{c.eyebrow}!</span></E>
         <Polaroid develop={animate} tapes={2} tape={0} style={{ width: cq(54), transform: "rotate(3deg)" }} caption={<span className="font-bold" style={{ fontSize: cq(fit(both, 5.4, 46, 0.42)) }}>{both}</span>}>{photo()}</Polaroid>
         <div className="flex items-center" style={{ gap: cq(2) }}>{dateLabel(2.1)}</div>
       </>);
@@ -113,13 +113,13 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
           <span className={s.pin} style={{ left: "50%", top: cq(3), marginLeft: -7 }} />
           <E as="h3" path="texts.headline" className="block font-bold leading-none" style={{ ...hand, fontSize: cq(menu ? 13 : 9) }}><span data-write className="inline-block">{c.headline}</span></E>
           <div data-in style={{ width: cq(menu ? 50 : 44) }}><Underline className="h-[3cqw] w-full" /></div>
-          <p data-in className="text-[#d2462e]" style={{ ...hand, fontSize: cq(menu ? 6 : 4.6), lineHeight: "1.9em" }}>{both}</p>
+          <p data-in className="text-[var(--t-accent)]" style={{ ...hand, fontSize: cq(menu ? 6 : 4.6), lineHeight: "1.9em" }}>{both}</p>
           <ul className="mt-[1.9em]" style={{ display: "flex", flexDirection: "column", gap: menu ? "1.9em" : "0.95em" }}>
             {c.items.map((it, i) => (
               <li data-in key={i} className="relative">
                 <span className="absolute" style={{ left: menu ? "-1.6em" : "-1.5em", top: "0.15em", fontSize: "1em" }}>
                   {menu ? <Heart className="w-[0.9em]" /> : <span className="inline-block h-[0.85em] w-[0.85em] rounded-[2px] border border-[#2b2724]/70 align-middle" />}
-                  {!menu && <svg viewBox="0 0 20 20" className="absolute left-[0.05em] top-[-0.25em] w-[1.1em]" fill="none" stroke="#d2462e" strokeWidth="2.6" strokeLinecap="round"><path data-draw d="M3 10l5 6L18 2" /></svg>}
+                  {!menu && <svg viewBox="0 0 20 20" className="absolute left-[0.05em] top-[-0.25em] w-[1.1em]" fill="none" stroke="var(--t-accent)" strokeWidth="2.6" strokeLinecap="round"><path data-draw d="M3 10l5 6L18 2" /></svg>}
                 </span>
                 <E as="p" path={`items.${i}.title`} className="block font-bold leading-[1.1]" style={{ ...hand, fontSize: "1.55em" }}>{it.title}</E>
                 {it.detail && <E as="p" path={`items.${i}.detail`} className={`${s.mono} block leading-snug opacity-75`} style={{ fontSize: "0.62em", marginTop: "0.3em" }}>{it.detail}</E>}
@@ -135,7 +135,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
       body = col(0, <>
         <Polaroid tapes={2} tape={2} style={{ width: cq(66), transform: "rotate(-3deg)" }} caption={<span style={{ fontSize: cq(6) }}><E path="texts.headline">{c.headline}</E></span>}>
           <div className={`${s.paper} absolute inset-0 grid place-items-center`}>
-            <span className="relative font-bold leading-none text-[#d2462e]" style={{ ...hand, fontSize: cq(36) }}>
+            <span className="relative font-bold leading-none text-[var(--t-accent)]" style={{ ...hand, fontSize: cq(36) }}>
               {c.number}
               <Scribble className="absolute left-[-40%] top-[-10%] h-[120%] w-[180%]" seed={c.number + 2} />
             </span>
@@ -147,7 +147,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
     case "hashtag":
       body = col(3.4, <>
         <E as="p" path="texts.body" className="block text-[#2b2724]/80" style={{ ...hand, fontSize: cq(5.6), maxWidth: cq(76), lineHeight: 1.05 }}>{c.body}</E>
-        <Polaroid develop={animate} tapes={2} tape={4} style={{ width: cq(62), transform: "rotate(-2.5deg)" }} caption={<E path="texts.hashtag" className="font-bold text-[#d2462e]" style={{ fontSize: cq(fit(c.hashtag, 6.4, 54, 0.42)) }}>{c.hashtag}</E>}>{photo()}</Polaroid>
+        <Polaroid develop={animate} tapes={2} tape={4} style={{ width: cq(62), transform: "rotate(-2.5deg)" }} caption={<E path="texts.hashtag" className="font-bold text-[var(--t-accent)]" style={{ fontSize: cq(fit(c.hashtag, 6.4, 54, 0.42)) }}>{c.hashtag}</E>}>{photo()}</Polaroid>
         <div className="flex items-center" style={{ gap: cq(3) }}><Star className="w-[5cqw]" /><span data-in className="text-[#2b2724]" style={{ ...hand, fontSize: cq(4.6) }}>{both}</span><Star className="w-[5cqw]" /></div>
       </>);
       break;
@@ -159,7 +159,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
             <div className="absolute left-[30%] top-[22%]">{pol(30, 6, "♥", 4.2, 0, 1, 1)}</div>
           </div>
           <div className="flex flex-col items-start text-left" style={{ gap: cq(1.6) }}>
-            <E as="h3" path="texts.headline" className="block font-bold leading-[0.9] text-[#d2462e]" style={{ ...hand, fontSize: cq(fit(c.headline, 11, 46, 0.42)) }}><span data-write className="inline-block">{c.headline}!</span></E>
+            <E as="h3" path="texts.headline" className="block font-bold leading-[0.9] text-[var(--t-accent)]" style={{ ...hand, fontSize: cq(fit(c.headline, 11, 46, 0.42)) }}><span data-write className="inline-block">{c.headline}!</span></E>
             <div data-in style={{ width: cq(34) }}><Underline className="h-[2.4cqw] w-full" /></div>
             <E as="p" multiline path="texts.body" className="block text-[#2b2724]" style={{ ...hand, fontSize: cq(3.6), lineHeight: 1.15 }}>{c.body}</E>
             <p data-in className="mt-[1cqw] font-bold text-[#2b2724]" style={{ ...hand, fontSize: cq(4.6) }}>xoxo, {both}</p>
@@ -169,7 +169,7 @@ export default function PolaroidCard({ kind, profile, design, photoUrl, animate 
       break;
     case "greeting":
       body = col(3.4, <>
-        <E as="p" path="texts.eyebrow" className="block text-[#d2462e]" style={{ ...hand, fontSize: cq(5.4) }}>{c.eyebrow}</E>
+        <E as="p" path="texts.eyebrow" className="block text-[var(--t-accent)]" style={{ ...hand, fontSize: cq(5.4) }}>{c.eyebrow}</E>
         {names(11)}
         {pol(46, 3, "♥", 6, 1, 1)}
         {c.body && <div data-in className={`${s.ruled} relative text-left`} style={{ width: cq(76), padding: `${cq(4)} ${cq(5)} ${cq(4)} ${cq(9)}`, fontSize: cq(3.2), transform: "rotate(-1deg)", "--rule": cq(6.6), "--pt": cq(4) } as CSSProperties}>

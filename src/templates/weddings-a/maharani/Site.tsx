@@ -5,13 +5,13 @@ import type { SectionId } from "@/lib/templates";
 import { E } from "@/components/designs/Editable";
 import { eventWhen, fit, siteData } from "../_shared/data";
 import { revealOnScroll, useDaysLeft, useLenis, useScene } from "../_shared/motion";
-import { ff, Photo, rootVars, Sec } from "../_shared/ui";
+import { accentAs, ff, Photo, rootVars, Sec } from "../_shared/ui";
 import { archMask, archPath, ArchMark, Damask, Diya, Jaali, PalaceLake, pointedPath, Toran, ZariBand } from "./art";
 import { GoldDust } from "./dust";
 import { FACES, FONTS, GOLD } from "./faces";
 import "./maharani.css";
 
-const caps: CSSProperties = { fontFamily: "var(--wa-cinzel), var(--wa-corsc), var(--font-rozha), serif", letterSpacing: "0.32em", textTransform: "uppercase" };
+const caps: CSSProperties = { fontFamily: "var(--f-display, var(--wa-cinzel)), var(--wa-corsc), var(--font-rozha), serif", letterSpacing: "0.32em", textTransform: "uppercase" };
 const deva: CSSProperties = { fontFamily: "var(--font-rozha), var(--font-deva), var(--wa-amiri), serif" };
 
 /** Lotus rosette medallion (date). */
@@ -231,7 +231,7 @@ export default function MaharaniSite({ profile, theme, design, heroUrl, calendar
   };
 
   return (
-    <div ref={ref} lang={profile.language ?? "en"} style={{ ...rootVars(theme, design, "maharani", FACES), ...GOLD, ...ff.body }} className={`mah @container relative overflow-hidden bg-[var(--t-bg)] text-[var(--t-ink)] ${FONTS} ${ready ? "" : "wa-pre"}`}>
+    <div ref={ref} lang={profile.language ?? "en"} style={{ ...rootVars(theme, design, "maharani", FACES), ...GOLD, ...accentAs(design, "--t-gold"), ...ff.body }} className={`mah @container relative overflow-hidden bg-[var(--t-bg)] text-[var(--t-ink)] ${FONTS} ${ready ? "" : "wa-pre"}`}>
       {/* ── Hero: the velvet parts on a candlelit jharokha ── */}
       <header data-hero className={`relative isolate flex flex-col items-center justify-center overflow-hidden pt-[70px] ${compact ? "h-[720px]" : "h-[100svh] min-h-[700px]"}`}
         style={{ background: "radial-gradient(80% 60% at 50% 45%, color-mix(in oklab, var(--t-bg) 70%, #a3402a), var(--t-bg) 70%, color-mix(in oklab, var(--t-bg) 70%, #000))" }}>
@@ -260,7 +260,7 @@ export default function MaharaniSite({ profile, theme, design, heroUrl, calendar
               <p data-in className="mb-4 text-[9.5px] text-[#f6e7c8]/85" style={caps}>{S.occ === "wedding" ? W.wedding : S.line}</p>
               <h1 data-names data-in className="flex flex-col items-center leading-[1.02]" style={ff.display}>
                 <E path="profile.partner1" className="wa-name wa-foil block tracking-[0.08em]" style={{ fontSize: `${nameSize}cqw` }}>{a}</E>
-                {b && <span data-amp className="block text-[#ffd98a]" style={{ fontFamily: "var(--wa-vibes), cursive", fontSize: `${nameSize * 0.7}cqw`, lineHeight: 1.1 }}>&amp;</span>}
+                {b && <span data-amp className="block text-[#ffd98a]" style={{ fontFamily: "var(--f-script, var(--wa-vibes)), cursive", fontSize: `${nameSize * 0.7}cqw`, lineHeight: 1.1 }}>&amp;</span>}
                 {b && <E path="profile.partner2" className="wa-name wa-foil block tracking-[0.08em]" style={{ fontSize: `${nameSize}cqw` }}>{b}</E>}
               </h1>
             </div>

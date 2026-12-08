@@ -13,7 +13,7 @@ const scr: CSSProperties = { fontFamily: "var(--ws)" };
 const PLUM = "#3d1530";
 
 const Eyebrow = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <p className={`text-[11px] uppercase tracking-[0.36em] text-[#b8546f] ${className}`} style={{ fontFamily: "var(--wbody)", fontWeight: 600 }}>{children}</p>
+  <p className={`text-[11px] uppercase tracking-[0.36em] text-[var(--t-accent)] ${className}`} style={{ fontFamily: "var(--wbody)", fontWeight: 600 }}>{children}</p>
 );
 
 function Heading({ title, eyebrow }: { title: ReactNode; eyebrow?: ReactNode }) {
@@ -28,7 +28,7 @@ function Heading({ title, eyebrow }: { title: ReactNode; eyebrow?: ReactNode }) 
 
 function SilkButton({ href, children, external }: { href: string; children: ReactNode; external?: boolean }) {
   return (
-    <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="inline-flex items-center gap-3 rounded-full border border-[#c9a265]/70 bg-[#fff8f6]/70 px-7 py-3 text-[12px] uppercase tracking-[0.28em] text-[#3d1530] shadow-[0_12px_30px_-18px_rgba(61,21,48,.5)] backdrop-blur transition hover:bg-[#b8546f] hover:text-white" style={{ fontFamily: "var(--wbody)", fontWeight: 600 }}>
+    <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="inline-flex items-center gap-3 rounded-full border border-[#c9a265]/70 bg-[#fff8f6]/70 px-7 py-3 text-[12px] uppercase tracking-[0.28em] text-[#3d1530] shadow-[0_12px_30px_-18px_rgba(61,21,48,.5)] backdrop-blur transition hover:bg-[var(--t-accent)] hover:text-white" style={{ fontFamily: "var(--wbody)", fontWeight: 600 }}>
       <span className="text-[#c9a265]">✦</span>{children}
     </a>
   );
@@ -80,7 +80,7 @@ function Envelope({ a, b, sub, label, onOpen }: { a: string; b: string; sub: str
         <div data-body className={`${s.liner} absolute inset-0 rounded-[6px] shadow-[0_40px_80px_-40px_rgba(61,21,48,.55)]`} />
         <div data-card className="absolute inset-x-[5%] bottom-[3%] top-[5%] flex flex-col items-center justify-center rounded-[3px] bg-[#fffaf6] px-6 text-center shadow-[0_10px_30px_-12px_rgba(61,21,48,.35)]">
           <Lotus className="w-[18%]" />
-          <p className={`${s.foil} text-[clamp(1.6rem,6vw,2.6rem)] leading-tight`} style={disp}>{a}{b ? <span className="mx-2 text-[#b8546f]" style={scr}>&amp;</span> : null}{b}</p>
+          <p className={`${s.foil} text-[clamp(1.6rem,6vw,2.6rem)] leading-tight`} style={disp}>{a}{b ? <span className="mx-2 text-[var(--t-accent)]" style={scr}>&amp;</span> : null}{b}</p>
           <p className="mt-1 text-[11px] uppercase tracking-[0.3em] text-[#8b6075]" style={{ fontFamily: "var(--wbody)", fontWeight: 600 }}>{sub}</p>
         </div>
         <div data-body className={`${s.pocket} absolute inset-0 rounded-[6px]`} />
@@ -160,7 +160,7 @@ export default function LotusSite({ profile, design, heroUrl, calendarUrl, child
         <div className={`order-3 text-center ${wide ? "md:order-none md:text-left" : ""}`}>
           {b && (
             <>
-              <p data-name className="text-[3.4rem] leading-none text-[#b8546f] md:text-[4.4rem]" style={scr}>&amp;</p>
+              <p data-name className="text-[3.4rem] leading-none text-[var(--t-accent)] md:text-[4.4rem]" style={scr}>&amp;</p>
               <E as="h1" path="profile.partner2" className="block" style={nameStyle}><span data-name className="inline-block">{b}</span></E>
             </>
           )}
@@ -203,11 +203,11 @@ export default function LotusSite({ profile, design, heroUrl, calendarUrl, child
         <div className="mx-auto max-w-3xl text-center">
           <Heading title={L.story} />
           <div data-rise className="relative">
-            <span aria-hidden className="absolute -left-2 -top-10 text-[7rem] leading-none text-[#b8546f]/25 md:-left-10" style={disp}>“</span>
+            <span aria-hidden className="absolute -left-2 -top-10 text-[7rem] leading-none text-[var(--t-accent)]/25 md:-left-10" style={disp}>“</span>
             <E as="p" multiline path="profile.story" className="relative block whitespace-pre-line text-[1.4rem] leading-[1.75] text-[#3d1530] md:text-[1.7rem]" style={{ fontFamily: "var(--wbody)", fontWeight: 400 }}>{profile.story}</E>
           </div>
-          <div data-thread className="mx-auto mt-10 h-24 w-px bg-gradient-to-b from-[#c9a265] to-[#b8546f]" />
-          <p data-rise className="mt-4 text-[2.2rem] text-[#b8546f]" style={scr}>{L.forever}</p>
+          <div data-thread className="mx-auto mt-10 h-24 w-px bg-gradient-to-b from-[#c9a265] to-[var(--t-accent)]" />
+          <p data-rise className="mt-4 text-[2.2rem] text-[var(--t-accent)]" style={scr}>{L.forever}</p>
         </div>
       </section>
     ),
@@ -249,7 +249,7 @@ export default function LotusSite({ profile, design, heroUrl, calendarUrl, child
                 <span className={`${s.foil} text-[1.4rem]`} style={disp}>{i + 1}</span>
               </div>
               <div className="pt-1">
-                <p className="text-[11px] uppercase tracking-[0.3em] text-[#b8546f]" style={{ fontFamily: "var(--wbody)", fontWeight: 600 }}>{[dateParts(e.date, lang)?.full, e.time].filter(Boolean).join(" · ")}</p>
+                <p className="text-[11px] uppercase tracking-[0.3em] text-[var(--t-accent)]" style={{ fontFamily: "var(--wbody)", fontWeight: 600 }}>{[dateParts(e.date, lang)?.full, e.time].filter(Boolean).join(" · ")}</p>
                 <h3 className="mt-1 text-[1.8rem] leading-tight" style={{ ...disp, color: PLUM }}>{e.name}</h3>
                 {e.venue && <p className="text-[1.05rem] text-[#8b6075]" style={{ fontFamily: "var(--wbody)" }}>{e.venue}</p>}
               </div>
@@ -275,7 +275,7 @@ export default function LotusSite({ profile, design, heroUrl, calendarUrl, child
           {/goa|гоа/i.test(`${profile.city} ${profile.venue}`) && (
             <div className="mx-auto mt-12 max-w-xl">
               <Rushnyk className="mx-auto max-w-xs opacity-70" />
-              <p className="mt-6 text-[1.9rem] text-[#b8546f]" style={scr}>{L.travel}</p>
+              <p className="mt-6 text-[1.9rem] text-[var(--t-accent)]" style={scr}>{L.travel}</p>
               <p className="mt-2 text-[1.15rem] leading-relaxed text-[#5b3a4b]" style={{ fontFamily: "var(--wbody)" }}>{L.travelText}</p>
             </div>
           )}
@@ -298,7 +298,7 @@ export default function LotusSite({ profile, design, heroUrl, calendarUrl, child
     rsvp: children && occ !== "greeting" && (
       <section className="relative px-6 py-20 md:py-28">
         <div className="mx-auto max-w-xl">
-          <p data-rise className="mb-8 text-center text-[2.8rem] text-[#b8546f]" style={scr}>{L.reply}</p>
+          <p data-rise className="mb-8 text-center text-[2.8rem] text-[var(--t-accent)]" style={scr}>{L.reply}</p>
           <div data-rise className="relative rounded-[28px] border border-[#c9a265]/50 bg-[#fff8f6]/80 p-7 shadow-[0_40px_80px_-50px_rgba(61,21,48,.5)] md:p-10">
             <Lotus className="absolute -top-12 left-1/2 w-24 -translate-x-1/2" />
             {children}
@@ -325,8 +325,8 @@ export default function LotusSite({ profile, design, heroUrl, calendarUrl, child
       <Sections design={design} map={sections} />
       <footer className="relative px-6 pb-16 pt-10 text-center">
         <Lotus className="mx-auto w-28" />
-        <p className={`${s.foil} mt-2 inline-block text-[2.6rem] leading-tight`} style={disp}>{a}{b ? <span className="mx-2 text-[#b8546f]" style={scr}>&amp;</span> : null}{b}</p>
-        {profile.blessing && <E as="p" path="profile.blessing" className="mt-2 block text-[2rem] text-[#b8546f]" style={scr}>{profile.blessing}</E>}
+        <p className={`${s.foil} mt-2 inline-block text-[2.6rem] leading-tight`} style={disp}>{a}{b ? <span className="mx-2 text-[var(--t-accent)]" style={scr}>&amp;</span> : null}{b}</p>
+        {profile.blessing && <E as="p" path="profile.blessing" className="mt-2 block text-[2rem] text-[var(--t-accent)]" style={scr}>{profile.blessing}</E>}
         {dp && <p className="mt-3 text-[11px] uppercase tracking-[0.4em] text-[#8b6075]">{dp.full}</p>}
         <Rushnyk className="mx-auto mt-8 max-w-sm opacity-70" />
         <div className="mt-8 text-xs text-[#8b6075]">{credit}</div>

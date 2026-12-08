@@ -55,7 +55,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
           <Laurel className="w-full" />
           <div className="absolute inset-0 flex flex-col items-center justify-center pb-[6%]">
             <span data-hero-cap className="block w-[34%]"><Mortarboard className="w-full drop-shadow-[0_14px_14px_rgba(60,10,20,.25)]" /></span>
-            <h1 className={`mt-1 leading-[1] text-[#6e1630] ${compact ? "text-[34px]" : "text-[clamp(2rem,6.4vw,3.8rem)]"}`} style={{ fontFamily: F.cinzel }}>
+            <h1 className={`mt-1 leading-[1] text-[var(--t-accent)] ${compact ? "text-[34px]" : "text-[clamp(2rem,6.4vw,3.8rem)]"}`} style={{ fontFamily: F.cinzel }}>
               <E path="profile.partner1">{a}</E>
               {b && <><span className="mx-2 text-[0.7em] text-[var(--t-gold)]" style={{ fontFamily: F.vibes }}>&amp;</span><E path="profile.partner2">{b}</E></>}
             </h1>
@@ -63,7 +63,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
           </div>
         </div>
         <p data-hero-in className={`relative mt-3 text-[var(--t-gold)] ${compact ? "text-3xl" : "text-[2.2rem] md:text-5xl"}`} style={{ fontFamily: F.vibes }}>{lineOf(profile, word)}</p>
-        <div data-hero-in className="relative mt-6 flex items-center gap-4 text-[var(--t-gold)]"><span className="h-px w-12 bg-current opacity-60" /><p className="text-2xl italic text-[#6e1630]" style={{ fontFamily: F.corm }}>{fmt(profile)}</p><span className="h-px w-12 bg-current opacity-60" /></div>
+        <div data-hero-in className="relative mt-6 flex items-center gap-4 text-[var(--t-gold)]"><span className="h-px w-12 bg-current opacity-60" /><p className="text-2xl italic text-[var(--t-accent)]" style={{ fontFamily: F.corm }}>{fmt(profile)}</p><span className="h-px w-12 bg-current opacity-60" /></div>
         {(profile.venue || profile.city) && <E as="p" path={profile.venue ? "profile.venue" : "profile.city"} className="relative mt-2 block text-[11px] uppercase tracking-[0.4em] text-[var(--t-muted)]">{[profile.venue, profile.city].filter(Boolean).join(" · ")}</E>}
       </header>
 

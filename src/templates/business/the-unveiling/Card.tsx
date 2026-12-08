@@ -3,7 +3,7 @@ import type { CardProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { Plinth, UV_CSS } from "./art";
 import { UV_VARS } from "./Site";
-import { FONT_VARS, F } from "../../celebrate/_shared/fonts";
+import { FONT_VARS, F } from "../../business/_shared/fonts";
 import { CardFrame, Grain, tplVars } from "../../celebrate/_shared/ui";
 import { bizText, shapeOf, fit } from "../_shared/words";
 
@@ -43,7 +43,7 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
         <Plinth veiled={false} className="w-full" />
         <div className="flex flex-col items-center gap-[1.6cqw] text-center">
           <E as="p" path="texts.headline" className={`uv-gold ${shine} block italic leading-none`} style={{ ...bod, fontSize: `${fit(c.headline, 10, 9) * sc}cqw` }}>{c.headline}</E>
-          {c.body && <E as="p" multiline path="texts.body" className="block italic" style={{ fontFamily: F.corm, fontSize: "3cqw", lineHeight: 1.4 }}>{c.body}</E>}
+          {c.body && <E as="p" multiline path="texts.body" className="block italic" style={{ fontFamily: F.cormB, fontSize: "3cqw", lineHeight: 1.4 }}>{c.body}</E>}
           <p className="uppercase text-[var(--t-gold)]" style={caps}>{c.name}</p>
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
         </div>
         {!isList && <Plinth veiled={veiled} style={{ width: tall ? "58cqw" : square ? "30cqw" : "40cqw" }} />}
         {c.lead && <E as="p" multiline path="profile.inviteLine" className="block max-w-[64cqw] italic" style={{ fontFamily: F.corm, fontSize: tall ? "4cqw" : "3.4cqw", lineHeight: 1.4 }}>{c.lead}</E>}
-        {kind === "greeting" && c.body && <E as="p" multiline path="profile.story" className="block max-w-[66cqw] italic" style={{ fontFamily: F.corm, fontSize: "3.3cqw", lineHeight: 1.45 }}>{c.body}</E>}
+        {kind === "greeting" && c.body && <E as="p" multiline path="profile.story" className="block max-w-[66cqw] italic" style={{ fontFamily: F.cormB, fontSize: "3.3cqw", lineHeight: 1.45 }}>{c.body}</E>}
         {isList && (
           <ol className="w-full">
             {c.items.map((it, i) => (

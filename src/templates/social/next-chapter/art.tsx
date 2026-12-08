@@ -66,20 +66,20 @@ export const NC_CSS = `
 .nc-paper{background-color:#f5ecdc;background-image:radial-gradient(70% 50% at 50% 28%,rgba(255,250,240,.9),transparent 70%),repeating-linear-gradient(0deg,rgba(94,26,38,.025) 0 1px,transparent 1px 30px)}
 .nc-turn{animation:ncTurn 2.6s cubic-bezier(.6,0,.3,1) 1.4s both}
 @keyframes ncTurn{0%{transform:scaleX(1) skewY(0)}55%{transform:scaleX(-.05) skewY(-4deg);opacity:1}100%{transform:scaleX(-1) skewY(0);opacity:0}}
-.nc-root .ss-h2,.nc-root .ss-venue,.nc-root .ss-v,.nc-root .ss-ev,.nc-root .ss-lead,.nc-root .ss-num{font-family:var(--f-display,var(--cf-fraun)),var(--cf-corm),Georgia,serif;font-style:italic;color:#5e1a26}
+.nc-root .ss-h2,.nc-root .ss-venue,.nc-root .ss-v,.nc-root .ss-ev,.nc-root .ss-lead,.nc-root .ss-num{font-family:var(--f-display,var(--cf-fraun)),var(--cf-corm),Georgia,serif;font-style:italic;color:var(--t-accent)}
 .nc-root .ss-script{font-family:var(--f-script,var(--cf-caveat)),cursive;color:#7d8b6a}
 .nc-root .ss-k,.nc-root .ss-time{color:#9a7a3e}
 .nc-root .ss-s,.nc-root .ss-body{color:#4a3630}
 .nc-root .ss-cell{background:#fbf6ec;border:1px solid rgba(94,26,38,.18);border-radius:3px;box-shadow:6px 6px 0 rgba(125,139,106,.25)}
 .nc-root .ss-dots{border-color:rgba(94,26,38,.3)}
-.nc-root .ss-btn{background:#5e1a26;color:#f5ecdc}
-.nc-root .ss-btn-ghost{background:transparent;color:#5e1a26;border:1px solid rgba(94,26,38,.4)}
+.nc-root .ss-btn{background:var(--t-accent);color:#f5ecdc}
+.nc-root .ss-btn-ghost{background:transparent;color:var(--t-accent);border:1px solid rgba(94,26,38,.4)}
 .nc-root .ss-photo{border:10px solid #fbf6ec;border-bottom-width:40px;box-shadow:0 24px 50px -24px rgba(60,20,20,.45);transform:rotate(-2deg)}
 .nc-root .ss-panel{background:#fbf6ec;border:1px solid rgba(94,26,38,.2);box-shadow:8px 8px 0 rgba(125,139,106,.22)}
-.nc-card .sc-eyebrow,.nc-card .sc-where{font-family:var(--cf-tenor),sans-serif;color:#9a7a3e}
-.nc-card .sc-name,.nc-card .sc-head,.nc-card .sc-num,.nc-card .sc-tag,.nc-card .sc-date,.nc-card .sc-item-t{font-family:var(--f-display,var(--cf-fraun)),var(--cf-corm),Georgia,serif;font-style:italic;color:#5e1a26}
+.nc-card .sc-eyebrow,.nc-card .sc-where{font-family:var(--f-body,var(--cf-tenor)),sans-serif;color:#9a7a3e}
+.nc-card .sc-name,.nc-card .sc-head,.nc-card .sc-num,.nc-card .sc-tag,.nc-card .sc-date,.nc-card .sc-item-t{font-family:var(--f-display,var(--cf-fraun)),var(--cf-corm),Georgia,serif;font-style:italic;color:var(--t-accent)}
 .nc-card .sc-amp,.nc-card .sc-line,.nc-card .sc-foot,.nc-card .sc-host,.nc-card .sc-tagline{font-family:var(--f-script,var(--cf-caveat)),cursive;color:#7d8b6a}
-.nc-card .sc-lead,.nc-card .sc-body,.nc-card .sc-item-d{font-family:var(--cf-corm),Georgia,serif;font-style:italic;color:#4a3630}
+.nc-card .sc-lead,.nc-card .sc-body,.nc-card .sc-item-d{font-family:var(--f-body,var(--cf-corm)),Georgia,serif;font-style:italic;color:#4a3630}
 .nc-card .sc-item+.sc-item{border-top:1px solid rgba(94,26,38,.18)}
 .nc-still *{animation:none!important}
 @media (prefers-reduced-motion: reduce){.nc-turn{display:none}}

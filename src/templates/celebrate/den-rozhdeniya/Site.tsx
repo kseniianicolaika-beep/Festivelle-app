@@ -84,10 +84,10 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
 
         {!compact && (
           <div data-flap aria-hidden className="dr-flap absolute inset-x-0 top-0 z-20 flex h-full flex-col items-center justify-center bg-[#f7f9fd]" style={{ backgroundImage: "linear-gradient(180deg,#ffffff,#eef3fc)" }}>
-            <div className="absolute inset-4 border-2 border-[#1c46b5]" />
-            <div className="absolute inset-6 border border-[#1c46b5]/50" />
+            <div className="absolute inset-4 border-2 border-[var(--t-accent)]" />
+            <div className="absolute inset-6 border border-[var(--t-accent)]/50" />
             <div data-seal className="w-40"><GzhelRose className="w-full" /></div>
-            <p className="mt-4 text-3xl text-[#1c46b5]" style={{ fontFamily: F.marck }}>{name}</p>
+            <p className="mt-4 text-3xl text-[var(--t-accent)]" style={{ fontFamily: F.marck }}>{name}</p>
           </div>
         )}
       </header>
@@ -106,7 +106,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
             <section className="relative py-16 md:py-24">
               <Head title={L.about} />
               <div data-r className="relative mx-auto mb-10 w-[min(70vw,300px)]">
-                <div className="aspect-square overflow-hidden rounded-full border-[6px] border-white shadow-[0_0_0_2px_#1c46b5,0_20px_40px_-20px_rgba(15,42,107,.4)]"><HeroPhoto url={heroUrl} className="h-full w-full object-cover" /></div>
+                <div className="aspect-square overflow-hidden rounded-full border-[6px] border-white shadow-[0_0_0_2px_var(--t-accent),0_20px_40px_-20px_rgba(15,42,107,.4)]"><HeroPhoto url={heroUrl} className="h-full w-full object-cover" /></div>
                 <GzhelRose leaves={false} className="absolute -bottom-6 -right-6 w-24" />
               </div>
               {profile.story && <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-center text-xl leading-[1.7]">{profile.story}</E>}
@@ -164,7 +164,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
               <Head title={L.gallery} />
               <div className="grid grid-cols-2 gap-4">
                 {gallery.map((k, i) => (
-                  <div key={k} data-r data-d={(i % 2) * 0.08} className="bg-white p-2 shadow-[0_0_0_2px_#1c46b5]">
+                  <div key={k} data-r data-d={(i % 2) * 0.08} className="bg-white p-2 shadow-[0_0_0_2px_var(--t-accent)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img data-edit-photo="gallery" data-gallery-key={k} src={media(k)} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                   </div>

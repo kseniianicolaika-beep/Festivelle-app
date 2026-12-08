@@ -124,10 +124,10 @@ export const LT_CSS = `
 @keyframes ltGlow{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.75;transform:scale(.9)}}
 .lt-flame{animation:ltFl 1.8s ease-in-out infinite}
 @keyframes ltFl{0%,100%{transform:scale(1) skewX(0)}30%{transform:scale(.93,1.07) skewX(3deg)}60%{transform:scale(1.04,.96) skewX(-3deg)}}
-.lt-root .ss-h2,.lt-root .ss-v,.lt-root .ss-venue,.lt-root .ss-ev,.lt-root .ss-lead{font-family:var(--cf-fraun),var(--cf-corm),Georgia,serif;font-style:italic;color:#6e1e2b;font-weight:400}
-.lt-root .ss-script{font-family:var(--f-script,var(--cf-vibes)),cursive;color:#b5562f}
+.lt-root .ss-h2,.lt-root .ss-v,.lt-root .ss-venue,.lt-root .ss-ev,.lt-root .ss-lead{font-family:var(--f-display,var(--cf-fraun)),var(--cf-corm),Georgia,serif;font-style:italic;color:#6e1e2b;font-weight:400}
+.lt-root .ss-script{font-family:var(--f-script,var(--cf-vibes)),cursive;color:var(--t-accent)}
 .lt-root .ss-k,.lt-root .ss-s,.lt-root .ss-time{color:#8a6d55}
-.lt-root .ss-num{font-family:var(--cf-fraun),Georgia,serif;font-style:italic;color:#b5562f}
+.lt-root .ss-num{font-family:var(--f-display,var(--cf-fraun)),Georgia,serif;font-style:italic;color:var(--t-accent)}
 .lt-root .ss-cell{background:rgba(255,251,244,.85);border:1px solid rgba(181,86,47,.25);border-radius:4px}
 .lt-root .ss-dots{border-color:rgba(181,86,47,.4)}
 .lt-root .ss-btn{background:#6e1e2b;color:#f7f0e4}
@@ -137,7 +137,7 @@ export const LT_CSS = `
 .lt-root .ss-body{color:#4a3428}
 .lt-card .sc-eyebrow,.lt-card .sc-where{font-family:var(--f-body,var(--cf-tenor)),sans-serif;color:#8a6d55}
 .lt-card .sc-name,.lt-card .sc-head,.lt-card .sc-num,.lt-card .sc-date,.lt-card .sc-item-t,.lt-card .sc-tag{font-family:var(--f-display,var(--cf-fraun)),var(--cf-corm),Georgia,serif;font-style:italic;color:#6e1e2b}
-.lt-card .sc-amp,.lt-card .sc-line,.lt-card .sc-foot,.lt-card .sc-host,.lt-card .sc-tagline{font-family:var(--f-script,var(--cf-vibes)),cursive;color:#b5562f}
+.lt-card .sc-amp,.lt-card .sc-line,.lt-card .sc-foot,.lt-card .sc-host,.lt-card .sc-tagline{font-family:var(--f-script,var(--cf-vibes)),cursive;color:var(--t-accent)}
 .lt-card .sc-lead,.lt-card .sc-body,.lt-card .sc-item-d{font-family:var(--f-body,var(--cf-corm)),Georgia,serif;font-style:italic;color:#4a3428}
 .lt-card .sc-item+.sc-item{border-top:1px solid rgba(181,86,47,.25)}
 .lt-still *{animation:none!important}

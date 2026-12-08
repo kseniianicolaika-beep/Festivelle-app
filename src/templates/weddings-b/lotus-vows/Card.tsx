@@ -46,7 +46,7 @@ export default function LotusCard({ kind, profile, design, photoUrl, animate = t
         <E as="h2" path="profile.partner1" className="block leading-[1.08]" style={{ ...disp, fontSize: cq(size), color: PLUM }}>{c.a}</E>
         {c.b && (
           <>
-            <p className="leading-none text-[#b8546f]" style={{ ...scr, fontSize: cq(size * 0.85), margin: `${cq(size * -0.05)} 0 ${cq(size * 0.02)}` }}>&amp;</p>
+            <p className="leading-none text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(size * 0.85), margin: `${cq(size * -0.05)} 0 ${cq(size * 0.02)}` }}>&amp;</p>
             <E as="h2" path="profile.partner2" className="block leading-[1.08]" style={{ ...disp, fontSize: cq(size), color: PLUM }}>{c.b}</E>
           </>
         )}
@@ -54,7 +54,7 @@ export default function LotusCard({ kind, profile, design, photoUrl, animate = t
     );
   };
   const eyebrow = (size = 2.2) => c.eyebrow && (
-    <E as="p" path="texts.eyebrow" className={`block text-[#b8546f] ${hi ? "" : "uppercase"}`} style={{ ...body, fontWeight: 600, fontSize: cq(size), letterSpacing: hi ? "0.02em" : "0.32em" }}>{c.eyebrow}</E>
+    <E as="p" path="texts.eyebrow" className={`block text-[var(--t-accent)] ${hi ? "" : "uppercase"}`} style={{ ...body, fontWeight: 600, fontSize: cq(size), letterSpacing: hi ? "0.02em" : "0.32em" }}>{c.eyebrow}</E>
   );
   const date = (size = 3.4) => dp && (
     <p data-in className="flex items-center justify-center" style={{ ...body, fontWeight: 500, fontSize: cq(size), gap: cq(1.6), color: PLUM }}>
@@ -64,7 +64,7 @@ export default function LotusCard({ kind, profile, design, photoUrl, animate = t
   const place = (size = 2.8) => (c.where || c.time) && (
     <p data-in className="italic text-[#8b6075]" style={{ ...body, fontSize: cq(size), lineHeight: 1.4 }}>{[c.time, c.where].filter(Boolean).join(" · ")}{c.city && c.venue && kind !== "save" && kind !== "event" ? `, ${c.city}` : ""}</p>
   );
-  const footer = (size = 4.4) => c.footer && <E as="p" path={design.texts?.footer ? "texts.footer" : "profile.blessing"} className="block text-[#b8546f]" style={{ ...scr, fontSize: cq(size) }}>{c.footer}</E>;
+  const footer = (size = 4.4) => c.footer && <E as="p" path={design.texts?.footer ? "texts.footer" : "profile.blessing"} className="block text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(size) }}>{c.footer}</E>;
   const rule = (w = 30) => <div data-in className="flex items-center justify-center" style={{ gap: cq(1.5) }}><span className="h-px bg-[#c9a265]" style={{ width: cq(w / 2) }} /><span className="text-[#c9a265]" style={{ fontSize: cq(2.2) }}>✦</span><span className="h-px bg-[#c9a265]" style={{ width: cq(w / 2) }} /></div>;
   const gap = (n: number) => ({ gap: cq(n) });
   const col = "flex h-full flex-col items-center justify-center text-center";
@@ -104,7 +104,7 @@ export default function LotusCard({ kind, profile, design, photoUrl, animate = t
       content = (
         <div className={col} style={gap(kind === "menu" ? 4 : 2.4)}>
           <E as="h3" path="texts.headline" className={`${s.foil} block leading-tight`} style={{ ...disp, fontSize: cq(fit(c.headline, kind === "menu" ? 10 : 7, 64, 0.6)) }}>{c.headline}</E>
-          <p data-in className="text-[#b8546f]" style={{ ...scr, fontSize: cq(kind === "menu" ? 6 : 4.4) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
+          <p data-in className="text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(kind === "menu" ? 6 : 4.4) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
           {rule(30)}
           <ol className="flex w-full flex-col items-center" style={gap(kind === "menu" ? 5 : 2.4)}>
             {c.items.map((it, i) => (
@@ -121,9 +121,9 @@ export default function LotusCard({ kind, profile, design, photoUrl, animate = t
     case "table":
       content = (
         <div className={col} style={gap(1)}>
-          <E as="p" path="texts.headline" className="block text-[#b8546f]" style={{ ...body, fontWeight: 600, fontSize: cq(3.2), letterSpacing: hi ? 0 : "0.4em", textTransform: hi ? "none" : "uppercase" }}>{c.headline}</E>
+          <E as="p" path="texts.headline" className="block text-[var(--t-accent)]" style={{ ...body, fontWeight: 600, fontSize: cq(3.2), letterSpacing: hi ? 0 : "0.4em", textTransform: hi ? "none" : "uppercase" }}>{c.headline}</E>
           <p data-in className={`${s.foil} leading-none`} style={{ ...disp, fontSize: cq(26) }}>{c.number}</p>
-          <p data-in className="text-[#b8546f]" style={{ ...scr, fontSize: cq(5.4) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
+          <p data-in className="text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(5.4) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
         </div>
       );
       break;
@@ -133,7 +133,7 @@ export default function LotusCard({ kind, profile, design, photoUrl, animate = t
           <E as="p" path="texts.body" className="block italic text-[#8b6075]" style={{ ...body, fontSize: cq(3.6), maxWidth: cq(64) }}>{c.body}</E>
           <E as="p" path="texts.hashtag" className={`${s.foil} block break-words leading-tight`} style={{ ...disp, fontSize: cq(fit(c.hashtag, 8, 68, 0.6)) }}>{c.hashtag}</E>
           {rule(32)}
-          <p data-in className="text-[#b8546f]" style={{ ...scr, fontSize: cq(5.4) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
+          <p data-in className="text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(5.4) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
         </div>
       );
       break;
@@ -143,7 +143,7 @@ export default function LotusCard({ kind, profile, design, photoUrl, animate = t
           <E as="h3" path="texts.headline" className={`${s.foil} block leading-none`} style={{ ...disp, fontSize: cq(fit(c.headline, 8.4, 50, 0.6)) }}>{c.headline}</E>
           {rule(26)}
           <E as="p" multiline path="texts.body" className="block italic leading-snug text-[#5b3a4b]" style={{ ...body, fontSize: cq(2.8), maxWidth: cq(46) }}>{c.body}</E>
-          <p data-in className="text-[#b8546f]" style={{ ...scr, fontSize: cq(4.6) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
+          <p data-in className="text-[var(--t-accent)]" style={{ ...scr, fontSize: cq(4.6) }}>{c.a}{c.b ? ` & ${c.b}` : ""}</p>
         </div>
       );
       break;

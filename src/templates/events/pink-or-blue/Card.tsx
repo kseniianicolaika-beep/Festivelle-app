@@ -2,7 +2,7 @@
 import type { CardProps } from "../../types";
 import { Bouquet, Cloud, Pair, PK_CSS } from "./art";
 import { PK_VARS } from "./Site";
-import { F } from "../../celebrate/_shared/fonts";
+import { F } from "../../business/_shared/fonts";
 import { EventCard } from "../_shared/kit";
 
 export default function Card({ kind, profile, theme, design, animate = true, className = "" }: CardProps) {

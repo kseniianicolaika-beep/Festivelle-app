@@ -110,3 +110,10 @@ export const SAMPLES_RU: Record<string, RuSample> = {
   "cap-and-laurel": one("Артём", "Большой зал, Kala Academy", "Панджим, Гоа"),
   "next-chapter": one("Доктор Наталья Орлова", "The Lisbon Room", "Панджим, Гоа"),
 };
+
+// Russian display names for templates whose English name differs (the English UI never shows Russian names).
+export const NAMES_RU: Record<string, string> = {
+  "den-rozhdeniya": "День рождения",
+  "s-novym-godom": "С Новым годом",
+  novoselye: "Новоселье",
+};

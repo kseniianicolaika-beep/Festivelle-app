@@ -10,15 +10,15 @@ import { s, GzhelStyles } from "./styles";
 
 const disp: CSSProperties = { fontFamily: "var(--wd)" };
 const cq = (n: number) => `${n}cqw`;
-const INK = "#0f1f4d", COB = "#1c3f94", BRIGHT = "#2a5bd7", MUTED = "#5d6b8f";
+const INK = "#0f1f4d", BRIGHT = "#2a5bd7", MUTED = "#5d6b8f";
 
 /** Hairline cobalt double border with leafy corner sprays. */
 function Frame({ land }: { land: boolean }) {
   const o = land ? 3 : 4;
   return (
     <div aria-hidden data-frame className="pointer-events-none absolute inset-0">
-      <div className="absolute rounded-[3cqw] border-[0.45cqw] border-[#1c3f94]" style={{ inset: cq(o) }} />
-      <div className="absolute rounded-[2.2cqw] border-[0.15cqw] border-[#1c3f94]/45" style={{ inset: cq(o + 1.4) }} />
+      <div className="absolute rounded-[3cqw] border-[0.45cqw] border-[var(--t-accent)]" style={{ inset: cq(o) }} />
+      <div className="absolute rounded-[2.2cqw] border-[0.15cqw] border-[var(--t-accent)]/45" style={{ inset: cq(o + 1.4) }} />
       {(["", "-scale-x-100", "-scale-y-100", "-scale-100"] as const).map((t, i) => (
         <Corner key={i} className={`absolute ${t}`} style={{ width: cq(land ? 13 : 17), [i % 2 ? "right" : "left"]: cq(o + 0.6), [i > 1 ? "bottom" : "top"]: cq(o + 0.6) } as CSSProperties} />
       ))}
@@ -60,8 +60,8 @@ export default function GzhelCard({ kind, profile, design, photoUrl, animate = t
     );
   };
   const kick = (t: ReactNode, size = 2.1, path?: string) => path
-    ? <E as="p" path={path} className="block font-semibold uppercase" style={{ fontSize: cq(size), letterSpacing: "0.34em", color: COB }}>{t}</E>
-    : <p data-in className="font-semibold uppercase" style={{ fontSize: cq(size), letterSpacing: "0.34em", color: COB }}>{t}</p>;
+    ? <E as="p" path={path} className="block font-semibold uppercase" style={{ fontSize: cq(size), letterSpacing: "0.34em", color: "var(--t-accent)" }}>{t}</E>
+    : <p data-in className="font-semibold uppercase" style={{ fontSize: cq(size), letterSpacing: "0.34em", color: "var(--t-accent)" }}>{t}</p>;
   const swash = (w = 44) => <div data-in style={{ width: cq(w) }}><Swash className="w-full" /></div>;
   const dateLine = (size = 3.6) => dp && <p data-in style={{ ...disp, fontSize: cq(size), color: INK }}>{dp.full}</p>;
   const place = (size = 2.1) => (c.where || c.time) && (
@@ -92,7 +92,7 @@ export default function GzhelCard({ kind, profile, design, photoUrl, animate = t
         {kick(c.eyebrow, 2.6, "texts.eyebrow")}
         {plateWith(66, dp && (
           <div className="flex flex-col items-center" style={{ color: INK }}>
-            <span style={{ ...disp, fontSize: cq(17), lineHeight: 0.85, color: COB }}>{dp.day}</span>
+            <span style={{ ...disp, fontSize: cq(17), lineHeight: 0.85, color: "var(--t-accent)" }}>{dp.day}</span>
             <span style={{ ...disp, fontSize: cq(4.4) }}>{dp.month}</span>
             <span className="font-semibold" style={{ fontSize: cq(2.4), letterSpacing: "0.4em", color: MUTED }}>{dp.year}</span>
           </div>
@@ -107,7 +107,7 @@ export default function GzhelCard({ kind, profile, design, photoUrl, animate = t
         {sprig(44)}
         {names(6)}
         <p data-in style={{ fontSize: cq(2.6), color: MUTED }}>{c.lead}</p>
-        <E as="h3" path="texts.headline" className="block leading-[1.02]" style={{ ...disp, fontSize: cq(fit(c.headline, 10, 74, 0.6)), color: COB }}>{c.headline}</E>
+        <E as="h3" path="texts.headline" className="block leading-[1.02]" style={{ ...disp, fontSize: cq(fit(c.headline, 10, 74, 0.6)), color: "var(--t-accent)" }}>{c.headline}</E>
         {swash(40)}
         {dateLine(3.6)}
         {place(2.1)}
@@ -152,7 +152,7 @@ export default function GzhelCard({ kind, profile, design, photoUrl, animate = t
           {c.items.map((it, i) => (
             <li data-in key={i} className={menu ? "text-center" : "text-left"}>
               {menu ? (
-                <E as="p" path={`items.${i}.title`} className="block" style={{ ...disp, fontSize: cq(5.2), color: COB }}>{it.title}</E>
+                <E as="p" path={`items.${i}.title`} className="block" style={{ ...disp, fontSize: cq(5.2), color: "var(--t-accent)" }}>{it.title}</E>
               ) : (
                 <div className="flex items-baseline" style={{ gap: cq(2) }}>
                   <span style={{ ...disp, fontSize: cq(3.2), color: BRIGHT }}>{String(i + 1).padStart(2, "0")}</span>
@@ -173,7 +173,7 @@ export default function GzhelCard({ kind, profile, design, photoUrl, animate = t
         {plateWith(74, (
           <div className="flex flex-col items-center">
             <E as="p" path="texts.headline" className="block font-semibold uppercase" style={{ fontSize: cq(2.8), letterSpacing: "0.4em", color: MUTED, paddingLeft: "0.4em" }}>{c.headline}</E>
-            <span style={{ ...disp, fontSize: cq(24), lineHeight: 0.95, color: COB }}>{c.number}</span>
+            <span style={{ ...disp, fontSize: cq(24), lineHeight: 0.95, color: "var(--t-accent)" }}>{c.number}</span>
           </div>
         ))}
         <p data-in className="italic" style={{ ...disp, fontSize: cq(4.6), color: INK }}>{both}</p>
@@ -183,7 +183,7 @@ export default function GzhelCard({ kind, profile, design, photoUrl, animate = t
       body = col(3, <>
         {photoUrl ? plateWith(60, null, true) : sprig(60)}
         <E as="p" path="texts.body" className="block font-semibold uppercase" style={{ fontSize: cq(2.4), letterSpacing: "0.3em", color: MUTED, maxWidth: cq(70), lineHeight: 1.7 }}>{c.body}</E>
-        <E as="p" path="texts.hashtag" className="block break-all leading-tight" style={{ ...disp, fontSize: cq(fit(c.hashtag, 9, 76, 0.56)), color: COB }}>{c.hashtag}</E>
+        <E as="p" path="texts.hashtag" className="block break-all leading-tight" style={{ ...disp, fontSize: cq(fit(c.hashtag, 9, 76, 0.56)), color: "var(--t-accent)" }}>{c.hashtag}</E>
         {swash(44)}
         <p data-in className="italic" style={{ ...disp, fontSize: cq(4), color: INK }}>{both}</p>
       </>);
@@ -193,7 +193,7 @@ export default function GzhelCard({ kind, profile, design, photoUrl, animate = t
         <div className="relative grid h-full grid-cols-[0.9fr_1.1fr] items-center" style={{ gap: cq(4) }}>
           <div className="flex justify-center">{photoUrl ? plateWith(36, null, true) : <div data-in style={{ width: cq(36) }}><Plate className="w-full" /></div>}</div>
           <div className="flex flex-col items-start text-left" style={{ gap: cq(1.6) }}>
-            <E as="h3" path="texts.headline" className="block leading-[0.95]" style={{ ...disp, fontSize: cq(fit(c.headline, 10, 44, 0.6)), color: COB }}>{c.headline}</E>
+            <E as="h3" path="texts.headline" className="block leading-[0.95]" style={{ ...disp, fontSize: cq(fit(c.headline, 10, 44, 0.6)), color: "var(--t-accent)" }}>{c.headline}</E>
             {swash(30)}
             <E as="p" multiline path="texts.body" className="block leading-snug" style={{ fontSize: cq(2.3), color: MUTED }}>{c.body}</E>
             <p data-in className="italic" style={{ ...disp, fontSize: cq(3.6), color: INK }}>{both}</p>

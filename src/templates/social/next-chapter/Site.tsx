@@ -43,7 +43,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
         <span data-stem className={`pointer-events-none absolute left-[4%] top-[8%] ${compact ? "w-10" : "w-14 md:w-20"}`}><Pressed className="w-full -rotate-12" /></span>
         <span data-stem className={`pointer-events-none absolute right-[5%] top-[14%] ${compact ? "w-9" : "w-12 md:w-16"}`}><Pressed hue="#d9b7d9" className="w-full rotate-12" /></span>
         <p data-hero-in className="relative text-[11px] uppercase tracking-[0.5em] text-[var(--t-gold)]">{eyebrowOf(profile, word)}</p>
-        <h1 className={`relative mt-3 italic leading-[0.96] text-[#5e1a26] ${compact ? "text-[50px]" : "text-[clamp(3rem,9vw,6.8rem)]"}`} style={{ fontFamily: F.fraun }}>
+        <h1 className={`relative mt-3 italic leading-[0.96] text-[var(--t-accent)] ${compact ? "text-[50px]" : "text-[clamp(3rem,9vw,6.8rem)]"}`} style={{ fontFamily: F.fraun }}>
           <E path="profile.partner1">{a}</E>
           {b && <><span className="mx-3 text-[0.55em] text-[#7d8b6a]" style={{ fontFamily: F.caveat }}>&amp;</span><E path="profile.partner2">{b}</E></>}
         </h1>
@@ -53,7 +53,7 @@ export default function Site({ profile, theme, design, heroUrl, calendarUrl, chi
           <OpenBook still={compact} title={book.title} note={book.note} className="w-full drop-shadow-[0_24px_30px_rgba(60,20,20,.2)]" />
         </div>
 
-        <div data-hero-in className="relative mt-8 flex items-center gap-4 text-[var(--t-gold)]"><span className="h-px w-12 bg-current opacity-60" /><p className="text-2xl italic text-[#5e1a26]" style={{ fontFamily: F.fraun }}>{fmt(profile)}</p><span className="h-px w-12 bg-current opacity-60" /></div>
+        <div data-hero-in className="relative mt-8 flex items-center gap-4 text-[var(--t-gold)]"><span className="h-px w-12 bg-current opacity-60" /><p className="text-2xl italic text-[var(--t-accent)]" style={{ fontFamily: F.fraun }}>{fmt(profile)}</p><span className="h-px w-12 bg-current opacity-60" /></div>
         {(profile.venue || profile.city) && <E as="p" path={profile.venue ? "profile.venue" : "profile.city"} className="relative mt-2 block text-[11px] uppercase tracking-[0.4em] text-[var(--t-muted)]">{[profile.venue, profile.city].filter(Boolean).join(" · ")}</E>}
       </header>
 

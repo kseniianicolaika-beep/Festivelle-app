@@ -3,7 +3,7 @@ import { useRef } from "react";
 import type { SiteProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { Bouquet, Coupe, Petals, Sprig, PB_CSS } from "./art";
-import { FONT_VARS, F } from "../../celebrate/_shared/fonts";
+import { FONT_VARS, F } from "../../business/_shared/fonts";
 import { Grain, tplVars } from "../../celebrate/_shared/ui";
 import { useScene, useLenis, revealAll, gsap } from "../../celebrate/_shared/motion";
 import { EventSections, type Look } from "../_shared/kit";

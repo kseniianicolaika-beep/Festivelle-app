@@ -6,6 +6,8 @@ import Lenis from "lenis";
 import type { Profile, WeddingEvent } from "@/lib/profile";
 import { formatDate } from "@/lib/profile";
 import { designVars, type Theme } from "@/lib/themes";
+import { isFontPair } from "@/lib/fonts";
+import { customPair } from "@/templates/_kit/fonts";
 import { nameParts, occasionInvite, occasionLine } from "@/lib/occasions";
 import { t } from "@/lib/i18n";
 import { useEdit } from "@/components/designs/Editable";
@@ -123,7 +125,8 @@ const clean = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, "");
 
 /** Theme + palette overrides. A font pairing applies only when the couple picked one different from the template's own. */
 export function vars(theme: Theme, design: Design | undefined, ownFonts?: string): React.CSSProperties {
-  const fonts = design?.fonts && design.fonts !== ownFonts ? design.fonts : undefined;
+  // Same rule as <TemplateFonts>: the catalog default (design.template) decides; ownFonts covers pieces without one.
+  const fonts = design?.template ? customPair(design) : isFontPair(design?.fonts) && design.fonts !== ownFonts ? design.fonts : undefined;
   return designVars(theme, { palette: design?.palette, fonts });
 }
 

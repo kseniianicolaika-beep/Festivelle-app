@@ -3,7 +3,7 @@ import type { CardProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { Sunburst, Chevrons, Fan, OG_CSS } from "./art";
 import { OG_VARS } from "./Site";
-import { FONT_VARS, F } from "../../celebrate/_shared/fonts";
+import { FONT_VARS, F } from "../../business/_shared/fonts";
 import { CardFrame, Grain, tplVars } from "../../celebrate/_shared/ui";
 import { bizText, shapeOf, fit } from "../_shared/words";
 
@@ -56,7 +56,7 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
         <Sunburst className="w-full" />
         <div className="flex flex-col items-center gap-[1.6cqw] text-center">
           <E as="p" path="texts.headline" className={`og-foil ${shine} block uppercase leading-none`} style={{ fontFamily: F.poiret, fontSize: `${fit(c.headline, 9, 9) * sc}cqw`, letterSpacing: "0.1em" }}>{c.headline}</E>
-          {c.body && <E as="p" multiline path="texts.body" className="block italic" style={{ fontFamily: F.corm, fontSize: "3cqw", lineHeight: 1.4 }}>{c.body}</E>}
+          {c.body && <E as="p" multiline path="texts.body" className="block italic" style={{ fontFamily: F.cormB, fontSize: "3cqw", lineHeight: 1.4 }}>{c.body}</E>}
           <Chevrons className="h-[1.6cqw] w-[24cqw]" n={8} />
           <p className="uppercase text-[var(--t-gold)]" style={{ ...caps, fontSize: "2cqw" }}>{c.name}</p>
         </div>
@@ -69,12 +69,12 @@ export default function Card({ kind, profile, theme, design, animate = true, cla
           {!isList && <Sunburst className="drop-shadow-[0_1cqw_2cqw_rgba(0,0,0,.5)]" style={{ width: tall ? "62cqw" : square ? "40cqw" : "52cqw" }} />}
           {isList && <Fan style={{ width: "26cqw" }} />}
           {c.eyebrow && <E as="p" path="texts.eyebrow" className="block uppercase text-[var(--t-muted)]" style={{ ...caps, fontSize: "2.2cqw" }}>{c.eyebrow}</E>}
-          {c.headline && <E as="p" path="texts.headline" className={`block uppercase leading-[1.05] ${c.showName ? "text-[var(--t-gold)]" : `og-foil ${shine}`}`} style={{ fontFamily: c.showName ? F.cinzel : F.poiret, fontSize: `${fit(c.headline, c.showName ? 5 : tall ? 11 : 9.5, 10)}cqw`, letterSpacing: "0.12em" }}>{c.headline}</E>}
+          {c.headline && <E as="p" path="texts.headline" className={`block uppercase leading-[1.05] ${c.showName ? "text-[var(--t-gold)]" : `og-foil ${shine}`}`} style={{ fontFamily: c.showName ? F.cinzelD : F.poiret, fontSize: `${fit(c.headline, c.showName ? 5 : tall ? 11 : 9.5, 10)}cqw`, letterSpacing: "0.12em" }}>{c.headline}</E>}
           {c.showName && <h2 className="uppercase leading-[0.98]" style={{ fontFamily: F.poiret, fontSize: `${nameSize}cqw`, letterSpacing: "0.06em" }}><E path="profile.partner1" className={`og-foil ${shine}`}>{c.name}</E></h2>}
           {c.showName && c.line && <p className="italic text-[var(--t-gold)]" style={{ fontFamily: F.corm, fontSize: tall ? "5.4cqw" : "4.6cqw", lineHeight: 1.1 }}>{c.line}</p>}
         </div>
         {c.lead && <E as="p" multiline path="profile.inviteLine" className="block max-w-[64cqw] italic" style={{ fontFamily: F.corm, fontSize: tall ? "4cqw" : "3.4cqw", lineHeight: 1.4 }}>{c.lead}</E>}
-        {kind === "greeting" && c.body && <E as="p" multiline path="profile.story" className="block max-w-[66cqw] italic" style={{ fontFamily: F.corm, fontSize: "3.3cqw", lineHeight: 1.45 }}>{c.body}</E>}
+        {kind === "greeting" && c.body && <E as="p" multiline path="profile.story" className="block max-w-[66cqw] italic" style={{ fontFamily: F.cormB, fontSize: "3.3cqw", lineHeight: 1.45 }}>{c.body}</E>}
         {isList && (
           <ol className="w-full">
             {c.items.map((it, i) => (

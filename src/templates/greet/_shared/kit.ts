@@ -1,9 +1,9 @@
 import type { Profile } from "@/lib/profile";
 import { formatDate } from "@/lib/profile";
 import { nameParts, occasionInvite, occasionLine } from "@/lib/occasions";
-import { FONT_PAIRS, isFontPair } from "@/lib/fonts";
+import { FONT_PAIRS } from "@/lib/fonts";
 import { KINDS, type Design, type Kind } from "@/lib/templates";
-import { templateById } from "@/lib/catalog";
+import { customPair } from "@/templates/_kit/fonts";
 
 export type Lang = "en" | "ru" | "hi";
 export type L3 = Record<Lang, string>;
@@ -57,13 +57,15 @@ export function overrides(design: Design | undefined, templateId: string): Recor
   if (hex(pal?.accent)) v["--g-accent"] = pal!.accent!;
   if (hex(pal?.bg)) v["--g-bg"] = pal!.bg!;
   if (hex(pal?.ink)) v["--g-ink"] = pal!.ink!;
-  // A pairing equal to the catalog default is the template's own type — only honour a deliberate change.
-  const def = templateById(templateId)?.fonts;
-  if (design?.fonts && design.fonts !== def && isFontPair(design.fonts)) {
-    const f = FONT_PAIRS[design.fonts];
+  // A pairing equal to the catalog default is the template's own type — only honour a deliberate change
+  // (customPair compares with the catalog default; convention in templates/_kit/fonts.tsx).
+  const pair = design ? customPair({ ...design, template: design.template ?? templateId }) : undefined;
+  if (pair) {
+    const f = FONT_PAIRS[pair];
     v["--g-display"] = f.display;
     v["--g-script"] = f.script;
     v["--g-body"] = f.body;
+    v["--g-deco"] = f.display; // decorative caps (Many Happy Returns) follow the chosen display face too
   }
   return v;
 }

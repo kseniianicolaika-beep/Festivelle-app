@@ -5,9 +5,9 @@ import { t, type Lang } from "@/lib/i18n";
 import { HeartBurst } from "@/components/fx/HeartBurst";
 
 const X = {
-  en: { dear: "Dear", which: "Which celebrations will you attend?", meal: "Meal preference", meals: ["No preference", "Vegetarian", "Non-vegetarian", "Vegan", "Jain", "Child's meal"], dietary: "Allergies or dietary needs", plusOne: "Your guest's name", consent: "I consent to the processing of my personal data: my reply (including any dietary needs) is stored by Festivelle and shared only with the hosts, never shown publicly.", policy: "Privacy", consentDoc: "Consent" },
-  ru: { dear: "Дорогая(ой)", which: "На каких событиях вы будете?", meal: "Предпочтения в еде", meals: ["Без предпочтений", "Вегетарианское", "Мясо / рыба", "Веганское", "Джайн", "Детское меню"], dietary: "Аллергии или ограничения", plusOne: "Имя вашего спутника", consent: "Я согласен(на) на обработку моих персональных данных (в т.ч. ограничений в питании) Festivelle и на передачу ответа только хозяевам праздника; публично он не показывается.", policy: "Политика", consentDoc: "Согласие" },
-  hi: { dear: "प्रिय", which: "आप किन समारोहों में आएँगे?", meal: "भोजन पसंद", meals: ["कोई पसंद नहीं", "शाकाहारी", "मांसाहारी", "वीगन", "जैन", "बच्चों का भोजन"], dietary: "एलर्जी या आहार संबंधी ज़रूरतें", plusOne: "आपके अतिथि का नाम", consent: "मैं अपने व्यक्तिगत डेटा के प्रसंस्करण के लिए सहमत हूँ: मेरा जवाब (आहार संबंधी जानकारी सहित) Festivelle सहेजे और केवल मेज़बानों को दे, सार्वजनिक रूप से कभी न दिखाए।", policy: "Privacy", consentDoc: "Consent" },
+  en: { dear: "Dear", phone: "Phone (optional)", emailHint: "Email (optional) — we’ll send you a confirmation", which: "Which celebrations will you attend?", meal: "Meal preference", meals: ["No preference", "Vegetarian", "Non-vegetarian", "Vegan", "Jain", "Child's meal"], dietary: "Allergies or dietary needs", plusOne: "Your guest's name", consent: "I consent to the processing of my personal data: my reply (including any dietary needs and phone number) is stored by Festivelle and shared only with the hosts, never shown publicly.", policy: "Privacy", consentDoc: "Consent" },
+  ru: { dear: "Дорогая(ой)", phone: "Телефон (по желанию)", emailHint: "Email (по желанию) — пришлём подтверждение", which: "На каких событиях вы будете?", meal: "Предпочтения в еде", meals: ["Без предпочтений", "Вегетарианское", "Мясо / рыба", "Веганское", "Джайн", "Детское меню"], dietary: "Аллергии или ограничения", plusOne: "Имя вашего спутника", consent: "Я согласен(на) на обработку моих персональных данных (в т.ч. ограничений в питании и телефона) Festivelle и на передачу ответа только хозяевам праздника; публично он не показывается.", policy: "Политика", consentDoc: "Согласие" },
+  hi: { dear: "प्रिय", phone: "फ़ोन (वैकल्पिक)", emailHint: "ईमेल (वैकल्पिक) — हम पुष्टि भेजेंगे", which: "आप किन समारोहों में आएँगे?", meal: "भोजन पसंद", meals: ["कोई पसंद नहीं", "शाकाहारी", "मांसाहारी", "वीगन", "जैन", "बच्चों का भोजन"], dietary: "एलर्जी या आहार संबंधी ज़रूरतें", plusOne: "आपके अतिथि का नाम", consent: "मैं अपने व्यक्तिगत डेटा के प्रसंस्करण के लिए सहमत हूँ: मेरा जवाब (आहार संबंधी जानकारी सहित) Festivelle सहेजे और केवल मेज़बानों को दे, सार्वजनिक रूप से कभी न दिखाए।", policy: "Privacy", consentDoc: "Consent" },
 } as const;
 
 // Who receives replies: a couple (weddings…), hosts (parties) or organisers (business events = registration).
@@ -39,7 +39,7 @@ export function RsvpForm({ slug, lang, guest, events = [], askMeal = true, audie
   async function submit(form: FormData) {
     setState("sending");
     setError(null);
-    const res = await fetch("/api/rsvp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, g: guest?.token, attending, consent: agree, name: form.get("name"), email: form.get("email"), party: form.get("party") ?? 1, message: form.get("message"), meal: form.get("meal"), dietary: form.get("dietary"), plusOne: form.get("plusOne"), events: events.length > 1 && attending ? picked : events.length ? Object.fromEntries(events.map((e) => [e, !!attending])) : undefined }) });
+    const res = await fetch("/api/rsvp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, g: guest?.token, attending, consent: agree, name: form.get("name"), email: form.get("email"), phone: form.get("phone"), party: form.get("party") ?? 1, message: form.get("message"), meal: form.get("meal"), dietary: form.get("dietary"), plusOne: form.get("plusOne"), events: events.length > 1 && attending ? picked : events.length ? Object.fromEntries(events.map((e) => [e, !!attending])) : undefined }) });
     if (res.ok) return setState("done");
     setError((await res.json()).error);
     setState("idle");
@@ -70,7 +70,8 @@ export function RsvpForm({ slug, lang, guest, events = [], askMeal = true, audie
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }} className="overflow-hidden">
             <div className="mt-6 space-y-1 text-left">
               <input name="name" required defaultValue={guest?.name} placeholder={L.name} className={input} />
-              <input name="email" type="email" defaultValue={guest?.email ?? ""} placeholder={L.email} className={input} />
+              <input name="email" type="email" autoComplete="email" defaultValue={guest?.email ?? ""} placeholder={x.emailHint} aria-label={L.email} className={input} />
+              <input name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40} placeholder={x.phone} aria-label={x.phone} className={input} />
               {attending && events.length > 1 && (
                 <fieldset className="pt-4">
                   <legend className="pb-2 text-sm text-[var(--t-muted)]">{x.which}</legend>

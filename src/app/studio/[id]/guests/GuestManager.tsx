@@ -5,6 +5,7 @@ import { useUiLang } from "@/components/UiLang";
 type G = {
   id: string; name: string; email: string | null; phone: string | null; household: string | null; events: string[] | null; plus_ones: number;
   lang: string | null; notes: string | null; status: string; link: string | null; opened_at: string | null; reminded_at: string | null;
+  rsvp_phone?: string | null; rsvp_email?: string | null;
   attending: boolean | null; party_size: number | null; meal: string | null; dietary: string | null; plus_one_name: string | null; rsvp_events: Record<string, boolean> | null; message: string | null;
 };
 type Photo = { id: string; key: string; uploader: string | null; approved: boolean };
@@ -117,6 +118,7 @@ export function GuestManager({ weddingId, editable, published, events, names, la
               <button onClick={async () => { if (csv.trim() && (await call(api, "POST", { csv }))) setCsv(""); }} className="btn btn-dark !py-2">{t("Import", "Импортировать")}</button>
               <label className="btn btn-ghost cursor-pointer !py-2">{t("Choose file", "Выбрать файл")}<input type="file" accept=".csv,text/csv" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) await call(api, "POST", { csv: await f.text() }); }} /></label>
               <a href={`${api}?format=csv`} className="btn btn-ghost !py-2">{t("Export CSV", "Скачать CSV")}</a>
+              <a href={`${api}?format=csv&what=replies`} className="btn btn-ghost !py-2" title={t("Every reply, including people who answered without a personal link", "Все ответы, включая гостей без личной ссылки")}>{t("Export all replies", "Скачать все ответы")}</a>
               {published && <button onClick={() => call(`${api}/remind`, "POST")} disabled={!email} title={email ? "" : t("Email isn't configured — use WhatsApp/Telegram", "Почта не настроена — напишите через MAX, Telegram или WhatsApp")} className="btn btn-ghost !py-2 disabled:opacity-40">{t("Remind non-responders", "Напомнить тем, кто не ответил")}</button>}
             </div>
           </div>
@@ -143,7 +145,7 @@ export function GuestManager({ weddingId, editable, published, events, names, la
                       {g.attending != null && (
                         <p className="text-xs">
                           <span className={g.attending ? "text-emerald-700" : "text-muted"}>{g.attending ? `${t("Coming", "Придёт")} · ${g.party_size}` : t("Can’t come", "Не сможет")}</span>
-                          {[g.plus_one_name && `${t("with", "с")} ${g.plus_one_name}`, g.meal, g.dietary, g.rsvp_events && Object.entries(g.rsvp_events).filter(([, v]) => v).map(([k]) => k).join(", ")].filter(Boolean).map((x) => ` · ${x}`)}
+                          {[g.plus_one_name && `${t("with", "с")} ${g.plus_one_name}`, g.rsvp_phone && g.rsvp_phone !== g.phone && `☎ ${g.rsvp_phone}`, g.rsvp_email && g.rsvp_email.toLowerCase() !== (g.email ?? "").toLowerCase() && g.rsvp_email, g.meal, g.dietary, g.rsvp_events && Object.entries(g.rsvp_events).filter(([, v]) => v).map(([k]) => k).join(", ")].filter(Boolean).map((x) => ` · ${x}`)}
                           {g.message && <span className="block text-muted">“{g.message}”</span>}
                         </p>
                       )}

@@ -24,8 +24,8 @@ export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/\{/g, "&#123;").replace(/\}/g, "&#125;");
 
 /** Festivelle's email shell: cream card, wine serif title. */
-export function brandedEmail(title: string, bodyHtml: string) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+export function brandedEmail(title: string, bodyHtml: string, lang: "en" | "ru" = "en") {
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;background:#f8efe7;font-family:Georgia,'Times New Roman',serif;color:#3b2228">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:36px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#fffaf5;border:1px solid #ecd6c6;border-radius:20px">

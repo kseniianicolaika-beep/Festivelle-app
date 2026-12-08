@@ -192,7 +192,7 @@ export default function VologdaSite({ profile, design, heroUrl, calendarUrl, chi
   const portrait = (
     <div data-portrait className="relative px-6 py-20">
       <div className={`mx-auto grid max-w-5xl items-center gap-10 ${compact ? "" : "md:grid-cols-[1fr_auto_1fr]"}`}>
-        <p className={`hidden text-right text-[2.3rem] leading-tight ${compact ? "" : "md:block"}`} style={{ ...scr, color: VL.rose }}>{L.forever}</p>
+        <p className={`hidden text-right text-[2.3rem] leading-tight ${compact ? "" : "md:block"}`} style={{ ...scr, color: "var(--t-accent)" }}>{L.forever}</p>
         <div className="relative mx-auto" style={{ width: compact ? "min(72%, 320px)" : "min(76vw, 380px)" }}>
           <OvalLace className={`${s.lace} block h-auto w-full`} />
           <div data-oval className="absolute overflow-hidden rounded-[50%]" style={{ left: "10.9%", right: "10.9%", top: "8.6%", bottom: "8.6%" }}>
@@ -214,7 +214,7 @@ export default function VologdaSite({ profile, design, heroUrl, calendarUrl, chi
       <section className="relative px-5 py-16 md:py-24">
         <div data-rise className="mx-auto max-w-2xl">
           <Sheet inner="px-8 py-14 text-center md:px-16 md:py-16">
-            <p className="text-[2.6rem] leading-none md:text-[3.2rem]" style={{ ...scr, color: VL.rose }}>{L.invited}</p>
+            <p className="text-[2.6rem] leading-none md:text-[3.2rem]" style={{ ...scr, color: "var(--t-accent)" }}>{L.invited}</p>
             <div data-drawon><Divider className="mx-auto my-6 w-48" /></div>
             <E as="p" multiline path="profile.inviteLine" className="block text-[1.55rem] italic leading-[1.5] md:text-[1.9rem]" style={{ ...disp, color: VL.ink }}>{profile.inviteLine || occasionInvite(profile)}</E>
             <p className="mt-8 text-[2rem]" style={{ ...scr, color: VL.gold }}>{a}{b ? ` & ${b}` : ""}</p>
@@ -231,7 +231,7 @@ export default function VologdaSite({ profile, design, heroUrl, calendarUrl, chi
           </div>
           <div data-rise>
             <E as="p" multiline path="profile.story" className="block whitespace-pre-line text-[1.35rem] leading-[1.75] first-letter:float-left first-letter:mr-3 first-letter:text-[4.6rem] first-letter:leading-[0.85] md:text-[1.5rem]" style={{ ...disp, color: VL.ink }}>{profile.story}</E>
-            <p className="mt-6 text-[1.8rem]" style={{ ...scr, color: VL.rose }}>{L.forever}</p>
+            <p className="mt-6 text-[1.8rem]" style={{ ...scr, color: "var(--t-accent)" }}>{L.forever}</p>
           </div>
         </div>
       </section>
@@ -350,7 +350,7 @@ export default function VologdaSite({ profile, design, heroUrl, calendarUrl, chi
           <Crown className="w-16 -rotate-12" /><Crown className="w-16 rotate-12" />
         </div>
         <p className="mt-4 text-[2.6rem] leading-none" style={{ ...scr, color: VL.ink }}>{a}{b ? <span style={{ color: VL.gold }}> & </span> : null}{b}</p>
-        {profile.blessing && <E as="p" path="profile.blessing" className="mt-4 block text-[1.4rem] italic" style={{ ...disp, color: VL.rose }}>{profile.blessing}</E>}
+        {profile.blessing && <E as="p" path="profile.blessing" className="mt-4 block text-[1.4rem] italic" style={{ ...disp, color: "var(--t-accent)" }}>{profile.blessing}</E>}
         {dp && <Caps className="mt-5">{dp.full}</Caps>}
         <LaceBand className={`${s.lace} mx-auto mt-10 block max-w-md`} height={30} />
         <div className="mt-8 text-xs" style={{ color: VL.muted }}>{credit}</div>

@@ -51,7 +51,7 @@ export function SupportHeart({ lift = false }: { lift?: boolean }) {
                 </div>
                 <button onClick={() => setShow(false)} aria-label={t("Close", "Закрыть")} className="-mr-1 -mt-1 rounded-full p-1.5 text-[#fbeee6]/60 transition hover:bg-white/10 hover:text-white">✕</button>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-[#fbeee6]/75">{t("A real person from our Goa team will answer — usually within minutes.", "Ответит живой человек из нашей команды в Гоа — обычно за пару минут.")}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#fbeee6]/75">{t("A real person from our team will answer — usually within minutes.", "Ответит живой человек из нашей команды в Гоа — обычно за пару минут.")}</p>
               <div className="mt-5 grid gap-2">
                 {TOPICS.map((x, i) => (
                   <motion.button key={x.label} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.05 }} onClick={() => open(ru ? x.ru : x.label, ru)} className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left text-sm transition hover:border-[#f1dcb3]/40 hover:bg-white/10">

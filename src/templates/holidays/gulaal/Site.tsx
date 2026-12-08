@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type { SiteProps } from "../../types";
 import { E } from "@/components/designs/Editable";
 import { nameParts } from "@/lib/occasions";
-import { F } from "../../celebrate/_shared/fonts";
+import { F } from "../../business/_shared/fonts";
 import { gsap, burst } from "../../celebrate/_shared/motion";
 import { HolidaySite, type Skin } from "../_shared/HolidaySite";
 import { hwords, festOf, fmt, langOf } from "../_shared/words";

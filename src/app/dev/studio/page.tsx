@@ -22,7 +22,7 @@ export default async function DevStudio({ searchParams }: { searchParams: Promis
     ? [
         { id: "m1", role: "assistant", content: `Lovely choice — “${t.name}”. Congratulations! What are your names?`, chips: [] },
         { id: "m2", role: "user", content: `${profile.partner1} & ${profile.partner2}`, chips: [] },
-        { id: "m3", role: "assistant", content: "What beautiful names together. When is the big day, and where will it be?", chips: ["February 2027 in Goa", "We haven't decided yet"] },
+        { id: "m3", role: "assistant", content: "What beautiful names together. When is the big day, and where will it be?", chips: ["June 2027 in Lisbon", "We haven't decided yet"] },
       ]
     : [{ id: "m1", role: "assistant", content: `Lovely choice — “${t.name}”. Congratulations! First things first — what are your names?`, chips: ["Anya & Rohan", "Just one name"] }];
   return <Studio wedding={wedding} initialMessages={messages} initialDocs={docs} initialPhotos={[]} realtimeUrl="" capabilities={{ email: false, domains: false }} editable />;

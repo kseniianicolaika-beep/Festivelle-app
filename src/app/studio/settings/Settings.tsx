@@ -67,7 +67,7 @@ export function Settings({ ws, members, invites, logos, me, manage }: Props) {
       <Card title={t("Brand kit", "Бренд-кит")} sub={kind === "agency" ? t("Your agency’s signature on every client’s wedding site.", "Подпись вашего агентства на свадебном сайте каждого клиента.") : t("Switch to an agency workspace to white-label.", "Чтобы работать под своим брендом, выберите тип «Агентство».")}>
         <div className={kind === "agency" ? "" : "pointer-events-none opacity-50"}>
           <label className="eyebrow text-muted">{t("Agency name", "Название агентства")}</label>
-          <input disabled={!manage} value={brand.name ?? ""} onChange={(e) => setBrand({ ...brand, name: e.target.value })} placeholder={t("Goa Dream Weddings", "Свадьбы мечты в Гоа")} className="field mt-2" />
+          <input disabled={!manage} value={brand.name ?? ""} onChange={(e) => setBrand({ ...brand, name: e.target.value })} placeholder={t("Golden Hour Weddings", "Свадьбы мечты в Гоа")} className="field mt-2" />
           <p className="eyebrow mt-5 text-muted">{t("Logo", "Логотип")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {logos.map((l) => (

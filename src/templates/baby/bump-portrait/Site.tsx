@@ -4,7 +4,7 @@ import type { SiteProps } from "../../types";
 import type { SectionId } from "@/lib/templates";
 import { E } from "@/components/designs/Editable";
 import { siteData, fit } from "../_shared/words";
-import { bxVars } from "../_shared/vars";
+import { bpAccent, bxVars } from "../_shared/vars";
 import { useStory, useLenis, rise } from "../_shared/motion";
 import { Sec, DaysToGo, Photo } from "../_shared/ui";
 import { FilmGrain, MoonPhase, PHASES, Sprockets, roman } from "./art";
@@ -154,7 +154,7 @@ export default function BumpPortraitSite({ profile, theme, design, heroUrl, cale
   const k = Math.min(fit(a, 6), b ? fit(b, 6) : 1);
   const title = compact ? `clamp(40px, ${13 * k}cqw, 130px)` : `clamp(52px, min(${13 * k}cqw, ${15 * k}svh), 190px)`;
   return (
-    <div ref={root} className={`bp bp-site ${bpFonts}`} style={bxVars(theme, design, "modern")}>
+    <div ref={root} className={`bp bp-site ${bpFonts}`} style={{ ...bxVars(theme, design, "modern"), ...bpAccent(design) }}>
       <style href="bx-bump-portrait" precedence="default">{BP_CSS}</style>
       {/* ── Opening: letterbox — black bars part on the portrait, nine moons wax one by one, the title tracks in ── */}
       <header className="bp-hero bp-dark relative overflow-hidden" style={{ height: compact ? "clamp(560px,140cqw,820px)" : "100svh", minHeight: compact ? undefined : 560 }}>

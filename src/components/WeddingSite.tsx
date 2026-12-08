@@ -9,6 +9,7 @@ import { nameParts, occasionInvite, occasionLine, occasionOf } from "@/lib/occas
 import { sectionLayout, type Design, type SectionId } from "@/lib/templates";
 import { Motif } from "./Motif";
 import { bespokeFor } from "@/templates/registry";
+import { TemplateFonts } from "@/templates/_kit/fonts";
 import { Countdown } from "./Countdown";
 import { Petals } from "./fx/Petals";
 import { Reveal } from "./fx/Reveal";
@@ -34,7 +35,7 @@ type Props = {
 export function WeddingSite(props: Props) {
   // Bespoke, hand-composed templates (src/templates/**) take over when the piece came from one.
   const B = bespokeFor(props.design?.template);
-  if (B) return <B.site {...props} />;
+  if (B) return <TemplateFonts design={props.design}><B.site {...props} /></TemplateFonts>;
   return <GenericSite {...props} />;
 }
 

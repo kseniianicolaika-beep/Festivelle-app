@@ -5,7 +5,7 @@ import type { SectionId } from "@/lib/templates";
 import { E } from "@/components/designs/Editable";
 import { eventWhen, siteData, toRoman } from "../_shared/data";
 import { revealOnScroll, useDaysLeft, useLenis, useScene } from "../_shared/motion";
-import { ff, Photo, rootVars, Sec } from "../_shared/ui";
+import { accentAs, ff, Photo, rootVars, Sec } from "../_shared/ui";
 import { BirchBranch, Crest, Monogram, NevaScene, Rule, Wreath } from "./art";
 import { FACES, FONTS, NEVA, sc } from "./faces";
 import "./neva.css";
@@ -62,7 +62,7 @@ export default function NevaSite({ profile, theme, design, heroUrl, calendarUrl,
   const pad = compact ? "px-6 py-20" : "px-6 py-24 @3xl:py-32";
   const head = (i: number, title: string) => (
     <div data-reveal className="mb-14 flex flex-col items-center text-center">
-      <p className="text-[12px] text-[#8a97a5]" style={sc}>{N.chapter} {toRoman(i + 1)}</p>
+      <p className="text-[12px] text-[var(--wa-acc,#8a97a5)]" style={sc}>{N.chapter} {toRoman(i + 1)}</p>
       <h2 className="mt-4 text-[2.4rem] italic leading-[1.05] @3xl:text-[3.4rem]" style={ff.display}>{title}</h2>
       <Rule className="mt-6" />
     </div>
@@ -105,15 +105,15 @@ export default function NevaSite({ profile, theme, design, heroUrl, calendarUrl,
             <div className="grid items-start gap-16 text-center @3xl:grid-cols-2">
               {date && (
                 <div data-reveal>
-                  <p className="text-[13px] text-[#8a97a5]" style={sc}>{date.weekday}</p>
+                  <p className="text-[13px] text-[var(--wa-acc,#8a97a5)]" style={sc}>{date.weekday}</p>
                   <p className="mt-4 text-[clamp(4.5rem,16cqw,8.5rem)] leading-[0.9]" style={ff.display}><span className="wa-foil neva-silver">{date.dd}</span><span className="mx-3 text-[#c3ccd5]">·</span><span className="wa-foil neva-silver">{toRoman(+date.mm)}</span></p>
                   <p className="mt-3 text-2xl italic" style={ff.display}>{date.month} {date.year}</p>
-                  {whiteNight && <p className="mt-6 text-[12px] text-[#8a97a5]" style={sc}>{N.nights} · {N.sunset} 22:26 · {N.sunrise} 03:35</p>}
+                  {whiteNight && <p className="mt-6 text-[12px] text-[var(--wa-acc,#8a97a5)]" style={sc}>{N.nights} · {N.sunset} 22:26 · {N.sunrise} 03:35</p>}
                 </div>
               )}
               {S.where && (
                 <div data-reveal="0.12" className="flex flex-col items-center">
-                  <p className="text-[13px] text-[#8a97a5]" style={sc}>{L.where}</p>
+                  <p className="text-[13px] text-[var(--wa-acc,#8a97a5)]" style={sc}>{L.where}</p>
                   <E as="p" path={S.wherePath} className="mt-5 block text-[2.2rem] leading-[1.15] @3xl:text-[2.6rem]" style={ff.display}>{S.where}</E>
                   {profile.venue && profile.city && <E as="p" path="profile.city" className="mt-3 block text-xl italic text-[var(--t-muted)]" style={ff.display}>{profile.city}</E>}
                   {calendarUrl && <a href={calendarUrl} className="wa-btn mt-10 border border-[#b8c2cc] hover:border-[var(--t-ink)]">{L.calendar}</a>}
@@ -131,7 +131,7 @@ export default function NevaSite({ profile, theme, design, heroUrl, calendarUrl,
               {S.events.map((e, j) => (
                 <li key={j} data-reveal={j * 0.08} className="relative grid grid-cols-[5.5rem_1fr] gap-8 py-7 @3xl:grid-cols-[8rem_1fr]">
                   <p className="pt-1 text-right text-[1.7rem] leading-none @3xl:text-[2.2rem]" style={ff.display}>{e.time || toRoman(j + 1)}</p>
-                  <span className="absolute left-[5.5rem] top-10 h-2 w-2 -translate-x-1/2 rotate-45 border border-[#8a97a5] bg-[var(--t-bg)] @3xl:left-[8rem]" />
+                  <span className="absolute left-[5.5rem] top-10 h-2 w-2 -translate-x-1/2 rotate-45 border border-[var(--wa-acc,#8a97a5)] bg-[var(--t-bg)] @3xl:left-[8rem]" />
                   <div>
                     <h3 className="text-[1.8rem] italic leading-tight @3xl:text-[2.1rem]" style={ff.display}>{e.name}</h3>
                     <p className="mt-1 text-[12px] text-[var(--t-muted)]" style={sc}>{[eventWhen({ ...e, time: undefined }, S.lang), e.venue].filter(Boolean).join(" · ")}</p>
@@ -190,25 +190,25 @@ export default function NevaSite({ profile, theme, design, heroUrl, calendarUrl,
 
   const nameCls = "wa-name block text-[clamp(3.2rem,13cqw,7.5rem)] leading-[0.95]";
   return (
-    <div ref={ref} lang={profile.language ?? "en"} style={{ ...rootVars(theme, design, "neva-monogram", FACES), ...ff.body }} className={`neva neva-ivory relative overflow-hidden text-[var(--t-ink)] @container ${FONTS} ${ready ? "" : "wa-pre"}`}>
+    <div ref={ref} lang={profile.language ?? "en"} style={{ ...rootVars(theme, design, "neva-monogram", FACES), ...accentAs(design, "--wa-acc"), ...ff.body }} className={`neva neva-ivory relative overflow-hidden text-[var(--t-ink)] @container ${FONTS} ${ready ? "" : "wa-pre"}`}>
       <header data-hero className={`relative flex flex-col items-center justify-center overflow-hidden px-6 text-center ${compact ? "min-h-[720px] py-12" : "min-h-[100svh] py-14"}`}>
         {!compact && <BirchBranch className="pointer-events-none absolute -left-4 top-0 w-36 opacity-80 @3xl:w-60" seed={3} />}
         {!compact && <BirchBranch className="pointer-events-none absolute -right-4 top-0 w-28 opacity-70 @3xl:w-48" seed={8} flip />}
-        <div data-crest data-in className="w-[72px] text-[#8a97a5] @3xl:w-[88px]"><Crest a={ia} b={ib} /></div>
-        <p data-in className="mt-4 text-[13px] text-[#8a97a5]" style={sc}>{S.occ === "wedding" ? W.wedding : S.line}</p>
+        <div data-crest data-in className="w-[72px] text-[var(--wa-acc,#8a97a5)] @3xl:w-[88px]"><Crest a={ia} b={ib} /></div>
+        <p data-in className="mt-4 text-[13px] text-[var(--wa-acc,#8a97a5)]" style={sc}>{S.occ === "wedding" ? W.wedding : S.line}</p>
         <div className="mt-6 flex w-full flex-col items-center gap-6 @3xl:flex-row @3xl:justify-center @3xl:gap-12">
           <h1 data-names data-in className="order-2 flex flex-col items-center @3xl:order-1 @3xl:w-[30%] @3xl:items-end" style={ff.display}>
             <E path="profile.partner1" className={nameCls}>{a}</E>
-            {b && <span className="block text-[clamp(2rem,7cqw,3.4rem)] leading-none text-[#8a97a5] @3xl:hidden" style={ff.script}>&amp;</span>}
+            {b && <span className="block text-[clamp(2rem,7cqw,3.4rem)] leading-none text-[var(--wa-acc,#8a97a5)] @3xl:hidden" style={ff.script}>&amp;</span>}
             {b && <E path="profile.partner2" className={`${nameCls} @3xl:hidden`}>{b}</E>}
           </h1>
           <div className="relative order-1 aspect-square w-[min(78cqw,46svh)] shrink-0 @3xl:order-2 @3xl:w-[min(34cqw,58svh)]">
             <div data-window className="neva-frame absolute inset-0 overflow-hidden rounded-full"><NevaScene layout="square" className="h-full w-full" still={compact} /></div>
-            <div data-intro className="neva-mono absolute inset-[4%] hidden"><Wreath className="absolute inset-0 h-full w-full" stroke="#8a97a5" sw={1} /><Monogram a={ia} b={ib} className="absolute inset-[16%] h-[68%] w-[68%]" /></div>
+            <div data-intro className="neva-mono absolute inset-[4%] hidden"><Wreath className="absolute inset-0 h-full w-full" stroke="var(--wa-acc, #8a97a5)" sw={1} /><Monogram a={ia} b={ib} className="absolute inset-[16%] h-[68%] w-[68%]" /></div>
           </div>
           {b && (
             <div data-in className="order-3 hidden @3xl:flex @3xl:w-[30%] @3xl:flex-col @3xl:items-start" style={ff.display}>
-              <span className="block text-[3rem] leading-none text-[#8a97a5]" style={ff.script}>&amp;</span>
+              <span className="block text-[3rem] leading-none text-[var(--wa-acc,#8a97a5)]" style={ff.script}>&amp;</span>
               <E path="profile.partner2" className={nameCls}>{b}</E>
             </div>
           )}
@@ -216,7 +216,7 @@ export default function NevaSite({ profile, theme, design, heroUrl, calendarUrl,
         <div data-hero-meta data-in className="mt-8 flex flex-col items-center gap-2">
           {date && <p className="text-[15px] text-[var(--t-ink)]" style={sc}>{date.full}</p>}
           {S.where && <E as="p" path={S.wherePath} className="block text-lg italic text-[var(--t-muted)]" style={ff.display}>{S.where}</E>}
-          {days !== null && days > 0 && <p className="mt-3 text-[12px] text-[#8a97a5]" style={sc}>{days} · {W.days}</p>}
+          {days !== null && days > 0 && <p className="mt-3 text-[12px] text-[var(--wa-acc,#8a97a5)]" style={sc}>{days} · {W.days}</p>}
         </div>
         <style>{`.neva [data-intro]{display:none}@media (prefers-reduced-motion:no-preference){.wa-pre.neva [data-intro]{display:block}.wa-pre.neva [data-window]{clip-path:circle(0% at 50% 50%)}}`}</style>
       </header>
@@ -226,10 +226,10 @@ export default function NevaSite({ profile, theme, design, heroUrl, calendarUrl,
       ))}
 
       <footer className="relative pb-14 pt-24 text-center" style={{ background: "linear-gradient(to bottom, transparent, #e6e2ee)" }}>
-        <div data-draw className="mx-auto w-28 text-[#8a97a5]"><Crest a={ia} b={ib} /></div>
+        <div data-draw className="mx-auto w-28 text-[var(--wa-acc,#8a97a5)]"><Crest a={ia} b={ib} /></div>
         {profile.blessing && <E as="p" path="profile.blessing" className="mx-auto mt-8 block max-w-xl px-6 text-3xl text-[#7d8a97]" style={ff.script}>{profile.blessing}</E>}
         <p className="mt-6 text-[2.2rem] italic" style={ff.display}>{b ? `${a} & ${b}` : a}</p>
-        {S.occ === "wedding" && <p className="mt-4 text-[12px] text-[#8a97a5]" style={sc}>{L.forever}</p>}
+        {S.occ === "wedding" && <p className="mt-4 text-[12px] text-[var(--wa-acc,#8a97a5)]" style={sc}>{L.forever}</p>}
         {credit && <div className="mt-12 text-[11px] tracking-wide text-[var(--t-muted)]">{credit}</div>}
       </footer>
     </div>

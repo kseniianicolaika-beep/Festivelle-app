@@ -8,7 +8,7 @@ import { Scene, SunMark, type SceneLayout } from "./art";
 import { FACES, FONTS } from "./faces";
 import "./ashwem.css";
 
-const serif = { fontFamily: "var(--font-cormorant), var(--font-deva), Georgia, serif" };
+const serif = { fontFamily: "var(--f-body, var(--font-cormorant)), var(--font-deva), Georgia, serif" };
 
 export default function AshwemCard({ kind, profile, theme, design, animate = true, className }: CardProps) {
   const [a, b] = nameParts(profile);
