@@ -2,12 +2,12 @@ import { sql } from "@/lib/db";
 import { appUrl, requireWedding } from "@/lib/guard";
 import { cleanGuest, ensureTokens, guestLink, parseCsv, toCsv, upsertGuest, type Guest } from "../../../guests/_lib";
 
-type Row = Guest & { attending: boolean | null; party_size: number | null; meal: string | null; dietary: string | null; plus_one_name: string | null; rsvp_events: Record<string, boolean> | null; message: string | null; replied_at: string | null };
+type Row = Guest & { rsvp_phone: string | null; rsvp_email: string | null; attending: boolean | null; party_size: number | null; meal: string | null; dietary: string | null; plus_one_name: string | null; rsvp_events: Record<string, boolean> | null; message: string | null; replied_at: string | null };
 
 async function list(id: string) {
   await ensureTokens(id);
   return (await sql`
-    SELECT g.*, r.attending, r.party_size, r.meal, r.dietary, r.plus_one_name, r.events AS rsvp_events, r.message, r.created_at AS replied_at
+    SELECT g.*, r.phone AS rsvp_phone, r.email AS rsvp_email, r.attending, r.party_size, r.meal, r.dietary, r.plus_one_name, r.events AS rsvp_events, r.message, r.created_at AS replied_at
     FROM guests g
     LEFT JOIN LATERAL (SELECT * FROM rsvps r WHERE r.guest_id = g.id OR (r.guest_id IS NULL AND g.email IS NOT NULL AND lower(r.email) = g.email AND r.wedding_id = g.wedding_id) ORDER BY r.created_at DESC LIMIT 1) r ON true
     WHERE g.wedding_id = ${id} ORDER BY coalesce(g.household, g.name), g.created_at`) as Row[];
@@ -19,10 +19,21 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if ("error" in g) return g.error;
   const rows = await list(id);
   const origin = appUrl(req);
-  if (new URL(req.url).searchParams.get("format") === "csv") {
+  const q = new URL(req.url).searchParams;
+  // Every reply (including people who answered from the public page without a personal link).
+  if (q.get("format") === "csv" && q.get("what") === "replies") {
+    const replies = (await sql`SELECT guest_name, email, phone, attending, party_size, events, meal, dietary, plus_one_name, message, created_at
+      FROM rsvps WHERE wedding_id = ${id} ORDER BY created_at DESC`) as { guest_name: string; email: string | null; phone: string | null; attending: boolean; party_size: number; events: Record<string, boolean> | null; meal: string | null; dietary: string | null; plus_one_name: string | null; message: string | null; created_at: string }[];
     const csv = toCsv([
-      ["name", "email", "phone", "household", "events", "plus_ones", "lang", "notes", "status", "attending", "party_size", "meal", "dietary", "plus_one_name", "message", "link"],
-      ...rows.map((r) => [r.name, r.email, r.phone, r.household, r.events?.join("|"), r.plus_ones, r.lang, r.notes, r.status, r.attending == null ? "" : r.attending ? "yes" : "no", r.party_size, r.meal, r.dietary, r.plus_one_name, r.message, r.token ? guestLink(g.wedding, origin, r.token) : ""]),
+      ["name", "email", "phone", "attending", "party_size", "events", "meal", "dietary", "plus_one_name", "message", "replied_at"],
+      ...replies.map((r) => [r.guest_name, r.email, r.phone, r.attending ? "yes" : "no", r.attending ? r.party_size : 0, r.events ? Object.entries(r.events).filter(([, v]) => v).map(([k]) => k).join("|") : "", r.meal, r.dietary, r.plus_one_name, r.message, new Date(r.created_at).toISOString()]),
+    ]);
+    return new Response("\uFEFF" + csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="replies-${g.wedding.slug}.csv"` } });
+  }
+  if (q.get("format") === "csv") {
+    const csv = toCsv([
+      ["name", "email", "phone", "household", "events", "plus_ones", "lang", "notes", "status", "attending", "party_size", "meal", "dietary", "plus_one_name", "message", "rsvp_email", "rsvp_phone", "link"],
+      ...rows.map((r) => [r.name, r.email, r.phone, r.household, r.events?.join("|"), r.plus_ones, r.lang, r.notes, r.status, r.attending == null ? "" : r.attending ? "yes" : "no", r.party_size, r.meal, r.dietary, r.plus_one_name, r.message, r.rsvp_email, r.rsvp_phone, r.token ? guestLink(g.wedding, origin, r.token) : ""]),
     ]);
     return new Response("﻿" + csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="guests-${g.wedding.slug}.csv"` } });
   }

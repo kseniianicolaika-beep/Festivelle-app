@@ -323,6 +323,9 @@ const statements = [
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
   `CREATE INDEX IF NOT EXISTS admin_audit_at_idx ON admin_audit(created_at DESC)`,
+
+  // ── RSVP phone (2026-12-08): optional, shown to hosts in the guest list and CSV export only ──
+  `ALTER TABLE rsvps ADD COLUMN IF NOT EXISTS phone text`,
 ];
 
 for (const s of statements) await sql.query(s);
