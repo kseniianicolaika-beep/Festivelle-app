@@ -13,6 +13,7 @@ import { EnvelopeIntro } from "@/components/EnvelopeIntro";
 import { RsvpForm } from "./RsvpForm";
 import { GuestGallery } from "./GuestGallery";
 import { GuestAssistant } from "./GuestAssistant";
+import { SignatureWall } from "./SignatureWall";
 import { isExpired } from "@/lib/commerce";
 import { displayNames, occasionOf, OCCASIONS } from "@/lib/occasions";
 import { bespokeFor } from "@/templates/registry";
@@ -89,6 +90,7 @@ export async function SiteBySlug({ slug, g }: { slug: string; g?: string | null 
       >
         <RsvpForm slug={slug} lang={lang} guest={guest ? { token: guest.token, name: guest.name, email: null, plusOnes: guest.plus_ones } : null} events={visibleEvents.map((e) => e.name)} audience={OCCASIONS[occasionOf(w.profile)].group === "business" ? "business" : OCCASIONS[occasionOf(w.profile)].pair ? "couple" : "hosts"} />
       </WeddingSite>
+      {occasionOf(w.profile) === "greeting" && <SignatureWall weddingId={w.id} lang={lang} bg={theme.bg} ink={theme.ink} accent={theme.accent} />}
       {w.published && <GuestGallery slug={slug} canUpload={guestUploads} lang={lang} guestName={guest?.name} showNames={w.profile.privacy?.showGuestNames === true} />}
       {/* Generative ambient score — off until a guest taps "♪ Play our song". */}
       <Music id={bespokeFor(site?.design.template)?.music ?? musicForOccasion(occasionOf(w.profile))} lang={lang} accent={site?.design.palette?.accent ?? theme.accent} ink={site?.design.palette?.ink ?? theme.ink} bg={theme.dark ? "rgba(18,10,12,.55)" : undefined} />

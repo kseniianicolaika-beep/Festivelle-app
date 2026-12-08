@@ -29,6 +29,8 @@ export function guessCurrency(): Currency {
 
 // A calm, single-sheet checkout: price (with upgrade credit / promo), currency, then the payment method.
 export function Checkout({ product, weddingId, currency: initial, onClose }: { product: string; weddingId?: string; currency?: Currency; onClose: () => void }) {
+  // Printed cards are a physical product with a fixed quote: no promo codes, shipped by the print partner.
+  const physical = product.startsWith("print_");
   const [currency, setCurrency] = useState<Currency>(initial ?? "USD");
   const [promo, setPromo] = useState("");
   const [applied, setApplied] = useState("");
@@ -103,10 +105,10 @@ export function Checkout({ product, weddingId, currency: initial, onClose }: { p
           </details>
         ) : null}
 
-        <form onSubmit={(e) => { e.preventDefault(); setApplied(promo.trim().toUpperCase()); }} className="mt-5 flex gap-2">
+        {!physical && <form onSubmit={(e) => { e.preventDefault(); setApplied(promo.trim().toUpperCase()); }} className="mt-5 flex gap-2">
           <input value={promo} onChange={(e) => setPromo(e.target.value)} placeholder={t("Promo or partner code", "Промокод или код партнёра")} className="field !py-2 !text-sm" />
           <button className="btn btn-ghost !px-4 !py-2 text-sm" disabled={!promo.trim()}>{t("Apply", "Применить")}</button>
-        </form>
+        </form>}
         {applied && quote?.promo && <p className="mt-2 text-xs text-emerald-700">{t(`Code ${quote.promo} applied ♥`, `Код ${quote.promo} применён ♥`)}</p>}
         {error && <p className="mt-3 text-sm text-rose">{error}</p>}
 
@@ -120,7 +122,9 @@ export function Checkout({ product, weddingId, currency: initial, onClose }: { p
         {quote && providers.length > 0 && (
           <div className="mt-5 rounded-2xl bg-white/60 px-4 py-3 text-xs leading-relaxed text-muted">
             <p>
-              {ru ? "Получение: онлайн, сразу после подтверждения оплаты — в вашей студии на hugs.festivelle.love; письмо-подтверждение придёт на email. Физической доставки нет. "
+              {physical ? (ru ? "Доставка: карточки печатает и отправляет наш партнёр по печати после подтверждения оплаты; трек-номер придёт на email. "
+                : "Delivery: our print partner prints and ships your cards once payment is confirmed; we email tracking when they leave the printer. ")
+                : ru ? "Получение: онлайн, сразу после подтверждения оплаты — в вашей студии на hugs.festivelle.love; письмо-подтверждение придёт на email. Физической доставки нет. "
                 : "Delivery: online, the moment payment is confirmed — your package unlocks in your studio at hugs.festivelle.love and we email a confirmation. Nothing is shipped. "}
               <a href={`${SITE}${ru ? "/ru" : ""}/delivery/`} target="_blank" rel="noopener noreferrer" className="underline">{ru ? "Подробнее" : "How delivery works"}</a>
             </p>

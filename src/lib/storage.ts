@@ -27,6 +27,10 @@ export const uploadSize = (v: unknown) => {
 
 export const presignRead = (key: string) => getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: 3600 });
 
+/** Longer-lived signed read (max 7 days) — print providers download the file some time after the order is placed. */
+export const presignReadFor = (key: string, seconds: number) =>
+  getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: Math.min(Math.max(seconds, 60), 604800) });
+
 export const deleteObject = (key: string) => s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
 
 export const putObject = (key: string, body: Uint8Array, contentType: string) =>

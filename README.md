@@ -199,6 +199,79 @@ from `/admin`. Alternatives if YooKassa isn't possible: Robokassa or CloudPaymen
   checks: `razorpay payment-links list`, `razorpay payments list`, `razorpay payment-links fetch <plink_id>`,
   `razorpay refunds …`. It can't manage webhooks or account settings; use the dashboard for those.
 
+## Festivelle for Slack (business workspaces)
+
+Companies connect Slack from **Studio → Workspace → Festivelle for Slack** (`/studio/settings/slack`). Only workspaces of
+type *Agency / business* (`workspaces.kind = 'agency'`) can connect; everyone else sees an upgrade prompt, and only
+owners/admins can install or disconnect. Without the four Slack secrets the page explains the feature and says
+"Coming soon" instead of showing **Add to Slack**.
+
+| What | How |
+|---|---|
+| Install | `GET /api/slack/oauth?workspace=<id>` → Slack OAuth v2 with a signed, 10-minute `state` bound to the Festivelle user + workspace → `oauth.v2.access`. One Slack team ↔ one workspace. The bot token is stored **encrypted (AES-256-GCM, key = SHA-256 of `slack_token_key`)** in `slack_installs`. `app_uninstalled` / `tokens_revoked` delete the row; **Disconnect** also calls `auth.revoke`. |
+| Requests | `/api/slack/commands`, `/api/slack/interactions`, `/api/slack/events` verify Slack's v0 HMAC signature on the raw body with a 5-minute window (`lib/slack/util.ts`). Each answers within 3 s; slow work (creating celebrations, user lookups, posting) runs in `after()` and answers via `response_url` / `chat.postMessage`. |
+| `/festivelle card @person [occasion]` | Creates a greeting-card celebration in the linked workspace (template picked from the occasion; owner = the installer) and posts it with **Sign the card** + **Open in Festivelle**. "Sign the card" opens a modal → `card_signatures` (one per Slack user, editable). Signatures show as a "Signed by N" wall under the greeting's page (`/w/<slug>`, `SignatureWall.tsx`) — names and messages only. The page itself is public only once the card is published (paid), like every celebration. |
+| `/festivelle invite` | Modal (event name, date, venue) → a corporate-party celebration (template Onyx Gala) → posted with **Going / Not going**. Each click replaces that Slack user's RSVP (`rsvps.slack_user_id`, name + email from `users.info`). |
+| `/festivelle upcoming` · `help` | Birthdays, work anniversaries and events in the next 30 days (ephemeral) · the command list. |
+| People & dates | Upload a CSV (`name, email, slack_id, birthday, start_date`; birthday `DD/MM` — a year, if present, is dropped and never stored) or **Match by Slack email** (`users.lookupByEmail`). Birthdays can be switched off per person. Table `team_people`. |
+| Daily posts | `/api/cron/daily` → `runSlackDaily()`: on the day and **3 days before**, a message with **Make a card** in the chosen channel (picked on the settings page; defaults to the first channel `/festivelle` is used in). `slack_posts` makes each post happen once. 29 Feb birthdays are celebrated on 28 Feb in other years. Invite **@Festivelle** to that channel. |
+
+**Setup.** Create the app from `docs/slack-app-manifest.yml` (api.slack.com/apps → From an app manifest), then put
+`slack_client_id`, `slack_client_secret`, `slack_signing_secret` and a random `slack_token_key` (e.g.
+`openssl rand -base64 32`; changing it later makes stored tokens unreadable, so teams would need to reconnect) into Neon
+`settings.integrations` or env (`SLACK_CLIENT_ID`, …). Scopes: `commands, chat:write, users:read, users:read.email,
+channels:read`. Check: `node scripts/check-slack-print.mjs` (signatures incl. Slack's documented example, encryption,
+state, parsing, date logic). **Not yet tested against a real Slack workspace.**
+
+## Printed cards (Gelato / Prodigi)
+
+Every non-website piece has **Order prints** in the studio toolbar → `/studio/[id]/print-order/[docId]`: folded or flat,
+A5 or 5×7 in, silk or premium paper, envelopes, then **ship to me** (quantity + address) or **mail each guest** (one card
+to each guest with a postal address; addresses are added right there and stored in the optional `guests.address`).
+
+- **Quote.** `POST /api/print/quote` asks the provider for every shipment and shows printing + shipping + the Festivelle
+  margin (`print_markup_percent`, default 30%, total rounded up to a whole unit) in USD or INR (roubles: USD).
+  Routing (`lib/print/core.ts`): **India → Gelato; UK/EU/US/CA/AU → Prodigi; everywhere else → Gelato**, and the other
+  provider if the first can't make or quote the product.
+- **Pay.** The browser renders the piece at **300 dpi with 3 mm bleed** (A5 = 1819 × 2551 px) to JPEG, uploads it to the
+  workspace library, then `POST /api/print/orders` **re-quotes on the server** and creates a `print_orders` row
+  (`quoted`). Payment uses the normal checkout with product `print_<id>` (no promo codes; quote valid 24 h; the delivery
+  text says it's shipped). **Nothing is ever charged without a provider quote.**
+- **Fulfil.** When the order is paid, `fulfil()` marks the print order `paid` and submits one provider order per
+  shipment (reference `<print id>-<n>`) with a 7-day signed link to the file. Failures → `failed` + an email to the team;
+  **Admin → Print & Slack** (`/admin/print`) can retry or refresh status.
+- **Status.** `/api/print/webhook/gelato` and `/api/print/webhook/prodigi` (`?token=<print_webhook_secret>` — neither
+  provider signs webhooks) re-read the order from the provider and update `submitted → in_production → shipped →
+  delivered`. The customer gets one email with tracking when it ships. Gelato: add the URL in the Gelato dashboard
+  (event `order_status_updated`); Prodigi: sent as `callbackUrl` on each order.
+- **No provider keys:** the page shows **Request printed cards** (product, quantity, address, notes) → `print_orders`
+  status `requested` + an email to `OWNER_INBOX`. Reply with a price by email; nothing is charged.
+
+**API details.** Confirmed from public docs: Gelato `POST /v4/orders`, `POST /v4/orders:quote`, `GET /v4/orders/{id}`,
+header `X-API-KEY`, order/quote field names, fulfilment statuses and webhook fields; Prodigi v4.0 base URLs (live +
+sandbox), header `X-API-Key`, Orders/Quotes shapes, CloudEvents callbacks, greeting/postcard SKUs. **Assumed (check
+before going live):** Gelato premium-paper and folded product UIDs, Gelato file `type: "default"`, Gelato quote nesting;
+Prodigi `printArea: "default"` for these SKUs; 3 mm bleed; Gelato envelopes (none unless `print_sku_overrides` has
+`gelato:envelope:<size>`). Override any product code with `print_sku_overrides` JSON, keys
+`<provider>:<flat|folded>:<a5|5x7>:<standard|premium>:<portrait|landscape>`. Try Prodigi first with
+`prodigi_sandbox = "1"`. Folded cards send the front design only (inside left blank).
+
+## Integration settings (Slack + print)
+
+All read by `src/lib/integrations.ts`: env var (upper case) first, else Neon `settings.integrations.<name>`, cached 5 min.
+
+| Key | Used for |
+|---|---|
+| `slack_client_id`, `slack_client_secret`, `slack_signing_secret` | Slack app (Basic Information) |
+| `slack_token_key` | Encrypts bot tokens at rest (any long random string; keep it stable) |
+| `gelato_api_key` · `prodigi_api_key` · `prodigi_sandbox` | Print providers (`"1"` = Prodigi sandbox) |
+| `print_markup_percent` | Margin on printer cost + shipping (default 30) |
+| `print_webhook_secret` | Token in the print webhook URLs (required for status webhooks) |
+| `print_sku_overrides` | JSON map of product codes (see above) |
+
+Migration (`scripts/migrate.mjs`): `slack_installs`, `team_people`, `slack_posts`, `card_signatures`, `print_orders`,
+`rsvps.slack_user_id`, `guests.address`.
+
 ## Website ↔ app contract (festivelle.love → hugs.festivelle.love)
 
 The public site owns browsing (categories, templates, pricing, AI Creator, partners); the app owns accounts, editing,

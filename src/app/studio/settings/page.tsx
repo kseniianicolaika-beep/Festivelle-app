@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth/server";
 import { sql } from "@/lib/db";
@@ -30,6 +31,10 @@ export default async function SettingsPage() {
           <h1 className="display mt-3 text-[2.6rem] leading-[1.05] md:text-6xl">{current.name}</h1>
         </Reveal>
         <Settings ws={current} members={members} invites={invites} logos={logos} me={user.id} manage={canManage(current.role)} />
+        <Link href="/studio/settings/slack" className="glass mt-6 flex max-w-2xl items-center justify-between rounded-[28px] p-6 transition hover:-translate-y-0.5">
+          <span><span className="eyebrow block text-rose">{t("For companies", "Для компаний")}</span><span className="font-display text-2xl">{t("Festivelle for Slack", "Festivelle для Slack")}</span></span>
+          <span className="text-rose">→</span>
+        </Link>
         <form action={saveEmailPrefs} className="glass mt-10 max-w-2xl rounded-[28px] p-7">
           <p className="eyebrow text-rose">{t("Emails from us", "Наши письма")}</p>
           <p className="mt-2 text-sm text-muted">{t("A few helpful notes, never more than one a day: your saved draft, a week before your event, new replies, a thank-you card idea, and before your site goes offline.", "Несколько полезных писем, не чаще одного в день: о сохранённом черновике, за неделю до события, о новых ответах гостей, с идеей открытки-благодарности и перед тем, как сайт уйдёт офлайн.")}</p>

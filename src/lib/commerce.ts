@@ -3,6 +3,7 @@ import { sql, type Wedding } from "./db";
 import { getPricing, isTier, suitePrice, TIERS, type Currency, type Pricing, type Tier } from "./pricing";
 import { displayNames, priceGroup } from "./occasions";
 import type { Profile } from "./profile";
+import { submitPrintOrder, type PrintRow } from "./print";
 
 // Products: site_<tier> · video_<tier> · suite_<tier> (site + video) · host_<3|6|12|keepsake> · credits_<n> · check_inr (admin ₹1 test)
 export type Quote = { product: string; description: string; list: number; amount: number; currency: Currency; promo?: string; partnerId?: string | null; commissionPct: number; upgradeFrom?: Tier | null; includes?: string[]; referrerId?: string | null };
@@ -17,6 +18,18 @@ export async function quote(product: string, currency: Currency, wedding: Pick<W
   let upgradeFrom: Tier | null = null;
   const [kind, arg] = [product.split("_")[0], product.slice(product.indexOf("_") + 1)];
   const names = wedding ? displayNames(wedding.profile) : "";
+
+  // Printed cards: the price is the provider's quote + markup, saved on the print order. No promo codes or partner
+  // commission (it's mostly the printer's cost). Never charged without a fresh provider quote.
+  if (kind === "print") {
+    if (!/^[0-9a-f-]{36}$/i.test(arg) || !buyerId) return { error: "Unknown print order." };
+    const [po] = (await sql`SELECT * FROM print_orders WHERE id = ${arg} AND user_id = ${buyerId}`) as PrintRow[];
+    if (!po || po.status !== "quoted" || !po.quote || !po.file_url || po.price == null) return { error: "This print order can't be paid — please get a new quote." };
+    if (Date.now() - new Date(po.quote.at).getTime() > 24 * 3600_000) return { error: "The printer's quote has expired — please get a new quote." };
+    if (po.currency !== currency) return { error: `Printed cards are priced in ${po.currency}.` };
+    const amount = Number(po.price);
+    return { product, description: `Printed cards · ${po.quantity} × ${po.product.format === "folded" ? "folded" : "flat"} ${po.product.size.toUpperCase()} · ${names}`, list: amount, amount, currency, commissionPct: 0, includes: [`${po.quantity} printed card${po.quantity === 1 ? "" : "s"} on ${po.product.paper} paper${po.product.envelopes ? ", with envelopes" : ""}`, `Shipping to ${po.recipients && po.recipients.length > 1 ? `${po.recipients.length} guests` : "you"}`, "Printed and shipped by our print partner"] };
+  }
 
   if (kind === "site" || kind === "video") {
     if (!wedding) return { error: "Choose a celebration first." };
@@ -164,6 +177,9 @@ export async function fulfil(orderId: string) {
     const P = await getPricing();
     const pack = P.credits.packs.find((p) => p.id === o.product);
     if (pack) await addCredits(o.user_id, pack.credits);
+  } else if (kind === "print") {
+    const r = (await sql`UPDATE print_orders SET status = 'paid', order_id = ${o.id}, updated_at = now() WHERE id = ${arg} AND status = 'quoted' RETURNING id`) as unknown[];
+    if (r.length) await submitPrintOrder(arg);
   }
   return true;
 }

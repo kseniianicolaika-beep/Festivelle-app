@@ -17,6 +17,10 @@ export async function GET(req: Request) {
     const paid = o.amount_minor === 0 || (await isPaid(o.provider, o).catch(() => false));
     if (paid) ok = await fulfil(o.id) || true;
   }
-  const dest = o.wedding_id ? `/studio/${o.wedding_id}` : "/studio/billing";
+  let dest = o.wedding_id ? `/studio/${o.wedding_id}` : "/studio/billing";
+  if (o.product.startsWith("print_") && o.wedding_id) {
+    const [po] = (await sql`SELECT doc_id FROM print_orders WHERE id = ${o.product.slice(6)}`) as { doc_id: string | null }[];
+    if (po?.doc_id) dest = `/studio/${o.wedding_id}/print-order/${po.doc_id}`;
+  }
   return Response.redirect(new URL(`${dest}?${ok ? "paid" : "pending"}=${encodeURIComponent(o.product)}`, u.origin), 303);
 }
