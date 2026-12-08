@@ -72,7 +72,7 @@ export function Memory({ kind, className = "" }: { kind: number; className?: str
         </g>
       )}
       {k === 2 && (
-        <g>{/* sunset over the Arabian Sea */}
+        <g>{/* sunset over the sea */}
           <rect width="100" height="60" fill="#f3a46a" /><rect width="100" height="30" fill="#e98a6a" />
           <circle cx="50" cy="58" r="16" fill="#ffe2a8" />
           <rect y="58" width="100" height="42" fill="#5b7f8a" />

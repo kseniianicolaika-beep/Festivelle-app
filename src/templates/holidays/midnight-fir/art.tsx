@@ -1,6 +1,6 @@
 import { useId, type CSSProperties } from "react";
 
-// Midnight Fir — a Goan Christmas Eve: a tall fir wound with a gold garland, glass baubles and fairy lights
+// Midnight Fir — a family Christmas Eve: a tall fir wound with a gold garland, glass baubles and fairy lights
 // (data-light), a star on top (data-star), holly sprigs, a beeswax candle and slow falling snow.
 
 const useUid = () => useId().replace(/[^a-zA-Z0-9]/g, "");

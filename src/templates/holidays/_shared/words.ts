@@ -42,7 +42,7 @@ const MENUS: Record<Fest, Partial<Record<Lang, Course[]>> & { en: Course[] }> = 
     ru: [{ title: "Закуски", detail: "Пани-пури · Самоса · Пакоры" }, { title: "Тали", detail: "Панир махани · Дал · Шафрановый плов" }, { title: "Сладости", detail: "Каджу катли · Гулаб джамун · Ладду" }],
   },
   christmas: {
-    en: [{ title: "To begin", detail: "Prawn rissoles · Chorizo pão · Mulled wine" }, { title: "The roast", detail: "Roast chicken with xacuti · Pork sorpotel & sannas" }, { title: "Sweet things", detail: "Bebinca · Kulkuls · Plum cake" }],
+    en: [{ title: "To begin", detail: "Smoked salmon · Pigs in blankets · Mulled wine" }, { title: "The roast", detail: "Roast turkey with all the trimmings · Glazed ham" }, { title: "Sweet things", detail: "Christmas pudding · Mince pies · Stollen" }],
     ru: [{ title: "Закуски", detail: "Сочиво · Студень · Пироги с капустой" }, { title: "Горячее", detail: "Гусь с яблоками · Утка с брусникой" }, { title: "Десерт", detail: "Имбирные пряники · Рождественский кекс · Сбитень" }],
   },
   "new-year": {

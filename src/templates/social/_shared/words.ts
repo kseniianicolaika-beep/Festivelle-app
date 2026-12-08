@@ -99,26 +99,30 @@ export function dateParts(p: Profile, iso?: string) {
 type Item = { title: string; detail: string };
 const MENUS: Record<"dinner_party" | "housewarming" | "special", Record<Lang, Item[]>> = {
   dinner_party: {
-    en: [{ title: "Aperitivo", detail: "Negroni · Feni sour · Marinated olives" }, { title: "To the table", detail: "Burrata & charred peaches · Prawn rissoles · Slow-roast lamb" }, { title: "To finish", detail: "Bebinca with salted caramel · Coffee & digestifs" }],
-    ru: [{ title: "Аперитив", detail: "Негрони · Оливки · Брускетта" }, { title: "Ужин", detail: "Буррата с персиками · Утка с вишней · Гоанские креветки" }, { title: "Десерт", detail: "Медовик · Кофе и дижестивы" }],
+    en: [{ title: "Aperitivo", detail: "Negroni · Aperol spritz · Marinated olives" }, { title: "To the table", detail: "Burrata & charred peaches · Grilled prawns · Slow-roast lamb" }, { title: "To finish", detail: "Chocolate torte with salted caramel · Coffee & digestifs" }],
+    ru: [{ title: "Аперитив", detail: "Негрони · Оливки · Брускетта" }, { title: "Ужин", detail: "Буррата с персиками · Утка с вишней · Креветки на гриле" }, { title: "Десерт", detail: "Медовик · Кофе и дижестивы" }],
     hi: [{ title: "शुरुआत", detail: "पनीर टिक्का · झींगा · चाट" }, { title: "मुख्य भोजन", detail: "दाल मखनी · बिरयानी · मछली करी" }, { title: "मिठाई", detail: "रसमलाई · कॉफ़ी" }],
   },
   housewarming: {
-    en: [{ title: "Welcome", detail: "Kokum cooler · Masala chai · Sweets from the pooja" }, { title: "Lunch", detail: "Puri bhaji · Goan pulao · Fish curry · Salads" }, { title: "Something sweet", detail: "Kheer · Bebinca · Coffee" }],
+    en: [{ title: "Welcome", detail: "Sparkling lemonade · Fresh coffee · Homemade biscuits" }, { title: "Lunch", detail: "Grazing boards · Roast vegetables · Seasonal salads" }, { title: "Something sweet", detail: "Lemon drizzle cake · Fruit tart · Coffee" }],
     ru: [{ title: "Хлеб да соль", detail: "Каравай · Морс · Пирожки" }, { title: "Застолье", detail: "Пельмени · Салаты · Запечённая рыба" }, { title: "Чай", detail: "Самовар · Медовик · Варенье" }],
     hi: [{ title: "स्वागत", detail: "कोकम शरबत · मसाला चाय · प्रसाद" }, { title: "भोजन", detail: "पूरी भाजी · पुलाव · करी" }, { title: "मिठाई", detail: "खीर · लड्डू" }],
   },
   special: {
-    en: [{ title: "Canapés", detail: "Mini crab cakes · Beetroot tartlets · Cheese straws" }, { title: "Dinner", detail: "Goan roast chicken · Saffron pulao · Garden greens" }, { title: "Cake & toasts", detail: "Celebration cake · Champagne" }],
-    ru: [{ title: "Закуски", detail: "Канапе · Тарталетки · Сырная тарелка" }, { title: "Ужин", detail: "Курица · Плов с шафраном · Салат" }, { title: "Торт и тосты", detail: "Праздничный торт · Шампанское" }],
+    en: [{ title: "Canapés", detail: "Mini crab cakes · Beetroot tartlets · Cheese straws" }, { title: "Dinner", detail: "Roast chicken · Herbed potatoes · Garden greens" }, { title: "Cake & toasts", detail: "Celebration cake · Champagne" }],
+    ru: [{ title: "Закуски", detail: "Канапе · Тарталетки · Сырная тарелка" }, { title: "Ужин", detail: "Запечённая курица · Картофель с травами · Салат" }, { title: "Торт и тосты", detail: "Праздничный торт · Шампанское" }],
     hi: [{ title: "शुरुआत", detail: "कबाब · चाट" }, { title: "भोजन", detail: "पुलाव · करी · सलाद" }, { title: "केक", detail: "उत्सव केक" }],
   },
 };
+
+/** A griha pravesh lunch (Indian housewarming) — the English default stays international for everyone else. */
+const GRIHA_EN: Item[] = [{ title: "Welcome", detail: "Kokum cooler · Masala chai · Sweets from the pooja" }, { title: "Lunch", detail: "Puri bhaji · Vegetable pulao · Fish curry · Salads" }, { title: "Something sweet", detail: "Kheer · Laddoo · Coffee" }];
 
 /** Default list for menu / programme pieces. */
 export function itemsOf(kind: Kind, d: Design, p: Profile): Item[] {
   if (d.items?.length) return d.items.map((x) => ({ title: x.title, detail: x.detail ?? "" }));
   const o = occasionOf(p);
+  if (kind === "menu" && o === "housewarming" && langOf(p) === "en" && (p.culture === "indian" || d.template === "griha-pravesh")) return GRIHA_EN;
   if (kind === "menu") return MENUS[o === "dinner_party" || o === "housewarming" ? o : "special"][langOf(p)];
   if (kind === "program") return (p.events ?? []).map((e) => ({ title: e.name, detail: e.time ?? "" }));
   return [];

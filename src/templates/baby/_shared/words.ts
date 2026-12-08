@@ -47,7 +47,7 @@ export function fit(s: string, base = 9) {
 const DEFAULT_ITEMS: Record<Lang, { program: { title: string; detail?: string }[]; menu: { title: string; detail?: string }[] }> = {
   en: {
     program: [{ title: "Welcome", detail: "Tea, hugs and a wish for baby" }, { title: "Games", detail: "Guess the bump & baby photo match" }, { title: "Opening gifts", detail: "Every little thing, with love" }, { title: "Blessings", detail: "Words for the little one" }],
-    menu: [{ title: "Little bites", detail: "Cucumber sandwiches · Mini quiches · Samosas" }, { title: "Something sweet", detail: "Lemon cake · Macarons · Bebinca" }, { title: "To sip", detail: "Rose lemonade · Masala chai · Mocktails" }],
+    menu: [{ title: "Little bites", detail: "Cucumber sandwiches · Mini quiches · Smoked salmon blinis" }, { title: "Something sweet", detail: "Lemon cake · Macarons · Cupcakes" }, { title: "To sip", detail: "Rose lemonade · Earl Grey · Mocktails" }],
   },
   ru: {
     program: [{ title: "Встреча гостей", detail: "Чай, объятия и пожелания малышу" }, { title: "Игры", detail: "Угадай размер животика" }, { title: "Подарки", detail: "Каждая мелочь — с любовью" }, { title: "Пожелания", detail: "Слова для малыша" }],

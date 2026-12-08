@@ -80,8 +80,8 @@ export function dateParts(p: Profile, iso?: string) {
 }
 
 const MENU = {
-  en: [{ title: "Canapés", detail: "Prawn rissoles · Burrata crostini · Chorizo pão" }, { title: "Bowl food", detail: "Goan fish curry · Saffron pulao · Charred greens" }, { title: "Bar", detail: "Feni sours · Sparkling wine · Cold-pressed juices" }],
-  ru: [{ title: "Канапе", detail: "Креветки · Брускетта с бурратой · Тартар" }, { title: "Горячее", detail: "Гоанское карри · Шафрановый плов" }, { title: "Бар", detail: "Игристое · Коктейли · Свежевыжатые соки" }],
+  en: [{ title: "Canapés", detail: "Mini crab cakes · Burrata crostini · Smoked salmon blinis" }, { title: "Bowl food", detail: "Wild mushroom risotto · Thai green curry · Charred greens" }, { title: "Bar", detail: "Negroni sbagliato · Sparkling wine · Cold-pressed juices" }],
+  ru: [{ title: "Канапе", detail: "Креветки · Брускетта с бурратой · Тартар" }, { title: "Горячее", detail: "Ризотто с грибами · Тайское зелёное карри" }, { title: "Бар", detail: "Игристое · Коктейли · Свежевыжатые соки" }],
   hi: [{ title: "स्टार्टर", detail: "पनीर टिक्का · झींगा · चाट" }, { title: "मुख्य भोजन", detail: "मछली करी · केसर पुलाव" }, { title: "पेय", detail: "स्पार्कलिंग · मॉकटेल · ताज़ा जूस" }],
 };
 

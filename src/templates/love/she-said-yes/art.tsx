@@ -30,7 +30,7 @@ export const CSS = `
 @media (prefers-reduced-motion:reduce){.sy *{animation:none!important}.sy .stamp{transform:rotate(-6deg)}.sy .bar{height:var(--bar,9%)}}
 `;
 
-/** Retro striped sun + palm silhouettes over the Arabian Sea — the stand-in when there's no photo. */
+/** Retro striped sun + palm silhouettes over the sea — the stand-in when there's no photo. */
 export function Sunset({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden>

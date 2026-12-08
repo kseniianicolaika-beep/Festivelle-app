@@ -88,7 +88,6 @@ function Hero({ g }: { g: G }) {
       {FLAKES.map((f) => <Flake key={f.s} seed={f.s} className="ny-flake" style={{ left: f.l, top: f.t, width: f.w * 1.3, animationDuration: `${30 + f.s * 6}s` }} />)}
       <Year />
       <div className="ny-txt">
-        {g.lang !== "ru" && <p className="ny-orn" lang="ru">С Новым годом!</p>}
         <E as="h1" path="texts.headline" className="ny-head ny-gold" style={{ ["--k" as string]: fit(g.headline, 1, 13, 0.55) } as CSSProperties}>{g.headline}</E>
         <E as="p" path="texts.eyebrow" className="ny-line">{g.line}</E>
         <p className="ny-name" style={{ ["--k" as string]: fit(g.name, 1, 11, 0.55) } as CSSProperties}><E path="profile.partner1">{g.name}</E></p>

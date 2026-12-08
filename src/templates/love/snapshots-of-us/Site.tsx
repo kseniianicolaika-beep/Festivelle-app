@@ -9,8 +9,8 @@ import { LENIS_CSS, Sections, labels, mapUrl, media, useCountdown, useLenis, use
 import { CSS, Eucalyptus, LINEN, Memory, Polaroid, Tape, fontClass } from "./art";
 
 export const CAPTIONS = {
-  en: ["the café, in the rain", "first coffee", "Goa sunsets", "the question", "see you there"],
-  ru: ["то кафе под дождём", "первый кофе", "закаты в Гоа", "тот самый вопрос", "до встречи"],
+  en: ["the café, in the rain", "first coffee", "sea sunsets", "the question", "see you there"],
+  ru: ["то кафе под дождём", "первый кофе", "закаты у моря", "тот самый вопрос", "до встречи"],
   hi: ["बारिश वाला कैफ़े", "पहली कॉफ़ी", "गोवा की शामें", "वो सवाल", "वहीं मिलते हैं"],
 };
 // hero polaroid layout: [left%, top%, rotate, memory kind]

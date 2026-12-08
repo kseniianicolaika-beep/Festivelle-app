@@ -38,7 +38,6 @@ const CARD_CSS = `
 `;
 
 export default function Card(p: CardProps) {
-  const ru = p.profile.language === "ru";
   return (
     <CardRoot p={p} cls="ny nyc" vars={VARS} defaults={DEFAULTS} templateId="s-novym-godom" css={CSS + CARD_CSS}>
       {(c) => (
@@ -54,7 +53,7 @@ export default function Card(p: CardProps) {
             <Copy
               c={c}
               order={["divider", "headline", "eyebrow", "name", "lead", "items", "number", "hashtag", "body", "meta", "signoff"]}
-              divider={!ru && (c.kind === "greeting" || c.kind === "story" || c.kind === "post" || c.kind === "invite") ? <span className="gc-orn" lang="ru">С Новым годом!</span> : <Baubles className="nyc-rule" />}
+              divider={<Baubles className="nyc-rule" />}
               headChars={13}
               nameChars={11}
             />

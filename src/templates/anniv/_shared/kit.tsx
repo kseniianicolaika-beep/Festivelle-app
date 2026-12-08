@@ -119,8 +119,8 @@ export const footerPath = (kind: Kind, d: Design) => (d.texts?.footer === undefi
 export const bodyPath = (kind: Kind, d: Design) => (kind === "greeting" && d.texts?.body === undefined ? "profile.story" : "texts.body");
 
 const MENU: Record<Lang, { title: string; detail?: string }[]> = {
-  en: [{ title: "To begin", detail: "Prawn rissoles · Burrata, fig & honey" }, { title: "From the year we met", detail: "Her mother's chicken cafreal · Saffron pulao" }, { title: "The main affair", detail: "Slow-roasted lamb · Goan fish curry · Dal makhani" }, { title: "Something sweet", detail: "Bebinca · A replica of the wedding cake" }],
-  ru: [{ title: "Закуски", detail: "Блины с икрой · Сырная тарелка" }, { title: "Из года нашей встречи", detail: "Мамин оливье · Пирожки с капустой" }, { title: "Горячее", detail: "Утка с яблоками · Гоанское рыбное карри" }, { title: "Десерт", detail: "Медовик · Копия нашего свадебного торта" }],
+  en: [{ title: "To begin", detail: "Oysters · Burrata, fig & honey" }, { title: "From the year we met", detail: "Her mother's roast chicken · Potato gratin" }, { title: "The main affair", detail: "Slow-roasted lamb · Sea bass with herbs · Seasonal greens" }, { title: "Something sweet", detail: "Tarte Tatin · A replica of the wedding cake" }],
+  ru: [{ title: "Закуски", detail: "Блины с икрой · Сырная тарелка" }, { title: "Из года нашей встречи", detail: "Мамин оливье · Пирожки с капустой" }, { title: "Горячее", detail: "Утка с яблоками · Сибас с травами" }, { title: "Десерт", detail: "Медовик · Копия нашего свадебного торта" }],
   hi: [{ title: "शुरुआत", detail: "पनीर टिक्का · झींगा कटलेट" }, { title: "जिस साल हम मिले", detail: "माँ की रेसिपी · केसर पुलाव" }, { title: "मुख्य भोज", detail: "दाल मखनी · गोवन फ़िश करी" }, { title: "कुछ मीठा", detail: "बेबिंका · गुलाब जामुन" }],
 };
 const PROGRAM: Record<Lang, { title: string; detail?: string }[]> = {

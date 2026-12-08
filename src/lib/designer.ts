@@ -142,7 +142,7 @@ function ask(step: number, p: Profile, l: UiLang): Omit<Turn, "profile" | "step"
     case 3:
       return { reply: t("When is the big day? Any format works — “14 Feb 2027” is perfect. If you’re still deciding, say “not sure yet”.", "Когда торжество? Подойдёт любой формат — например, «14 февраля 2027». Если дата ещё не выбрана, напишите «пока не знаем»."), chips: [t("Not sure yet", "Пока не знаем")] };
     case 4:
-      return { reply: t("Where will it be? A city, a town, a venue — anywhere in the world is wonderful.", "Где всё пройдёт? Город, место, площадка — подойдёт любое место на свете."), chips: l === "ru" ? ["Пляж на севере Гоа", "Португальская вилла, юг Гоа", "Исторический отель, Панджим", "Другое место"] : ["A city venue", "Countryside or vineyard", "By the sea", "Somewhere else"] };
+      return { reply: t("Where will it be? A city, a town, a venue — anywhere in the world is wonderful.", "Где всё пройдёт? Город, место, площадка — подойдёт любое место на свете."), chips: l === "ru" ? ["Площадка в городе", "За городом или на винодельне", "У моря", "Другое место"] : ["A city venue", "Countryside or vineyard", "By the sea", "Somewhere else"] };
     case 5:
       return { reply: t("Which celebrations should guests be invited to? Tap any that apply, or type your own.", "На какие события пригласим гостей? Отметьте всё, что подходит, или напишите своё."), chips: [...EVENTS[c][l], t("Just one celebration", "Всего один праздник")] };
     case 6:
@@ -220,7 +220,7 @@ function flows(l: UiLang): Record<Exclude<OccasionId, "wedding">, Q[]> {
     take: (m, p) => { const d = parseDate(m); if (!d && !RE.notSure.test(m)) return t("I didn’t quite catch the date — try “14 Feb 2027”.", "Не совсем поняла дату — попробуйте так: «14 февраля 2027»."); return { ...p, date: d ?? undefined }; },
   });
   const VENUE_Q: Q = {
-    ask: () => ({ reply: t("Where will everyone gather?", "Где все соберутся?"), chips: ru ? ["Дома", "В ресторане", "На пляже в Гоа", "В саду"] : ["At home", "A restaurant", "A garden", "By the sea"] }),
+    ask: () => ({ reply: t("Where will everyone gather?", "Где все соберутся?"), chips: ru ? ["Дома", "В ресторане", "На пляже", "В саду"] : ["At home", "A restaurant", "A garden", "By the sea"] }),
     take: (m, p) => ({ ...p, venue: m, city: /goa|гоа/i.test(m) ? "Goa, India" : p.city }),
   };
   const EVENTS_Q = (o: Exclude<OccasionId, "wedding">): Q => ({
@@ -345,7 +345,7 @@ function flows(l: UiLang): Record<Exclude<OccasionId, "wedding">, Q[]> {
       DATE_Q("the conference", "конференция"),
       VENUE_Q,
       EVENTS_Q("conference"),
-      VIBE_Q(["Clean & modern", "Bold & editorial", "Tropical & sunny", "Classic & formal"], ["Строго и современно", "Смело и по-журнальному", "Тропический Гоа", "Классика и официальность"]),
+      VIBE_Q(["Clean & modern", "Bold & editorial", "Tropical & sunny", "Classic & formal"], ["Строго и современно", "Смело и по-журнальному", "Тропики и солнце", "Классика и официальность"]),
       LANG_Q,
     ],
     product_launch: [
@@ -359,7 +359,7 @@ function flows(l: UiLang): Record<Exclude<OccasionId, "wedding">, Q[]> {
     ],
     networking: [
       NAME_Q("Let's bring the right people together. What's the event or community called?", "Соберём правильных людей вместе. Как называется событие или сообщество?"),
-      STORY_Q("Who is it for? (Founders, designers, remote teams…)", "Для кого оно? (Основатели, дизайнеры, экспаты в Гоа…)"),
+      STORY_Q("Who is it for? (Founders, designers, remote teams…)", "Для кого оно? (Основатели, дизайнеры, удалённые команды…)"),
       DATE_Q("the event", "событие"),
       VENUE_Q,
       EVENTS_Q("networking"),
