@@ -1,0 +1,38 @@
+# Festivelle for Slack — paste into https://api.slack.com/apps → Create New App → From an app manifest.
+# Then copy Client ID, Client Secret and Signing Secret into Festivelle (see README → "Festivelle for Slack").
+display_information:
+  name: Festivelle
+  description: Group cards, event invitations and team birthdays, designed by Festivelle.
+  background_color: "#7a1c33"
+features:
+  bot_user:
+    display_name: Festivelle
+    always_online: false
+  slash_commands:
+    - command: /festivelle
+      url: https://hugs.festivelle.love/api/slack/commands
+      description: Cards, invitations and upcoming celebrations
+      usage_hint: "card @person birthday | invite | upcoming | help"
+      should_escape: true
+oauth_config:
+  redirect_urls:
+    - https://hugs.festivelle.love/api/slack/oauth
+  scopes:
+    bot:
+      - commands
+      - chat:write
+      - users:read
+      - users:read.email
+      - channels:read
+settings:
+  event_subscriptions:
+    request_url: https://hugs.festivelle.love/api/slack/events
+    bot_events:
+      - app_uninstalled
+      - tokens_revoked
+  interactivity:
+    is_enabled: true
+    request_url: https://hugs.festivelle.love/api/slack/interactions
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

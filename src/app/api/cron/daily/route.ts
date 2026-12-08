@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { sql } from "@/lib/db";
 import { runLifecycle } from "@/lib/lifecycle";
 import { deleteObject } from "@/lib/storage";
+import { runSlackDaily } from "@/lib/slack/handlers";
 
 // Guests' personal data (guest list, RSVP replies incl. dietary needs, guest photos) is deleted 12 months after a
 // celebration's site went offline. Hosts' own designs and accounts are kept until they delete them.
@@ -20,8 +21,10 @@ export async function GET(req: Request) {
   const dry = new URL(req.url).searchParams.get("dry") === "1";
   if (!dry) await housekeeping().catch((e) => console.error("cron housekeeping", (e as Error).message.slice(0, 200)));
   const out = await runLifecycle({ dry });
-  console.log("cron daily", dry ? "dry" : "run", JSON.stringify(out).slice(0, 500));
-  return Response.json(out);
+  // Festivelle for Slack: birthdays / work anniversaries today, and a heads-up 3 days before.
+  const slack = dry ? null : await runSlackDaily().catch((e) => { console.error("cron slack", (e as Error).message.slice(0, 200)); return null; });
+  console.log("cron daily", dry ? "dry" : "run", JSON.stringify(out).slice(0, 500), slack ? JSON.stringify(slack) : "");
+  return Response.json({ ...out, slack });
 }
 
 // Old rate-limit windows go; promo uses reserved by checkouts that were never paid (1 day+) are released.

@@ -323,6 +323,76 @@ const statements = [
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
   `CREATE INDEX IF NOT EXISTS admin_audit_at_idx ON admin_audit(created_at DESC)`,
+
+  // ── Festivelle for Slack (business workspaces) ──
+  `CREATE TABLE IF NOT EXISTS slack_installs (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    workspace_id uuid NOT NULL UNIQUE REFERENCES workspaces(id) ON DELETE CASCADE,
+    team_id text NOT NULL UNIQUE,
+    team_name text,
+    bot_token text NOT NULL,
+    bot_user_id text,
+    channel_id text,
+    installed_by text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS team_people (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    email text,
+    slack_user_id text,
+    birthday_day int CHECK (birthday_day BETWEEN 1 AND 31),
+    birthday_month int CHECK (birthday_month BETWEEN 1 AND 12),
+    work_start date,
+    celebrate_birthday boolean NOT NULL DEFAULT true,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS team_people_email_idx ON team_people(workspace_id, lower(email)) WHERE email IS NOT NULL`,
+  `CREATE TABLE IF NOT EXISTS slack_posts (
+    person_id uuid NOT NULL REFERENCES team_people(id) ON DELETE CASCADE,
+    kind text NOT NULL,
+    day date NOT NULL,
+    PRIMARY KEY (person_id, kind, day)
+  )`,
+  `CREATE TABLE IF NOT EXISTS card_signatures (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    wedding_id uuid NOT NULL REFERENCES weddings(id) ON DELETE CASCADE,
+    doc_id uuid REFERENCES documents(id) ON DELETE SET NULL,
+    author_name text NOT NULL,
+    message text NOT NULL,
+    slack_user_id text,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS card_signatures_slack_idx ON card_signatures(wedding_id, slack_user_id) WHERE slack_user_id IS NOT NULL`,
+  `ALTER TABLE rsvps ADD COLUMN IF NOT EXISTS slack_user_id text`,
+
+  // ── Printed invitations (Gelato / Prodigi) ──
+  `ALTER TABLE guests ADD COLUMN IF NOT EXISTS address jsonb`,
+  `CREATE TABLE IF NOT EXISTS print_orders (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    wedding_id uuid NOT NULL REFERENCES weddings(id) ON DELETE CASCADE,
+    doc_id uuid REFERENCES documents(id) ON DELETE SET NULL,
+    user_id text NOT NULL,
+    provider text,
+    product jsonb NOT NULL DEFAULT '{}'::jsonb,
+    quantity int NOT NULL DEFAULT 1,
+    ship_to jsonb,
+    recipients jsonb,
+    file_url text,
+    quote jsonb,
+    price numeric(12,2),
+    currency text,
+    order_id uuid REFERENCES orders(id) ON DELETE SET NULL,
+    provider_order_id text,
+    status text NOT NULL DEFAULT 'quoted' CHECK (status IN ('requested','quoted','paid','submitted','in_production','shipped','delivered','cancelled','failed')),
+    tracking jsonb,
+    notes text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS print_orders_wedding_idx ON print_orders(wedding_id, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS print_orders_provider_idx ON print_orders(provider, provider_order_id)`,
 ];
 
 for (const s of statements) await sql.query(s);
