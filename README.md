@@ -394,6 +394,14 @@ names prefixed per group, and round trig-computed SVG coordinates (server/client
 | Greetings (10) | Love Letter, Many Happy Returns, Festival of Lights (light the diyas), Eid Mubarak, Merry Christmas (frosted window), С Новым годом (midnight chimes), Maslenitsa (flip the blin), With Gratitude, Welcome Little One, Memory Portrait |
 | World (11) | Milestone Soirée (foil number, clinking coupes), Pressed Bloom, Little Explorers (compass + route), Fairy Garden (toadstools, fireflies), Carousel, Jazz Supper Club, Gallery Opening (white cube), Boardroom Summit, Annual Awards (spotlights + trophy), Launch Lab (gradient mesh, T-minus), Rooftop Mixer |
 | India destinations (7) | Goa Sunset Vows, Udaipur Lakeside, Jaipur Pink City, Kerala Backwaters, Marine Drive (engagement), Delhi Haveli, Rishikesh Ganga — tagged `destination` + place for SEO pages |
+| European (13) | Parisian Salon (wax seal, salon doors part), Tuscan Villa, Aegean Blue, Riviera Lake, Provence Lavender, English Garden, Nordic Minimal, Vienna Ball, Castle Highlands, Barcelona Modern, Mono Line, Crystal Anniversary, Bridal Brunch |
+
+**European collection** (`catalog-europe.ts` → `src/templates/europe`, tag `european` + place names): elegant European
+weddings, modern minimalist, classic luxury and garden suites for international couples (weddings, engagements,
+anniversaries, a bridal shower). They share `europe/_shared/kit.tsx` — `EuSite` (hero + CSS-first `opening` overlay +
+ordered sections + RSVP slot) and `EuCard` (modes `stack` / `crest` / `left`) — with occasion-aware words in
+`_shared/words.ts` and extra faces in `_shared/fonts.ts`; every stack starts with `var(--f-display|--f-script|--f-body, …)`
+so a chosen font pairing wins. Openings play without JS, never block clicks, and are hidden under reduced motion.
 
 **Motion:** GSAP (ScrollTrigger, SplitText, DrawSVG), Lenis smooth scroll and light OGL/WebGL layers (gold dust,
 starfields, bubbles, embers, snow). Openings are CSS-first (no flash, work without JS); everything honours

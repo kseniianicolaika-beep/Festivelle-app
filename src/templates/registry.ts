@@ -13,7 +13,8 @@ import { GROUP as Bz } from "./business";
 import { GROUP as So } from "./social";
 import { GROUP as Wo } from "./world";
 import { GROUP as De } from "./destinations";
+import { GROUP as Eu } from "./europe";
 
 // Bespoke, hand-composed templates by catalog id (see types.ts for the contract).
-export const BESPOKE: Record<string, Bespoke> = { ...A, ...B, ...L, ...N, ...C, ...P, ...Y, ...G, ...E, ...H, ...Bz, ...So, ...Wo, ...De };
+export const BESPOKE: Record<string, Bespoke> = { ...A, ...B, ...L, ...N, ...C, ...P, ...Y, ...G, ...E, ...H, ...Bz, ...So, ...Eu, ...Wo, ...De };
 export const bespokeFor = (id?: string | null) => (id ? BESPOKE[id] ?? null : null);
