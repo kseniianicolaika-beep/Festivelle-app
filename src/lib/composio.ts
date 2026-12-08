@@ -1,4 +1,3 @@
-import "server-only";
 import { Composio } from "@composio/core";
 import { sql } from "./db";
 
