@@ -27,6 +27,8 @@ export function GuestManager({ weddingId, editable, published, events, names, la
     if (!confirm(t(`Delete ${g.name} and all their data (contact details, RSVP, notes)? This can’t be undone.`, `Удалить гостя ${g.name} и все его данные (контакты, ответ, заметки)? Это нельзя отменить.`))) return;
     if (await call(`${api}?guest=${g.id}`, "DELETE")) setNote(t(`${g.name} and their data were deleted.`, `Гость ${g.name} и его данные удалены.`));
   };
+  // After an RSVP: keep the guest in the workspace's address book (Contacts) for future celebrations.
+  const saveContacts = (guestIds: string[]) => call("/api/contacts", "POST", { fromWedding: weddingId, guestIds });
   // Russian studio or a Russian celebration: MAX leads the messengers (MAX, Telegram, WhatsApp).
   const ruShare = ui === "ru" || lang === "ru";
   const [guests, setGuests] = useState<G[]>([]);
@@ -160,6 +162,7 @@ export function GuestManager({ weddingId, editable, published, events, names, la
                           {ruShare && <a target="_blank" href={`https://wa.me/${g.phone?.replace(/^\+/, "") ?? ""}?text=${text}`} className="rounded-full border border-line px-3 py-1 text-xs hover:border-rose">WhatsApp</a>}
                         </>
                       )}
+                      {editable && g.attending != null && g.email && <button onClick={() => saveContacts([g.id])} title={t("Save to this workspace’s contacts", "Сохранить в контакты пространства")} className="rounded-full border border-line px-3 py-1 text-xs hover:border-rose">{t("Save to contacts", "В контакты")}</button>}
                       {editable && <button onClick={() => removeGuest(g)} title={t("Delete this guest and their data", "Удалить гостя и его данные")} className="rounded-full px-2 py-1 text-xs text-muted hover:text-rose">{t("Delete", "Удалить")}</button>}
                     </div>
                   </li>

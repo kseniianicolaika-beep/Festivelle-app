@@ -86,6 +86,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   await sql.transaction([
     sql`DELETE FROM rsvps WHERE wedding_id = ${id} AND (guest_id = ${gid} OR (${email}::text IS NOT NULL AND lower(email) = ${email}))`,
     sql`DELETE FROM consents WHERE wedding_id = ${id} AND kind = 'rsvp' AND (source = ${`guest:${gid}`} OR (${email}::text IS NOT NULL AND email = ${email}))`,
+    sql`DELETE FROM mail_job_items WHERE guest_id = ${gid} OR (${email}::text IS NOT NULL AND email = ${email} AND job_id IN (SELECT id FROM mail_jobs WHERE wedding_id = ${id}))`,
     sql`DELETE FROM guests WHERE id = ${gid} AND wedding_id = ${id}`,
   ]);
   return Response.json({ ok: true, deleted: true });

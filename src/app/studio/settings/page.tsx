@@ -30,6 +30,13 @@ export default async function SettingsPage() {
           <p className="eyebrow text-rose">{t("Workspace", "Пространство")}</p>
           <h1 className="display mt-3 text-[2.6rem] leading-[1.05] md:text-6xl">{current.name}</h1>
         </Reveal>
+        <Link href="/studio/settings/connections" className="glass mt-8 flex max-w-2xl items-center justify-between gap-4 rounded-[28px] p-6 transition hover:-translate-y-0.5">
+          <span>
+            <span className="eyebrow block text-rose">{t("Connections", "Подключения")}</span>
+            <span className="mt-1 block text-sm text-muted">{t("Gmail, Outlook, Google Calendar and Google Contacts — send invitations from your own address and import your contacts.", "Gmail, Outlook, Google Календарь и Google Контакты — отправляйте приглашения со своего адреса и импортируйте контакты.")}</span>
+          </span>
+          <span aria-hidden className="text-2xl text-rose">→</span>
+        </Link>
         <Settings ws={current} members={members} invites={invites} logos={logos} me={user.id} manage={canManage(current.role)} />
         <Link href="/studio/settings/slack" className="glass mt-6 flex max-w-2xl items-center justify-between rounded-[28px] p-6 transition hover:-translate-y-0.5">
           <span><span className="eyebrow block text-rose">{t("For companies", "Для компаний")}</span><span className="font-display text-2xl">{t("Festivelle for Slack", "Festivelle для Slack")}</span></span>

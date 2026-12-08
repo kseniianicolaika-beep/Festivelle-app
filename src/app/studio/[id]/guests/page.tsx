@@ -20,7 +20,10 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
       <div className="mx-auto max-w-6xl px-5 pb-28 pt-6 md:px-6">
         <Link href={`/studio/${id}`} className="text-sm text-muted hover:text-ink">{t("← Back to the studio", "← Назад в студию")}</Link>
         <p className="eyebrow mt-6 text-rose">{displayNames(w.profile)}</p>
-        <h1 className="display mt-2 text-5xl">{t("Your ", "Ваши ")}<em className="text-rose">{t("guests", "гости")}</em></h1>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className="display mt-2 text-5xl">{t("Your ", "Ваши ")}<em className="text-rose">{t("guests", "гости")}</em></h1>
+          {canEdit(w.role) && <Link href={`/studio/${id}/invitations`} className="btn btn-dark !py-2 text-sm">{t("✉ Invite by e-mail", "✉ Пригласить по почте")}</Link>}
+        </div>
         <GuestManager
           weddingId={id}
           editable={canEdit(w.role)}
