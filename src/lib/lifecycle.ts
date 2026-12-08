@@ -5,6 +5,8 @@ import { displayNames } from "./occasions";
 import { getPricing, fmt, currencyFor } from "./pricing";
 import type { Profile } from "./profile";
 import { OWNER_EMAILS } from "./admin";
+import { loadTaste } from "./important-dates";
+import { buildSuggestions, regionFor, type DateRow } from "./recommend";
 
 // Helpful lifecycle emails to hosts, sent once a day by /api/cron/daily. Few and useful, never pushy:
 //   draft_2d / draft_7d  — an unfinished, unpaid draft (two reminders at most, then silence)
@@ -13,6 +15,8 @@ import { OWNER_EMAILS } from "./admin";
 //   thank_you            — 1–3 days after the event: a thank-you card in the same design
 //   expiry_<date>        — 14 days before the site goes offline (resets after an extension)
 //   anniv_<year>         — first and later wedding anniversaries, only for hosts who opted in
+//   soon21_/soon7_<date> — "Coming up": ~3 weeks (and, if chosen, 1 week) before an important date from the
+//                          user's calendar, with 3 design ideas (reminder_log, marketing consent, email_prefs.coming_up)
 // At most one email per person per run (the most time-sensitive job wins: jobs run in the order below),
 // and none to the Festivelle team (OWNER_EMAILS, ADMIN_EMAILS, @festivelle.love).
 // Each (celebration, kind) is sent at most once (email_log). Anyone can unsubscribe in one click (email_prefs).
@@ -41,14 +45,17 @@ export async function verifyUnsubscribe(email: string, token: string) {
 }
 export const unsubscribeUrl = async (email: string) => `${APP()}/api/email/unsubscribe?e=${encodeURIComponent(email)}&t=${await unsubscribeToken(email)}`;
 
-export async function emailPrefs(email: string) {
-  const r = (await sql`SELECT unsubscribed, anniversary FROM email_prefs WHERE email = ${email.toLowerCase()}`) as { unsubscribed: boolean; anniversary: boolean }[];
-  return r[0] ?? { unsubscribed: false, anniversary: false };
+export type EmailPrefs = { unsubscribed: boolean; anniversary: boolean; coming_up: boolean; coming_up_week: boolean };
+export async function emailPrefs(email: string): Promise<EmailPrefs> {
+  const r = (await sql`SELECT unsubscribed, anniversary, coming_up, coming_up_week FROM email_prefs WHERE email = ${email.toLowerCase()}`) as EmailPrefs[];
+  return r[0] ?? { unsubscribed: false, anniversary: false, coming_up: true, coming_up_week: false };
 }
-export async function setEmailPrefs(email: string, p: { unsubscribed?: boolean; anniversary?: boolean }) {
+export async function setEmailPrefs(email: string, p: Partial<EmailPrefs>) {
   const cur = await emailPrefs(email);
-  await sql`INSERT INTO email_prefs (email, unsubscribed, anniversary) VALUES (${email.toLowerCase()}, ${p.unsubscribed ?? cur.unsubscribed}, ${p.anniversary ?? cur.anniversary})
-    ON CONFLICT (email) DO UPDATE SET unsubscribed = EXCLUDED.unsubscribed, anniversary = EXCLUDED.anniversary, updated_at = now()`;
+  await sql`INSERT INTO email_prefs (email, unsubscribed, anniversary, coming_up, coming_up_week)
+    VALUES (${email.toLowerCase()}, ${p.unsubscribed ?? cur.unsubscribed}, ${p.anniversary ?? cur.anniversary}, ${p.coming_up ?? cur.coming_up}, ${p.coming_up_week ?? cur.coming_up_week})
+    ON CONFLICT (email) DO UPDATE SET unsubscribed = EXCLUDED.unsubscribed, anniversary = EXCLUDED.anniversary,
+      coming_up = EXCLUDED.coming_up, coming_up_week = EXCLUDED.coming_up_week, updated_at = now()`;
 }
 
 type Row = { unsub: string; id: string; profile: Profile; email: string; tier: string | null; expires_at: string | null; exp_day: string | null; yes: number; no: number; guests: number; waiting: number; recent: number };
@@ -214,7 +221,86 @@ export async function runLifecycle({ dry = false } = {}) {
       }
     }
   }
+  await comingUp({ dry, team, mailed, sent });
   return { sent };
+}
+
+// ── "Coming up" (important dates from the user's calendars, contacts and past celebrations) ──────────────────────
+// Marketing: needs marketing consent like the other nudges (same rule as mktOk, on calendar_sync.email), can be
+// switched off in Settings (email_prefs.coming_up) and the 1-week note is opt-in (coming_up_week). A 3-day window
+// (19–21 / 6–7 days ahead) lets a date blocked by the one-email-a-day rule go out the next day instead.
+const mktOkCs = sql`(
+  (SELECT c.kind FROM consents c WHERE c.email = cs.email AND c.kind IN ('marketing', 'marketing_withdrawn') ORDER BY c.created_at DESC LIMIT 1) = 'marketing'
+  OR NOT EXISTS (SELECT 1 FROM consents c WHERE c.email = cs.email AND c.kind IN ('personal_data', 'marketing', 'marketing_withdrawn')))`;
+
+type SoonRow = DateRow & { user_id: string; email: string; country: string | null; lang: string | null; next: string; days: number };
+
+const SOON = {
+  en: {
+    subject: (what: string, when: string) => `Coming up: ${what}, ${when}`,
+    lead: (what: string, when: string, days: number) => `<b>${what}</b> is ${days <= 7 ? "a week" : "three weeks"} away (${when}). If you'd like to mark it, here are three designs we think you'll love:`,
+    invite: "Create invitation", website: "Create website", greeting: "Send a greeting",
+    more: "See everything coming up", prefs: "Change these reminders in Settings",
+  },
+  ru: {
+    subject: (what: string, when: string) => `Скоро: ${what}, ${when}`,
+    lead: (what: string, when: string, days: number) => `До события <b>${what}</b> ${days <= 7 ? "неделя" : "три недели"} (${when}). Если захотите отметить, вот три дизайна, которые, думаем, вам понравятся:`,
+    invite: "Создать приглашение", website: "Создать сайт", greeting: "Отправить открытку",
+    more: "Всё, что впереди", prefs: "Настроить эти напоминания",
+  },
+};
+
+async function comingUp({ dry, team, mailed, sent }: { dry: boolean; team: Set<string>; mailed: Set<string>; sent: string[] }) {
+  const rows = (await sql`
+    SELECT d.id, d.user_id, d.title, d.person, d.kind, to_char(d.date, 'YYYY-MM-DD') AS date, d.yearly, d.source,
+      to_char(n.next, 'YYYY-MM-DD') AS next, (n.next - current_date) AS days, cs.email, cs.country, cs.lang
+    FROM important_dates d
+    JOIN calendar_sync cs ON cs.user_id = d.user_id AND cs.email IS NOT NULL
+    CROSS JOIN LATERAL (SELECT GREATEST(0, (extract(year FROM current_date) - extract(year FROM d.date))::int) AS yrs) y
+    CROSS JOIN LATERAL (SELECT CASE WHEN NOT d.yearly THEN d.date
+      WHEN (d.date + make_interval(years => y.yrs))::date >= current_date THEN (d.date + make_interval(years => y.yrs))::date
+      ELSE (d.date + make_interval(years => y.yrs + 1))::date END AS next) n
+    LEFT JOIN email_prefs ep ON ep.email = cs.email
+    WHERE NOT d.dismissed AND COALESCE(ep.unsubscribed, false) = false AND COALESCE(ep.coming_up, true) AND ${mktOkCs}
+      AND (n.next BETWEEN current_date + 19 AND current_date + 21 OR (COALESCE(ep.coming_up_week, false) AND n.next BETWEEN current_date + 6 AND current_date + 7))
+      AND NOT EXISTS (SELECT 1 FROM reminder_log l WHERE l.email = cs.email AND l.sent_at > now() - interval '20 hours')
+      AND NOT EXISTS (SELECT 1 FROM reminder_log l WHERE l.email = cs.email
+        AND l.kind = (CASE WHEN n.next - current_date <= 7 THEN 'soon7_' ELSE 'soon21_' END) || d.id || '_' || to_char(n.next, 'YYYY-MM-DD'))
+    ORDER BY n.next, CASE d.kind WHEN 'wedding' THEN 0 WHEN 'anniversary' THEN 1 WHEN 'birthday' THEN 2 ELSE 3 END
+    LIMIT 300`.catch((e) => { console.error("coming-up query", (e as Error).message.slice(0, 200)); return []; })) as SoonRow[];
+  const today = new Date().toISOString().slice(0, 10);
+  for (const r of rows) {
+    const to = r.email.toLowerCase();
+    if (team.has(to) || to.endsWith("@festivelle.love") || mailed.has(to)) continue;
+    const kind = `${r.days <= 7 ? "soon7_" : "soon21_"}${r.id}_${r.next}`;
+    mailed.add(to);
+    if (dry) { sent.push(`${kind} → ${r.email}`); continue; }
+    const claim = (await sql`INSERT INTO reminder_log (email, kind) VALUES (${to}, ${kind}) ON CONFLICT DO NOTHING RETURNING kind`) as unknown[];
+    if (!claim.length) continue;
+    try {
+      const lang = r.lang === "ru" ? "ru" : "en";
+      const [s] = buildSuggestions({ dates: [r], taste: await loadTaste(r.user_id), region: regionFor(r.country), today, lang, horizon: 30, limit: 1, holidays: false });
+      if (!s) throw new Error("no suggestion");
+      const L = SOON[lang];
+      const when = new Date(`${r.next}T12:00:00Z`).toLocaleDateString(lang === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+      const what = esc(r.title);
+      const abs = (path: string) => `${APP()}${path}`;
+      const tpls = s.templates.map((t) => `<li style="margin:0 0 6px"><a href="${abs(`/start?template=${encodeURIComponent(t.id)}&product=invite&lang=${lang}`)}" style="color:#7a1f35">${esc(t.name)}</a> — <span style="color:#7a6460">${esc(t.blurb)}</span></li>`).join("");
+      const btn = (href: string, label: string, dark: boolean) => `<a href="${abs(href)}" style="display:inline-block;margin:0 8px 10px 0;${dark ? "background:#7a1f35;color:#fff7f0" : "border:1px solid #7a1f35;color:#7a1f35"};text-decoration:none;border-radius:999px;padding:11px 20px;font-family:Helvetica,Arial,sans-serif;font-size:14px">${label}</a>`;
+      const unsub = await unsubscribeUrl(r.email);
+      const html = `<p style="margin:0 0 16px;font-size:16px;line-height:1.55">${L.lead(what, when, r.days)}</p>
+<ul style="margin:0 0 20px;padding-left:20px;font-size:15px;line-height:1.5">${tpls}</ul>
+<p style="margin:20px 0 8px">${btn(s.links.invite, L.invite, true)}${btn(s.links.website, L.website, false)}${s.links.greeting ? btn(s.links.greeting, L.greeting, false) : ""}</p>
+<p style="margin:16px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px"><a href="${abs("/studio/calendar")}" style="color:#7a1f35">${L.more}</a></p>
+<p style="margin:24px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#9a7f78"><a href="${abs("/studio/settings")}" style="color:#9a7f78">${L.prefs}</a> · ${T[lang].unsub} <a href="${unsub}" style="color:#7a1f35">${T[lang].unsubLink}</a></p>`;
+      const subject = L.subject(r.title, when);
+      await sendTransactional({ to: r.email, subject, html: brandedEmail(subject, html), idempotencyKey: `${to}:${kind}` });
+      sent.push(`${kind} → ${r.user_id}`);
+    } catch (e) {
+      await sql`DELETE FROM reminder_log WHERE email = ${to} AND kind = ${kind}`;
+      console.error("lifecycle coming-up", kind, e);
+    }
+  }
 }
 
 function isoWeek(d: Date) {

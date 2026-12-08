@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { sql } from "@/lib/db";
 import { runLifecycle } from "@/lib/lifecycle";
+import { syncDue } from "@/lib/important-dates";
 import { deleteObject } from "@/lib/storage";
 
 // Guests' personal data (guest list, RSVP replies incl. dietary needs, guest photos) is deleted 12 months after a
@@ -19,7 +20,9 @@ export async function GET(req: Request) {
   if (!secret || !timingSafeEqual(digest(given), digest(`Bearer ${secret}`))) return new Response("Unauthorized", { status: 401 });
   const dry = new URL(req.url).searchParams.get("dry") === "1";
   if (!dry) await housekeeping().catch((e) => console.error("cron housekeeping", (e as Error).message.slice(0, 200)));
-  const out = await runLifecycle({ dry });
+  // Connected calendars and iCal links are re-read (bounded: max 25 users, no new user after 15 s) before "Coming up" reminders go out.
+  const calendars = dry ? null : await syncDue().catch((e) => (console.error("cron calendars", (e as Error).message.slice(0, 200)), null));
+  const out = { ...(await runLifecycle({ dry })), calendars };
   console.log("cron daily", dry ? "dry" : "run", JSON.stringify(out).slice(0, 500));
   return Response.json(out);
 }

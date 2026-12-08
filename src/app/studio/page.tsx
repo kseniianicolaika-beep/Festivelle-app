@@ -14,6 +14,8 @@ import { Motif } from "@/components/Motif";
 import { StudioNav } from "./StudioNav";
 import { tr, uiLang } from "@/lib/ui-lang";
 import { occasionName, themeName } from "@/lib/ui-labels";
+import { WhatsNext } from "@/components/WhatsNext";
+import { whatsNextFor } from "@/lib/calendar-route";
 
 type Row = { id: string; profile: Profile; theme: string; published: boolean; client_name: string | null; pieces: number; rsvps: number; video_tier: string | null };
 
@@ -44,6 +46,8 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
   const visible = view === "videos" ? weddings.filter((w) => w.video_tier) : view === "websites" ? weddings.filter((w) => occasionOf(w.profile) !== "greeting") : weddings;
   const open = (id: string) => (view === "videos" ? `/studio/${id}/video` : view === "websites" ? `/studio/${id}?piece=website` : view === "invitations" ? `/studio/${id}?piece=invite` : `/studio/${id}`);
   if (weddings.length === 0 && !agency && canEdit(current.role) && list.length === 1 && !isAdmin(user)) redirect("/studio/new");
+  // "What's next" (birthdays, anniversaries, holidays → 3 designs each). Only on the main view, never blocking the page.
+  const next = canEdit(current.role) && view === "all" ? await whatsNextFor(user, current.id, { limit: 3 }) : null;
 
   const groups = agency
     ? Object.entries(visible.reduce<Record<string, Row[]>>((g, w) => ((g[w.client_name || t("Unassigned", "Без клиента")] ??= []).push(w), g), {}))
@@ -67,6 +71,8 @@ export default async function Studio({ searchParams }: { searchParams: Promise<{
             </div>
           </Reveal>
         )}
+
+        {next && <WhatsNext items={next.items} lang={lang} compact hasOwnDates={next.hasOwnDates} />}
 
         <nav aria-label={t("Filter", "Фильтр")} className="scroll-hide mt-10 flex gap-1.5 overflow-x-auto">
           {VIEWS.map((v) => <Link key={v.id} href={v.id === "all" ? "/studio" : `/studio?view=${v.id}`} className={`whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] transition ${view === v.id ? "bg-wine text-[#fbeee6] shadow" : "text-ink-soft hover:bg-white/70"}`}>{lang === "ru" ? v.ru : v.label}</Link>)}

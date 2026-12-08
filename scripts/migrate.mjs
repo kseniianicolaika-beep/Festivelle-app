@@ -323,6 +323,51 @@ const statements = [
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
   `CREATE INDEX IF NOT EXISTS admin_audit_at_idx ON admin_audit(created_at DESC)`,
+
+  // ── Calendar & "What's next" (2026-12-08): important dates from calendars, .ics, contacts, past celebrations ──
+  `CREATE TABLE IF NOT EXISTS important_dates (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    workspace_id uuid REFERENCES workspaces(id) ON DELETE SET NULL,
+    user_id text NOT NULL,
+    title text NOT NULL,
+    person text,
+    kind text NOT NULL DEFAULT 'other' CHECK (kind IN ('birthday','anniversary','wedding','holiday','graduation','baby','housewarming','other')),
+    date date NOT NULL,
+    yearly boolean NOT NULL DEFAULT false,
+    source text NOT NULL CHECK (source IN ('google','outlook','ics','manual','contacts','celebration')),
+    external_id text NOT NULL,
+    dismissed boolean NOT NULL DEFAULT false,
+    edited boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (user_id, source, external_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS important_dates_user_idx ON important_dates(user_id, date)`,
+  `CREATE TABLE IF NOT EXISTS calendar_sync (
+    user_id text PRIMARY KEY,
+    workspace_id uuid REFERENCES workspaces(id) ON DELETE SET NULL,
+    email text,
+    country text,
+    lang text,
+    ics_url text,
+    connected boolean NOT NULL DEFAULT false,
+    status jsonb NOT NULL DEFAULT '{}'::jsonb,
+    ai_asked text[] NOT NULL DEFAULT '{}',
+    synced_at timestamptz,
+    local_at timestamptz,
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS calendar_sync_due_idx ON calendar_sync(synced_at) WHERE connected OR ics_url IS NOT NULL`,
+  // "Coming up" reminder emails are about a date, not a celebration, so they get their own once-only log.
+  `CREATE TABLE IF NOT EXISTS reminder_log (
+    email text NOT NULL,
+    kind text NOT NULL,
+    sent_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (email, kind)
+  )`,
+  `CREATE INDEX IF NOT EXISTS reminder_log_sent_idx ON reminder_log(email, sent_at DESC)`,
+  `ALTER TABLE email_prefs ADD COLUMN IF NOT EXISTS coming_up boolean NOT NULL DEFAULT true`,
+  `ALTER TABLE email_prefs ADD COLUMN IF NOT EXISTS coming_up_week boolean NOT NULL DEFAULT false`,
 ];
 
 for (const s of statements) await sql.query(s);

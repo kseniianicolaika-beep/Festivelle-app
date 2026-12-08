@@ -8,6 +8,7 @@ import { setUiLang, useUiLang } from "@/components/UiLang";
 
 const TABS = [
   { id: "weddings", href: "/studio", label: "Celebrations", ru: "Праздники" },
+  { id: "calendar", href: "/studio/calendar", label: "What’s next", ru: "Что впереди" },
   { id: "saved", href: "/studio/saved", label: "Saved templates", ru: "Сохранённые шаблоны" },
   { id: "library", href: "/studio/library", label: "Library", ru: "Медиатека" },
   { id: "settings", href: "/studio/settings", label: "Workspace", ru: "Пространство" },
