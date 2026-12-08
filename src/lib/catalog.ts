@@ -31,6 +31,8 @@ import { EVENTS_CATALOG } from "./catalog-events";
 import { HOLIDAYS_CATALOG } from "./catalog-holidays";
 import { BUSINESS_CATALOG } from "./catalog-business";
 import { SOCIAL_CATALOG } from "./catalog-social";
+import { WORLD_CATALOG } from "./catalog-world";
+import { DESTINATIONS_CATALOG } from "./catalog-destinations";
 import { SAMPLES_RU } from "./catalog-ru";
 
 const BASE: TemplateDef[] = [
@@ -114,7 +116,7 @@ const withRu = (t: TemplateDef): TemplateDef => {
   return ru ? { ...t, sampleRu: { ...t.sample, partner2: undefined, ...ru, language: "ru" } } : t;
 };
 
-export const CATALOG: TemplateDef[] = [...BASE.map((t) => (TAGS[t.id] ? { ...t, tags: [...(t.tags ?? []), ...TAGS[t.id]] } : t)), ...EVENTS_CATALOG, ...BUSINESS_CATALOG, ...SOCIAL_CATALOG, ...HOLIDAYS_CATALOG].map(withRu);
+export const CATALOG: TemplateDef[] = [...BASE.map((t) => (TAGS[t.id] ? { ...t, tags: [...(t.tags ?? []), ...TAGS[t.id]] } : t)), ...WORLD_CATALOG, ...DESTINATIONS_CATALOG, ...EVENTS_CATALOG, ...BUSINESS_CATALOG, ...SOCIAL_CATALOG, ...HOLIDAYS_CATALOG].map(withRu);
 
 /** A template's sample celebration in the given language (English unless "ru"). */
 export const sampleFor = (t: TemplateDef, lang: SampleLang = "en"): Sample & { language: SampleLang } =>
