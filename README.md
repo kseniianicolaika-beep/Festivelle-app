@@ -393,6 +393,68 @@ say “make this warmer” or “translate this to Russian”; the AI receives t
 - Guest photo uploads (Premium+) into a host-moderated gallery; a guest Q&A assistant on the live site answers only
   from the hosts' details (free models, metered on the host's allowance).
 
+## Connections (Composio)
+
+`/studio/settings/connections` (linked from Workspace settings) lets each **user** connect their own **Gmail**,
+**Outlook** (mail + calendar share one Microsoft connection), **Google Calendar** and **Google Contacts** through
+Composio-managed OAuth (`src/lib/composio.ts`). Routes: `GET/POST/DELETE /api/integrations` (status, start OAuth →
+`{ url }`, disconnect; signed-in + rate-limited) and `GET /api/integrations/callback?toolkit=…` (Composio returns
+here, then the page shows a success/failed notice). Privacy promise on the page: we only send what the user asks,
+never read the inbox, import contacts only on request.
+
+- **Key:** `COMPOSIO_API_KEY` env, else Neon `settings.integrations.composio_api_key`. Without it the page says
+  "not available yet", sending falls back to Festivelle's own sender, contacts come from CSV/vCard only.
+- **Tools used:** `GMAIL_SEND_EMAIL` (`recipient_email`, `subject`, `body`, `is_html`), `OUTLOOK_SEND_EMAIL`
+  (`to`, `to_name`, `subject`, `body`, `is_html`, `save_to_sent_items`), `GOOGLECONTACTS_LIST_CONNECTIONS`
+  (`person_fields=names,emailAddresses,phoneNumbers,birthdays,events`, paged), `OUTLOOK_LIST_USER_CONTACTS`
+  (`user_id=me`, `select`, paged). Toolkit slugs: `gmail`, `outlook`, `googlecalendar`, `googlecontacts`.
+
+## Contacts
+
+`/studio/contacts` (studio tab) — one address book per **workspace** (table `contacts`, unique per
+`lower(email)`). Search, filter by group, add / edit / delete, bulk delete, bulk add/remove group, export CSV,
+"Add to guest list" (creates guest rows with personal tokens) and "Invite by e-mail" (opens the mass-invitation
+composer with the selection).
+
+- **Import:** CSV (UTF-8 with or without BOM, `,` `;` or tab, quoted fields, column-mapping preview, Excel /
+  Google / Outlook / Russian headers recognised) and vCard 2.1/3.0/4.0 (`BDAY`, `ANNIVERSARY`, `CATEGORIES`,
+  quoted-printable, folded lines), up to **5,000** rows. Parsed in the browser (`src/lib/contacts-parse.ts`) and
+  re-validated by `POST /api/contacts`. Google Contacts / Outlook import via `POST /api/contacts/import`.
+- **Dedupe:** by e-mail; an existing contact keeps its name and gains missing phone/dates/notes and new groups.
+- **Dates:** a birthday without a year is stored as year **1904** (shown without a year).
+- After an RSVP, the guest list has **"Save to contacts"** per guest who replied (`POST /api/contacts` with
+  `fromWedding` + `guestIds`, source `rsvp`).
+- Check the parsers: `node scripts/check-contacts-parse.mjs`.
+
+## Mass invitations
+
+`/studio/[id]/invitations` (button "Invite by e-mail" on the guest list). Pick guests (or *everyone with an
+e-mail* / *not invited yet* / *haven't replied*), contacts and contact groups; "Write it for me" (AI: tone
+elegant/warm/fun/formal, 12 languages, length; uses names, date, venue, events and story; metered like all AI
+text, ready-made draft when AI is off); editable subject, body (`{first_name}` merge field) and button label;
+live preview; test-send to yourself; send **From my Gmail / From my Outlook / From Festivelle**.
+
+- Every e-mail: the **invitation card image** (`GET /api/invite-card/[slug]`, PNG via `next/og`, public only for
+  published, online celebrations), the message, a big button to the event website with the guest's **personal
+  RSVP link** (`?g=token`), and an **unsubscribe link** (`/api/email/invite-unsubscribe`, HMAC with the same
+  secret as lifecycle links; GET confirms, POST records → `mail_unsubscribes` + `contacts.unsubscribed_at`;
+  unsubscribed people are excluded from every later send of that workspace).
+- **Queue:** `mail_jobs` + `mail_job_items` (`queued/sending/sent/failed/skipped`, attempts, error). The first
+  batch goes in the request, more each time the host's open page polls (`GET …/invitations?tick=1`), the rest in
+  the daily cron (`/api/cron/daily`, after lifecycle e-mails). Items are claimed atomically; up to 3 attempts;
+  "Retry failed", "Resume" and "Cancel the rest" on the page.
+- **Caps (per sending user, rolling 24 h):** Gmail **400**, Outlook **250**, Festivelle **1,500** (shared with the
+  single-send route). Over the cap, the job waits and continues the next day. Per send: Festivelle 500
+  recipients, Gmail/Outlook 2,000. Sends: 5 per celebration per hour, 20 per account per day; tests 10/hour.
+- Only for **published, non-expired** celebrations (the publishing paywall). Contacts who aren't guests yet join
+  the guest list; guests are marked invited (`status='sent'`, `sent_at`) like the existing invite route.
+- Deleting a guest also deletes their queue items; the 12-month guest-data purge deletes the celebration's jobs.
+
+**Settings keys:** `COMPOSIO_API_KEY` / `settings.integrations.composio_api_key`; existing
+`settings.integrations.email_link_secret` (or `EMAIL_LINK_SECRET`) signs unsubscribe links; `APP_URL` is used for
+links when set. Migration: run `scripts/migrate.mjs` (adds `contacts`, `mail_unsubscribes`, `mail_jobs`,
+`mail_job_items`).
+
 ## Marketing & SEO
 
 All marketing, SEO pages and the sitemap live on **festivelle.love** (repo `Akshay115/web-times`). The app is

@@ -323,6 +323,69 @@ const statements = [
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
   `CREATE INDEX IF NOT EXISTS admin_audit_at_idx ON admin_audit(created_at DESC)`,
+  // Contacts: a workspace's address book (manual, CSV, vCard, Google / Outlook via Composio). One row per e-mail.
+  `CREATE TABLE IF NOT EXISTS contacts (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    email text,
+    phone text,
+    groups text[] NOT NULL DEFAULT '{}',
+    birthday date,
+    anniversary date,
+    notes text,
+    source text NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','csv','vcard','google','outlook','rsvp')),
+    unsubscribed_at timestamptz,
+    created_by text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS contacts_ws_email_uidx ON contacts(workspace_id, lower(email)) WHERE email IS NOT NULL`,
+  `CREATE INDEX IF NOT EXISTS contacts_ws_name_idx ON contacts(workspace_id, lower(name))`,
+  `CREATE INDEX IF NOT EXISTS contacts_groups_idx ON contacts USING gin(groups)`,
+  // Recipients who clicked "unsubscribe" in a host's invitation: never e-mailed again by that workspace.
+  `CREATE TABLE IF NOT EXISTS mail_unsubscribes (
+    workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    email text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (workspace_id, email)
+  )`,
+  // Mass invitations: one job per send, one item per recipient, processed in small batches (request, page poll, daily cron).
+  `CREATE TABLE IF NOT EXISTS mail_jobs (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    wedding_id uuid NOT NULL REFERENCES weddings(id) ON DELETE CASCADE,
+    workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    created_by text NOT NULL,
+    sender text NOT NULL CHECK (sender IN ('festivelle','gmail','outlook')),
+    subject text NOT NULL,
+    body text NOT NULL,
+    button text NOT NULL DEFAULT '',
+    lang text NOT NULL DEFAULT 'en',
+    origin text NOT NULL,
+    status text NOT NULL DEFAULT 'running' CHECK (status IN ('running','paused','done','cancelled')),
+    note text,
+    total int NOT NULL DEFAULT 0,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS mail_jobs_wedding_idx ON mail_jobs(wedding_id, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS mail_jobs_running_idx ON mail_jobs(status) WHERE status = 'running'`,
+  `CREATE TABLE IF NOT EXISTS mail_job_items (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    job_id uuid NOT NULL REFERENCES mail_jobs(id) ON DELETE CASCADE,
+    guest_id uuid REFERENCES guests(id) ON DELETE SET NULL,
+    email text NOT NULL,
+    name text NOT NULL,
+    status text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','sending','sent','failed','skipped')),
+    attempts int NOT NULL DEFAULT 0,
+    error text,
+    sent_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (job_id, email)
+  )`,
+  `CREATE INDEX IF NOT EXISTS mail_job_items_queue_idx ON mail_job_items(job_id, status)`,
+  `CREATE INDEX IF NOT EXISTS mail_job_items_sent_idx ON mail_job_items(sent_at) WHERE status = 'sent'`,
 ];
 
 for (const s of statements) await sql.query(s);

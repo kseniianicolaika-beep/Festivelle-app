@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { sql } from "@/lib/db";
 import { runLifecycle } from "@/lib/lifecycle";
 import { deleteObject } from "@/lib/storage";
+import { processMailJobs } from "@/lib/mass-mail";
 
 // Guests' personal data (guest list, RSVP replies incl. dietary needs, guest photos) is deleted 12 months after a
 // celebration's site went offline. Hosts' own designs and accounts are kept until they delete them.
@@ -19,9 +20,13 @@ export async function GET(req: Request) {
   if (!secret || !timingSafeEqual(digest(given), digest(`Bearer ${secret}`))) return new Response("Unauthorized", { status: 401 });
   const dry = new URL(req.url).searchParams.get("dry") === "1";
   if (!dry) await housekeeping().catch((e) => console.error("cron housekeeping", (e as Error).message.slice(0, 200)));
+  const t0 = Date.now();
   const out = await runLifecycle({ dry });
-  console.log("cron daily", dry ? "dry" : "run", JSON.stringify(out).slice(0, 500));
-  return Response.json(out);
+  // Mass invitations still queued (big lists, or the host closed the page, or yesterday's daily cap) continue
+  // here with whatever time is left (Hobby cron runs once a day; the host's open page also sends batches).
+  const mail = dry ? null : await processMailJobs({ limit: 400, budgetMs: Math.max(0, 50_000 - (Date.now() - t0)) }).catch((e) => { console.error("cron mail jobs", (e as Error).message.slice(0, 200)); return null; });
+  console.log("cron daily", dry ? "dry" : "run", JSON.stringify(out).slice(0, 500), mail ? JSON.stringify(mail) : "");
+  return Response.json({ ...out, mail });
 }
 
 // Old rate-limit windows go; promo uses reserved by checkouts that were never paid (1 day+) are released.
@@ -44,6 +49,7 @@ async function purgeGuestData() {
     for (const p of photos) await deleteObject(p.key).catch(() => {});
     await sql.transaction([
       sql`DELETE FROM guest_photos WHERE wedding_id = ${id}`,
+      sql`DELETE FROM mail_jobs WHERE wedding_id = ${id}`,
       sql`DELETE FROM rsvps WHERE wedding_id = ${id}`,
       sql`DELETE FROM guests WHERE wedding_id = ${id}`,
       sql`DELETE FROM consents WHERE wedding_id = ${id} AND kind = 'rsvp'`,

@@ -10,6 +10,7 @@ const TABS = [
   { id: "weddings", href: "/studio", label: "Celebrations", ru: "Праздники" },
   { id: "saved", href: "/studio/saved", label: "Saved templates", ru: "Сохранённые шаблоны" },
   { id: "library", href: "/studio/library", label: "Library", ru: "Медиатека" },
+  { id: "contacts", href: "/studio/contacts", label: "Contacts", ru: "Контакты" },
   { id: "settings", href: "/studio/settings", label: "Workspace", ru: "Пространство" },
   { id: "billing", href: "/studio/billing", label: "Billing", ru: "Оплата" },
   { id: "partners", href: "/studio/vendors", label: "Vendors", ru: "Подрядчики" },

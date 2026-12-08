@@ -31,6 +31,16 @@ async function secret() {
   return (linkSecret = r[0].s);
 }
 
+/** HMAC (same secret as unsubscribe links) for other signed links, e.g. guest unsubscribe in mass invitations. */
+export async function signLink(message: string) {
+  return createHmac("sha256", await secret()).update(message).digest("base64url").slice(0, 32);
+}
+export async function verifyLink(message: string, token: string) {
+  if (!token) return false;
+  const a = Buffer.from(await signLink(message)), b = Buffer.from(token);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export async function unsubscribeToken(email: string) {
   return createHmac("sha256", await secret()).update(`unsub:${email.toLowerCase()}`).digest("base64url").slice(0, 32);
 }
